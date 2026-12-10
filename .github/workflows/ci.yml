@@ -13,6 +13,8 @@ jobs:
           python-version: '3.12'
       - run: python3 scripts/check_skills.py
       - run: python3 -m unittest discover -s tests -v
+      - name: Validazione piano di esempio dell'orchestratore
+        run: python3 scripts/validate_routing_plan.py gdpr-orchestrator/references/example-plan.json
       - name: Vocabolario di stati (skills-core, commit fissato)
         uses: actions/checkout@v4
         with:
