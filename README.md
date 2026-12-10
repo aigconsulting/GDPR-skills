@@ -26,7 +26,7 @@ Catalogo di 13 skill autonome per analisi documentale e normativa GDPR, con disc
 
 1. Verificare sempre testo vigente, versione, data di applicazione, eventuali eccezioni e giurisdizione.
 2. Citare fonti primarie, articoli, URL, data di consultazione e fatti probatori; non inventare citazioni.
-3. Separare fatto verificato, dichiarazione del richiedente, ipotesi, lacuna, proposta e decisione autorizzata.
+3. Separare fatto verificato, dichiarazione del richiedente, ipotesi, lacuna, proposta e decisione autorizzata, usando gli stati e gli esiti del [vocabolario comune skills-core](https://github.com/aigconsulting/skills-core/blob/63b2779f2b6e09548ee006d0ac3c1d9373be2d90/status-vocabulary.md) (sezione «Stati e esiti» di ogni skill; verificato in CI).
 4. Non dichiarare conformità giuridica; richiedere valutazione professionale quando necessaria.
 5. Nessun invio, notifica, accettazione, pubblicazione o modifica operativa senza esplicita autorizzazione.
 6. La normativa italiana integra/specífica i regolamenti UE direttamente applicabili: non chiamarla trasposizione generalizzata.

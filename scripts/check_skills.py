@@ -15,6 +15,7 @@ REQUIRED = (
     ("Input necessari", "Input"),
     ("Metodo", "Procedura"),
     ("Output atteso", "Output"),
+    ("Stati e esiti", "Stati e esiti"),
     ("Limiti e sicurezza", "Limiti"),
     ("Fonti ufficiali di partenza", "Fonti ufficiali"),
 )
