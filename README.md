@@ -1,8 +1,8 @@
 # GDPR Skills
 
-Catalogo di 13 skill autonome per analisi documentale e normativa GDPR, con disciplina UE e italiana.
+Catalogo di 14 skill per analisi documentale e normativa GDPR, con disciplina UE e italiana: 13 skill autonome e un orchestratore di instradamento.
 
-**Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente.
+**Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente, anche senza l'orchestratore.
 
 ## Skill disponibili
 
@@ -21,6 +21,7 @@ Catalogo di 13 skill autonome per analisi documentale e normativa GDPR, con disc
 | [`gdpr-international-transfers`](gdpr-international-transfers/SKILL.md) | Trasferimenti extra SEE |
 | [`gdpr-cookies-marketing`](gdpr-cookies-marketing/SKILL.md) | Cookie e marketing digitale |
 | [`gdpr-italy`](gdpr-italy/SKILL.md) | Disciplina italiana sulla protezione dati |
+| [`gdpr-orchestrator`](gdpr-orchestrator/SKILL.md) | Orchestratore: instrada una richiesta verso le skill, con ordine, prerequisiti e piano di lavoro verificabile |
 
 ## Principi
 
@@ -41,6 +42,18 @@ Catalogo di 13 skill autonome per analisi documentale e normativa GDPR, con disc
 ## Utilizzo
 
 Ogni cartella contiene `SKILL.md` in formato Agent Skills. Copiare la singola cartella nella directory skill del proprio client (es. `~/.claude/skills/`, `~/.config/opencode/skills/`, `.agents/skills/`). Le skill guidano la produzione di documenti: non eseguono azioni verso autorità o terzi.
+
+## Orchestratore
+
+[`gdpr-orchestrator`](gdpr-orchestrator/SKILL.md) è una skill di instradamento: dato il messaggio di un utente decide quali skill usare, in che ordine e con quali prerequisiti, e produce un piano di lavoro in JSON. Non svolge l'analisi di merito, non duplica le regole delle skill e non dà pareri legali né certificazioni. Le 13 skill restano autonome e invocabili da sole.
+
+Il piano si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_routing_plan.py piano.json
+```
+
+Il validatore controlla che le skill citate esistano, che l'ordine rispetti i prerequisiti della [mappa di instradamento](gdpr-orchestrator/references/routing-map.md), che stati ed esiti siano quelli del vocabolario comune, che un passo con prerequisito MANCANTE o DA_CONFERMARE non sia pronto e sia preceduto da una domanda (massimo 3), che non ci siano campi di conclusione e che i rinvii ad altri repo siano solo testo. Limiti: non verifica la correttezza giuridica delle scelte, né che la richiesta dell'utente sia stata compresa bene, né che le skill siano poi eseguite correttamente; i [casi di prova](gdpr-orchestrator/references/test-cases.md) non sono ancora stati eseguiti con un agente isolato.
 
 ## Progetto e limiti
 

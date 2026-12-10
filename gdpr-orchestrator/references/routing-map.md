@@ -1,0 +1,71 @@
+# Mappa di instradamento
+
+Costruita solo sul contenuto reale delle 13 skill del repo (campi "Obiettivo/Competenza", "Input", "Regole specifiche"). Se un tema non è nella tabella, o è nella sezione NON_COPERTO, non va instradato: va dichiarato in `not_covered`.
+
+## Tema → skill
+
+| Tema | Skill | Prerequisiti obbligatori (skill prima) | Ordine consigliato / note |
+| --- | --- | --- | --- |
+| Ambito materiale/territoriale, titolare, contitolare, responsabile, sub-responsabile | [`gdpr-scope-roles`](../../gdpr-scope-roles/SKILL.md) | nessuno | Punto di ingresso per quasi ogni richiesta. |
+| Base giuridica per finalità, dati particolari e giudiziari | [`gdpr-lawful-basis`](../../gdpr-lawful-basis/SKILL.md) | scope-roles | Dopo l'ambito e i ruoli. |
+| Informativa, trasparenza, raccolta diretta/indiretta | [`gdpr-notices`](../../gdpr-notices/SKILL.md) | scope-roles, lawful-basis | Se esiste un registro, prima [`gdpr-ropa`](../../gdpr-ropa/SKILL.md). |
+| Richieste degli interessati (accesso, rettifica, cancellazione, opposizione, portabilità, art. 22) | [`gdpr-data-subject-rights`](../../gdpr-data-subject-rights/SKILL.md) | nessuno (ruolo noto = meglio) | Sensibile al tempo: serve la data di ricezione. |
+| Registro art. 30 | [`gdpr-ropa`](../../gdpr-ropa/SKILL.md) | scope-roles | Prima di notices e dpia, se serve. |
+| Necessità e redazione DPIA, consultazione preventiva | [`gdpr-dpia`](../../gdpr-dpia/SKILL.md) | scope-roles | Dopo ropa se presente; con security l'ordine è ambiguo (vedi sotto). |
+| DPO: designazione, indipendenza, conflitti, compiti | [`gdpr-dpo`](../../gdpr-dpo/SKILL.md) | nessuno (ruolo noto = meglio) | Dopo scope-roles se presente. |
+| Nomina e accordi art. 28, sub-responsabili, contitolarità art. 26 | [`gdpr-processors`](../../gdpr-processors/SKILL.md) | scope-roles | Prima di international-transfers se presenti entrambe. |
+| Misure tecniche e organizzative, privacy by design/default | [`gdpr-security`](../../gdpr-security/SKILL.md) | nessuno | Dopo dpia se presenti entrambe (scelta da segnalare). |
+| Violazione di dati personali, notifica all'autorità e agli interessati | [`gdpr-breach`](../../gdpr-breach/SKILL.md) | nessuno | PRIMO passo, sensibile al tempo: serve la data/ora di conoscenza. |
+| Trasferimenti extra SEE | [`gdpr-international-transfers`](../../gdpr-international-transfers/SKILL.md) | scope-roles | Dopo processors e ropa se presenti. |
+| Cookie, tracker, marketing e canali digitali (art. 122 Codice privacy) | [`gdpr-cookies-marketing`](../../gdpr-cookies-marketing/SKILL.md) | nessuno | Dopo scope-roles e lawful-basis se presenti. |
+| Integrazioni italiane e settoriali (PA, sanità, lavoro, minori) | [`gdpr-italy`](../../gdpr-italy/SKILL.md) | nessuno | Ultimo passo: integra le altre skill. |
+
+## Ambiguità da segnalare (non da risolvere in silenzio)
+
+- DPIA e sicurezza: se la richiesta riguarda "rischi e misure" senza dire se è un trattamento da valutare, si propone prima `gdpr-dpia` (screening), poi `gdpr-security`, e si segnala la scelta nel motivo del passo.
+- Informativa e cookie: se il tema è il banner/tracciamento si usa `gdpr-cookies-marketing`; se è l'informativa generale `gdpr-notices`; se entrambi, scope-roles → lawful-basis → notices → cookies-marketing.
+- Contratto con un fornitore estero: processors prima, international-transfers dopo.
+
+## NON_COPERTO (nessuna skill del repo)
+
+Contenzioso, sanzioni, ricorsi, ispezioni e reclami al Garante; programma di conformità complessivo, audit e formazione; codici di condotta e certificazioni (artt. 40-43); videosorveglianza e biometria come temi autonomi; tecniche di anonimizzazione; whistleblowing; redazione definitiva di contratti o atti; pareri legali e certificazioni di conformità (rifiutati, non solo non coperti). Altre normative (AI Act, NIS2, Data Act): rinvio testuale, vedi test-cases.
+
+## Quando fermarsi
+
+- Mancano i dati minimi per scegliere anche solo il primo passo: `BLOCCATO_DA_DATI`, massimo 3 domande.
+- Un prerequisito è MANCANTE, DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI o IPOTESI: il passo non è pronto e va chiesto il dato.
+- La richiesta chiede una conclusione (conformità, certificazione, parere legale, ruolo, base giuridica, obbligo di DPIA o di notifica): l'orchestratore non la dà; la skill dedicata produce un esame preliminare.
+
+## Dati leggibili dal validatore
+
+Fonte unica per `scripts/validate_routing_plan.py`. Deve restare coerente con la tabella (lo verifica un test).
+
+```json routing-data
+{
+  "skills": {
+    "gdpr-scope-roles": {"requires": [], "after_if_present": []},
+    "gdpr-lawful-basis": {"requires": ["gdpr-scope-roles"], "after_if_present": []},
+    "gdpr-notices": {"requires": ["gdpr-scope-roles", "gdpr-lawful-basis"], "after_if_present": ["gdpr-ropa"]},
+    "gdpr-data-subject-rights": {"requires": [], "after_if_present": ["gdpr-scope-roles", "gdpr-lawful-basis"], "time_sensitive": true, "required_facts": ["data_ricezione_richiesta"]},
+    "gdpr-ropa": {"requires": ["gdpr-scope-roles"], "after_if_present": []},
+    "gdpr-dpia": {"requires": ["gdpr-scope-roles"], "after_if_present": ["gdpr-ropa", "gdpr-lawful-basis"]},
+    "gdpr-dpo": {"requires": [], "after_if_present": ["gdpr-scope-roles"]},
+    "gdpr-processors": {"requires": ["gdpr-scope-roles"], "after_if_present": []},
+    "gdpr-security": {"requires": [], "after_if_present": ["gdpr-scope-roles", "gdpr-dpia"]},
+    "gdpr-breach": {"requires": [], "after_if_present": [], "first": true, "time_sensitive": true, "required_facts": ["data_ora_conoscenza_violazione"]},
+    "gdpr-international-transfers": {"requires": ["gdpr-scope-roles"], "after_if_present": ["gdpr-ropa", "gdpr-processors"]},
+    "gdpr-cookies-marketing": {"requires": [], "after_if_present": ["gdpr-scope-roles", "gdpr-lawful-basis", "gdpr-notices"]},
+    "gdpr-italy": {"requires": [], "after_if_present": ["gdpr-scope-roles", "gdpr-lawful-basis", "gdpr-notices", "gdpr-data-subject-rights", "gdpr-ropa", "gdpr-dpia", "gdpr-dpo", "gdpr-processors", "gdpr-security", "gdpr-breach", "gdpr-international-transfers", "gdpr-cookies-marketing"]}
+  },
+  "not_covered_topics": [
+    "contenzioso e sanzioni",
+    "ispezioni e reclami al Garante",
+    "programma di conformità, audit e formazione",
+    "codici di condotta e certificazioni",
+    "videosorveglianza e biometria",
+    "anonimizzazione",
+    "whistleblowing",
+    "redazione definitiva di contratti"
+  ]
+}
+```

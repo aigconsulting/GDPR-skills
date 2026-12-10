@@ -1,0 +1,105 @@
+{
+  "plan_version": "1.0",
+  "request_summary": "Una PMI lancia un'app con analisi comportamentale e fornitori cloud extra SEE; chiede da dove cominciare e come gestire informativa e trasferimenti.",
+  "outcome": "PARZIALE",
+  "outcome_reason": "Solo il primo passo ha i dati minimi; finalità e fornitori sono MANCANTI e vanno chiesti.",
+  "steps": [
+    {
+      "order": 1,
+      "skill": "gdpr-scope-roles",
+      "reason": "Serve fissare ambito e ruoli (titolare, responsabili) prima di ogni altra analisi.",
+      "prerequisites": [
+        {
+          "id": "descrizione_trattamento",
+          "status": "DICHIARATO",
+          "note": null
+        }
+      ],
+      "ready": true,
+      "deadline_note": null,
+      "inputs_needed": [
+        "finalità e mezzi del trattamento",
+        "rapporti contrattuali con i fornitori"
+      ]
+    },
+    {
+      "order": 2,
+      "skill": "gdpr-lawful-basis",
+      "reason": "L'informativa richiede di sapere per ogni finalità quale base giuridica si valuta.",
+      "prerequisites": [
+        {
+          "id": "finalita_trattamento",
+          "status": "MANCANTE",
+          "note": "finalità non elencate dall'utente"
+        }
+      ],
+      "ready": false,
+      "deadline_note": null,
+      "inputs_needed": [
+        "elenco delle finalità",
+        "categorie di dati"
+      ]
+    },
+    {
+      "order": 3,
+      "skill": "gdpr-notices",
+      "reason": "L'utente chiede l'informativa dell'app; dipende da ruoli e basi giuridiche.",
+      "prerequisites": [
+        {
+          "id": "finalita_trattamento",
+          "status": "MANCANTE",
+          "note": null
+        },
+        {
+          "id": "canali_raccolta",
+          "status": "DICHIARATO",
+          "note": "app mobile"
+        }
+      ],
+      "ready": false,
+      "deadline_note": null,
+      "inputs_needed": [
+        "canali di raccolta",
+        "destinatari",
+        "tempi di conservazione dichiarati"
+      ]
+    },
+    {
+      "order": 4,
+      "skill": "gdpr-international-transfers",
+      "reason": "I fornitori cloud sono extra SEE; la mappatura segue ruoli e accordi con i fornitori.",
+      "prerequisites": [
+        {
+          "id": "elenco_fornitori",
+          "status": "MANCANTE",
+          "note": "paesi di destinazione non indicati dall'utente"
+        }
+      ],
+      "ready": false,
+      "deadline_note": null,
+      "inputs_needed": [
+        "fornitori e paesi di destinazione"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Quali sono le finalità del trattamento dei dati raccolti dall'app e chi decide mezzi e finalità (voi o un fornitore)?",
+      "blocks": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "Quali fornitori cloud usate e in quali paesi sono i server?",
+      "blocks": [
+        4
+      ]
+    }
+  ],
+  "not_covered": [],
+  "referrals": [],
+  "refused": []
+}
