@@ -39,6 +39,8 @@ jobs:
         run: python3 scripts/validate_gdpr_international_transfers.py gdpr-international-transfers/references/example-transfers.json
       - name: Validazione scheda di esempio di cookie, tracker e marketing
         run: python3 scripts/validate_gdpr_cookies_marketing.py gdpr-cookies-marketing/references/example-cookies-marketing.json
+      - name: Validazione scheda di esempio delle specificità nazionali italiane
+        run: python3 scripts/validate_gdpr_italy.py gdpr-italy/references/example-italy.json
       - name: Vocabolario di stati (skills-core, commit fissato)
         uses: actions/checkout@v4
         with:

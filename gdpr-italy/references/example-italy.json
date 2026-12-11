@@ -1,0 +1,99 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Raccolta di fatti e fonti nazionali da consultare per un trattamento in ambito lavorativo di un titolare in Italia; i dati sono inventati.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "stato_membro": {
+    "value": "Italia",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "procedimento_autorita_dichiarato": {
+    "value": false,
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "ambiti": [
+    {
+      "id": "a1",
+      "etichetta": "lavoro",
+      "fatto": {
+        "value": "gestione delle presenze dei dipendenti con un sistema di timbratura",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "fonti_ids": [
+        "f2",
+        "f3",
+        "f4"
+      ],
+      "lacune": []
+    }
+  ],
+  "fonti_da_consultare": [
+    {
+      "id": "f1",
+      "categoria": "testo_regolamento",
+      "descrizione": "testo vigente del regolamento, parti utili ai settori indicati",
+      "riferimento_fonte": "sezione consultata (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f2",
+      "categoria": "atto_nazionale",
+      "descrizione": "Codice privacy nella versione vigente su Normattiva, parti sul trattamento in ambito lavorativo",
+      "riferimento_fonte": "sezione sul lavoro (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f3",
+      "categoria": "atti_settoriali",
+      "descrizione": "norme nazionali di settore sul rapporto di lavoro, versione vigente",
+      "riferimento_fonte": "sezione consultata (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f4",
+      "categoria": "provvedimenti_autorita",
+      "descrizione": "provvedimenti e linee guida del Garante sul trattamento dei dati dei lavoratori",
+      "riferimento_fonte": "pagina consultata (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    }
+  ],
+  "questions": [],
+  "rinvii": [],
+  "not_covered": [],
+  "refused": []
+}

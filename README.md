@@ -4,7 +4,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 
 **Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente, anche senza l'orchestratore.
 
-**Pilota:** 12 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-processors`, `gdpr-data-subject-rights`, `gdpr-dpo`, `gdpr-international-transfers`, `gdpr-cookies-marketing`. Le altre restano schede descrittive.
+**Pilota:** 13 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-processors`, `gdpr-data-subject-rights`, `gdpr-dpo`, `gdpr-international-transfers`, `gdpr-cookies-marketing`, `gdpr-italy`. Le altre restano schede descrittive.
 
 ## Skill disponibili
 
@@ -22,7 +22,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 | [`gdpr-breach`](gdpr-breach/SKILL.md) | Violazioni dati personali: scheda di lavoro (cronologia, categorie di dati e interessati dichiarate, misure adottate dichiarate, comunicazioni, termini letti dalle fonti, evidenze) |
 | [`gdpr-international-transfers`](gdpr-international-transfers/SKILL.md) | Trasferimenti extra SEE: registro di lavoro (Paese di destinazione, soggetti, categorie di dati, finalità e strumento come dichiarati con etichette di lavoro, documenti con copertura, lacune per trasferimento; nessun giudizio su adeguatezza) |
 | [`gdpr-cookies-marketing`](gdpr-cookies-marketing/SKILL.md) | Cookie e marketing digitale: inventario di lavoro (tecnologie e attività di marketing dichiarate, finalità e categoria solo come dichiarate, riscontri su informativa e consenso nei documenti forniti con copertura, lacune per voce; nessun giudizio di conformità né classificazione) |
-| [`gdpr-italy`](gdpr-italy/SKILL.md) | Disciplina italiana sulla protezione dati |
+| [`gdpr-italy`](gdpr-italy/SKILL.md) | Disciplina italiana sulla protezione dati: scheda di lavoro (Italia solo se dichiarata, ambiti con fatti dichiarati, fonti nazionali da consultare per categoria e collegate agli ambiti, nessun contenuto normativo a memoria) |
 | [`gdpr-garante-proceedings`](gdpr-garante-proceedings/SKILL.md) | Reclami, richieste di informazioni e ispezioni dell'autorità di controllo: scheda di lavoro (atto, documenti, ruoli interni, scadenze lette dall'atto, canali) |
 | [`gdpr-orchestrator`](gdpr-orchestrator/SKILL.md) | Orchestratore: instrada una richiesta verso le skill, con ordine, prerequisiti e piano di lavoro verificabile |
 
@@ -201,6 +201,18 @@ python3 scripts/validate_gdpr_cookies_marketing.py scheda.json
 ```
 
 Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata e coperto da un documento esaminato, DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, riscontri coerenti con la copertura e la data dei documenti, lacune coerenti con gli stati, assenza di giudizi di conformità, di classificazioni e di giudizi sul consenso, di nomi di prodotto noti, di norme e importi a memoria, e la coerenza dell'esito. Limiti: non osserva il sito, non verifica che i documenti esistano né che dicano quanto riportato, né che finalità e categorie dichiarate siano quelle effettive, né riconosce tutti i nomi di prodotto, né la correttezza giuridica; i [casi di prova](gdpr-cookies-marketing/references/test-cases.md) non sono stati eseguiti con un agente isolato.
+
+## Pilota: specificità nazionali italiane
+
+[`gdpr-italy`](gdpr-italy/SKILL.md) prepara una scheda di lavoro in JSON sulle specificità nazionali: Stato membro Italia solo se dichiarato (un indizio come la sede o la lingua non basta; con un altro Stato la skill non si applica), ambiti di lavoro (pubblica amministrazione, sanità, lavoro, minori, altro) con il fatto dichiarato dall'utente e le fonti nazionali da consultare per categoria (atto nazionale, atti di settore, provvedimenti dell'autorità) collegate a ciascun ambito, con le lacune; rinvio testuale a `gdpr-garante-proceedings` se l'utente dichiara un procedimento in corso. Non riporta a memoria il contenuto della normativa italiana né dei provvedimenti, non giudica la conformità e rifiuta le richieste di parere o garanzia.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_gdpr_italy.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata, DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, Italia solo se dichiarata, collegamenti per id esistente fra ambiti e fonti, lacune coerenti con gli stati e con le fonti esaminate, assenza di giudizi e di formule che riportano il contenuto della norma, di norme, importi e termini a memoria, e la coerenza dell'esito. Limiti: non legge le fonti né verifica che esistano o dicano quanto riportato, non riconosce ogni modo di riportare a memoria una norma, non verifica la pertinenza delle fonti collegate a un ambito né la correttezza giuridica; i [casi di prova](gdpr-italy/references/test-cases.md) non sono stati eseguiti con un agente isolato.
 
 ## Progetto e limiti
 
