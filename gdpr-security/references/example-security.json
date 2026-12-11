@@ -1,0 +1,307 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Scheda di lavoro sulle misure di sicurezza di un trattamento, per aree di lavoro, di un titolare in Italia; i dati sono inventati.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "stato_membro": {
+    "value": "Italia",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "ambito_scheda": {
+    "value": "gestionale degli ordini dei clienti e relativa infrastruttura",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "sovrapposizione_nis2_dichiarata": {
+    "value": false,
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "aree_etichette_di_lavoro": true,
+  "aree": [
+    {
+      "id": "progettazione_default",
+      "etichetta": "Progettazione e impostazioni predefinite",
+      "status": "VERIFICATO",
+      "note": null,
+      "evidenze": [
+        {
+          "id": "e_progettazione_default",
+          "descrizione": "politica generale sulle misure di sicurezza del trattamento",
+          "fornito": true,
+          "copertura": "integrale",
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "politica generale sulle misure di sicurezza del trattamento, incollato integralmente, versione del 2026-10-14, sezione dedicata a questa area (esempio)",
+          "data_fonte": "2026-10-14",
+          "fonti": []
+        }
+      ],
+      "fonti": []
+    },
+    {
+      "id": "dati_necessari_conservazione",
+      "etichetta": "Dati raccolti e tempi di conservazione",
+      "status": "VERIFICATO",
+      "note": null,
+      "evidenze": [
+        {
+          "id": "e_dati_necessari_conservazione",
+          "descrizione": "politica generale sulle misure di sicurezza del trattamento",
+          "fornito": true,
+          "copertura": "integrale",
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "politica generale sulle misure di sicurezza del trattamento, incollato integralmente, versione del 2026-10-14, sezione dedicata a questa area (esempio)",
+          "data_fonte": "2026-10-14",
+          "fonti": []
+        }
+      ],
+      "fonti": []
+    },
+    {
+      "id": "protezione_dei_dati",
+      "etichetta": "Pseudonimizzazione e cifratura dei dati",
+      "status": "VERIFICATO",
+      "note": null,
+      "evidenze": [
+        {
+          "id": "e_protezione_dei_dati",
+          "descrizione": "politica generale sulle misure di sicurezza del trattamento",
+          "fornito": true,
+          "copertura": "integrale",
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "politica generale sulle misure di sicurezza del trattamento, incollato integralmente, versione del 2026-10-14, sezione dedicata a questa area (esempio)",
+          "data_fonte": "2026-10-14",
+          "fonti": []
+        }
+      ],
+      "fonti": []
+    },
+    {
+      "id": "profili_accessi",
+      "etichetta": "Profili e accessi",
+      "status": "VERIFICATO",
+      "note": null,
+      "evidenze": [
+        {
+          "id": "e_profili_accessi",
+          "descrizione": "politica generale sulle misure di sicurezza del trattamento",
+          "fornito": true,
+          "copertura": "integrale",
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "politica generale sulle misure di sicurezza del trattamento, incollato integralmente, versione del 2026-10-14, sezione dedicata a questa area (esempio)",
+          "data_fonte": "2026-10-14",
+          "fonti": []
+        }
+      ],
+      "fonti": []
+    },
+    {
+      "id": "tracciabilita_eventi",
+      "etichetta": "Registrazione degli eventi",
+      "status": "VERIFICATO",
+      "note": null,
+      "evidenze": [
+        {
+          "id": "e_tracciabilita_eventi",
+          "descrizione": "procedura operativa su registrazione degli eventi, copie e prove",
+          "fornito": true,
+          "copertura": "integrale",
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "procedura operativa su registrazione degli eventi, copie e prove, incollato integralmente, versione del 2026-10-05, sezione dedicata a questa area (esempio)",
+          "data_fonte": "2026-10-05",
+          "fonti": []
+        }
+      ],
+      "fonti": []
+    },
+    {
+      "id": "copie_ripristino",
+      "etichetta": "Copie di sicurezza e ripristino",
+      "status": "VERIFICATO",
+      "note": null,
+      "evidenze": [
+        {
+          "id": "e_copie_ripristino",
+          "descrizione": "procedura operativa su registrazione degli eventi, copie e prove",
+          "fornito": true,
+          "copertura": "integrale",
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "procedura operativa su registrazione degli eventi, copie e prove, incollato integralmente, versione del 2026-10-05, sezione dedicata a questa area (esempio)",
+          "data_fonte": "2026-10-05",
+          "fonti": []
+        }
+      ],
+      "fonti": []
+    },
+    {
+      "id": "prove_verifica",
+      "etichetta": "Prove e verifiche periodiche",
+      "status": "VERIFICATO",
+      "note": null,
+      "evidenze": [
+        {
+          "id": "e_prove_verifica",
+          "descrizione": "procedura operativa su registrazione degli eventi, copie e prove",
+          "fornito": true,
+          "copertura": "integrale",
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "procedura operativa su registrazione degli eventi, copie e prove, incollato integralmente, versione del 2026-10-05, sezione dedicata a questa area (esempio)",
+          "data_fonte": "2026-10-05",
+          "fonti": []
+        }
+      ],
+      "fonti": []
+    },
+    {
+      "id": "persone_autorizzate",
+      "etichetta": "Istruzioni e formazione delle persone autorizzate",
+      "status": "VERIFICATO",
+      "note": null,
+      "evidenze": [
+        {
+          "id": "e_persone_autorizzate",
+          "descrizione": "istruzioni alle persone autorizzate e allegato sulle misure dei fornitori",
+          "fornito": true,
+          "copertura": "integrale",
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "istruzioni alle persone autorizzate e allegato sulle misure dei fornitori, incollato integralmente, versione del 2026-09-20, sezione dedicata a questa area (esempio)",
+          "data_fonte": "2026-09-20",
+          "fonti": []
+        }
+      ],
+      "fonti": []
+    },
+    {
+      "id": "fornitori_misure",
+      "etichetta": "Misure concordate con i fornitori",
+      "status": "VERIFICATO",
+      "note": null,
+      "evidenze": [
+        {
+          "id": "e_fornitori_misure",
+          "descrizione": "istruzioni alle persone autorizzate e allegato sulle misure dei fornitori",
+          "fornito": true,
+          "copertura": "integrale",
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "istruzioni alle persone autorizzate e allegato sulle misure dei fornitori, incollato integralmente, versione del 2026-09-20, sezione dedicata a questa area (esempio)",
+          "data_fonte": "2026-09-20",
+          "fonti": []
+        }
+      ],
+      "fonti": []
+    },
+    {
+      "id": "supporti_dispositivi",
+      "etichetta": "Supporti e dispositivi",
+      "status": "VERIFICATO",
+      "note": null,
+      "evidenze": [
+        {
+          "id": "e_supporti_dispositivi",
+          "descrizione": "istruzioni alle persone autorizzate e allegato sulle misure dei fornitori",
+          "fornito": true,
+          "copertura": "integrale",
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "istruzioni alle persone autorizzate e allegato sulle misure dei fornitori, incollato integralmente, versione del 2026-09-20, sezione dedicata a questa area (esempio)",
+          "data_fonte": "2026-09-20",
+          "fonti": []
+        }
+      ],
+      "fonti": []
+    }
+  ],
+  "lacune": [],
+  "documentazione_da_raccogliere": [],
+  "fonti_da_consultare": [
+    {
+      "id": "f1",
+      "categoria": "testo_regolamento",
+      "descrizione": "testo vigente del regolamento, parti sulle misure di sicurezza e sulla protezione fin dalla progettazione",
+      "riferimento_fonte": "sezione sulle misure (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f2",
+      "categoria": "normativa_nazionale",
+      "descrizione": "norme nazionali di integrazione, versione vigente",
+      "riferimento_fonte": "sezione sulle disposizioni nazionali (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f3",
+      "categoria": "linee_guida_comitato",
+      "descrizione": "linee guida del comitato europeo su protezione fin dalla progettazione e misure di sicurezza",
+      "riferimento_fonte": "capitolo sulle misure (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f4",
+      "categoria": "provvedimenti_autorita",
+      "descrizione": "indicazioni e provvedimenti dell'autorità di controllo sulle misure di sicurezza",
+      "riferimento_fonte": "pagina sulle misure (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    }
+  ],
+  "questions": [],
+  "rinvii": [
+    {
+      "skill": "risk-management-skills/risk-assessment",
+      "motivo": "l'analisi dei rischi del trattamento si tratta nella skill dedicata"
+    }
+  ],
+  "not_covered": [],
+  "refused": []
+}

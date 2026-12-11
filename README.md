@@ -4,7 +4,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 
 **Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente, anche senza l'orchestratore.
 
-**Pilota:** 13 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-processors`, `gdpr-data-subject-rights`, `gdpr-dpo`, `gdpr-international-transfers`, `gdpr-cookies-marketing`, `gdpr-italy`. Le altre restano schede descrittive.
+**Pilota:** 14 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-processors`, `gdpr-data-subject-rights`, `gdpr-dpo`, `gdpr-international-transfers`, `gdpr-cookies-marketing`, `gdpr-italy`, `gdpr-security`. Sono tutte le 14 skill autonome: la quindicesima è l'orchestratore, che ha un proprio validatore del piano.
 
 ## Skill disponibili
 
@@ -18,7 +18,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 | [`gdpr-dpia`](gdpr-dpia/SKILL.md) | Valutazione d'impatto DPIA: scheda di lavoro (trattamento descritto, rischi dichiarati o proposti senza valori, misure e consultazioni dichiarate, fonti da consultare) |
 | [`gdpr-dpo`](gdpr-dpo/SKILL.md) | Responsabile protezione dati DPO: scheda di lavoro (designazione, comunicazione all'autorità, compiti, risorse e indipendenza come fatti dichiarati o letti, documenti con copertura, lacune per fatto; nessun giudizio su obbligo di nomina o indipendenza) |
 | [`gdpr-processors`](gdpr-processors/SKILL.md) | Accordi e sub-responsabili: scheda di lavoro (fornitori e sub-responsabili dichiarati, atti di designazione con copertura, elementi contrattuali riscontrati per documento, lacune, trasferimenti come rinvio testuale) |
-| [`gdpr-security`](gdpr-security/SKILL.md) | Sicurezza e privacy by design |
+| [`gdpr-security`](gdpr-security/SKILL.md) | Sicurezza e privacy by design: scheda di lavoro per aree (stato per evidenza esaminata, dichiarata o mancante, lacune, documenti da raccogliere; nessun punteggio né giudizio di adeguatezza; rinvio testuale alle misure NIS2 e all'analisi dei rischi) |
 | [`gdpr-breach`](gdpr-breach/SKILL.md) | Violazioni dati personali: scheda di lavoro (cronologia, categorie di dati e interessati dichiarate, misure adottate dichiarate, comunicazioni, termini letti dalle fonti, evidenze) |
 | [`gdpr-international-transfers`](gdpr-international-transfers/SKILL.md) | Trasferimenti extra SEE: registro di lavoro (Paese di destinazione, soggetti, categorie di dati, finalità e strumento come dichiarati con etichette di lavoro, documenti con copertura, lacune per trasferimento; nessun giudizio su adeguatezza) |
 | [`gdpr-cookies-marketing`](gdpr-cookies-marketing/SKILL.md) | Cookie e marketing digitale: inventario di lavoro (tecnologie e attività di marketing dichiarate, finalità e categoria solo come dichiarate, riscontri su informativa e consenso nei documenti forniti con copertura, lacune per voce; nessun giudizio di conformità né classificazione) |
@@ -213,6 +213,18 @@ python3 scripts/validate_gdpr_italy.py scheda.json
 ```
 
 Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata, DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, Italia solo se dichiarata, collegamenti per id esistente fra ambiti e fonti, lacune coerenti con gli stati e con le fonti esaminate, assenza di giudizi e di formule che riportano il contenuto della norma, di norme, importi e termini a memoria, e la coerenza dell'esito. Limiti: non legge le fonti né verifica che esistano o dicano quanto riportato, non riconosce ogni modo di riportare a memoria una norma, non verifica la pertinenza delle fonti collegate a un ambito né la correttezza giuridica; i [casi di prova](gdpr-italy/references/test-cases.md) non sono stati eseguiti con un agente isolato.
+
+## Pilota: misure di sicurezza del trattamento
+
+[`gdpr-security`](gdpr-security/SKILL.md) prepara una scheda di lavoro in JSON sulle misure di sicurezza del trattamento per dieci aree di lavoro (etichette dichiarate come tali, non l'elenco normativo né l'elenco delle aree NIS2): per ciascuna area lo stato secondo l'evidenza (esaminata con copertura integrale, estratto o solo indice; dichiarata dall'utente; mancante), le lacune, i documenti da raccogliere e le fonti da consultare per categoria. Non assegna punteggi, non giudica l'adeguatezza delle misure, non indica prodotti e rifiuta le richieste di parere o garanzia; la sovrapposizione con le misure NIS2 dichiarata dall'utente e l'analisi dei rischi sono rinvii testuali per nome a `cybersecurity-skills/nis2-security-measures` e a `risk-management-skills/risk-assessment`.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_gdpr_security.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con evidenza esaminata e datata (data completa, copertura integrale o estratto), DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, le dieci aree anche con esito BLOCCATO, lacune per ogni area senza evidenza esaminata, riferimenti interni esistenti, rinvii testuali obbligatori, assenza di punteggi, giudizi di adeguatezza, prodotti noti, norme e importi a memoria, e la coerenza dell'esito. Limiti: non legge i documenti né verifica che esistano o dicano quanto riportato, né che siano pertinenti all'area, né che le misure funzionino, né riconosce tutti i nomi di prodotto, né la correttezza giuridica; i [casi di prova](gdpr-security/references/test-cases.md) non sono stati eseguiti con un agente isolato.
 
 ## Progetto e limiti
 

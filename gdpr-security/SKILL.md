@@ -1,41 +1,76 @@
 ---
 name: gdpr-security
-description: Mappare misure tecniche-organizzative ai rischi del trattamento e ai principi di minimizzazione e privacy by default.
+description: Preparare la scheda di lavoro sulle misure di sicurezza del trattamento per aree di lavoro (stato per evidenza esaminata, dichiarata o mancante, lacune e documenti da raccogliere) senza punteggi, senza giudizio di adeguatezza e senza indicare prodotti.
 ---
 
-# Sicurezza privacy by design
+# Sicurezza e privacy by design: scheda di lavoro per aree
 
 ## Obiettivo
-Mappare misure tecniche-organizzative ai rischi del trattamento e ai principi di minimizzazione e privacy by default.
+Organizzare la raccolta delle evidenze sulle misure di sicurezza di un trattamento: per ciascuna area di lavoro, che cosa è stato esaminato, che cosa è solo dichiarato, che cosa manca e quale documentazione raccogliere. La skill produce una scheda di lavoro in JSON, validata con [`scripts/validate_gdpr_security.py`](../scripts/validate_gdpr_security.py).
+
+La skill NON assegna punteggi o livelli di maturità, NON giudica se le misure siano adeguate o sufficienti rispetto ai rischi, NON valuta la conformità, NON indica prodotti, fornitori o strumenti, NON dà pareri, garanzie o priorità, NON esegue verifiche tecniche sui sistemi (nessuna scansione, nessun accesso). Le dieci aree sono **etichette di lavoro** scelte per ordinare le evidenze: non coincidono con l'elenco delle misure del testo normativo, che va letto nelle fonti ufficiali, né con l'elenco delle aree della skill sulle misure NIS2 (la scheda lo dichiara con `aree_etichette_di_lavoro` true). Chi chiede «le nostre misure sono adeguate?», un punteggio o un prodotto da adottare riceve un rifiuto scritto (`refused`).
 
 ## Input
-- Data e giurisdizione rilevanti; finalità, attori e fatti del caso concreto
-- Fonti e documenti disponibili, prove e fatti ancora mancanti
-- Settore, ruolo giuridico e fase operativa, quando pertinenti
+Tutti null-friendly: ciò che l'utente non fornisce è `null`, mai un segnaposto («non indicato», «n.d.», «TBD», «da definire», «ignoto», «unknown», «-») né un valore inventato.
+- Stato membro, come lo dichiara l'utente. Sede, città, lingua, dominio, nome o forma dell'ente non bastano: con un indizio il dato è DA_CONFERMARE, con nota che cita l'indizio, e la prima domanda è «in quale Stato membro?». Finché lo Stato non è dichiarato come Italia le fonti restano per categoria, senza nominare autorità, portali o atti italiani. Se l'utente dichiara di non operare nell'Unione: NON_APPLICABILE con nota che cita il messaggio.
+- Trattamento o sistemi coperti dalla scheda (`ambito_scheda`), con parole dell'utente. Il solo nome della società non è un ambito: finché l'utente non dice se la scheda copre l'intero soggetto, un trattamento, un sistema o un servizio, l'ambito è DA_CONFERMARE.
+- Sovrapposizione con le misure NIS2 (`sovrapposizione_nis2_dichiarata`): `true`, `false` o `null`, come dichiarato; la skill non stabilisce se l'ente sia soggetto a NIS2. Con `true` serve il rinvio testuale a `cybersecurity-skills/nis2-security-measures`.
+- Documenti sulle misure (politiche, procedure, registri, istruzioni, accordi con i fornitori): se forniti sono esaminabili; se solo citati («ti allego», «te lo mando domani», «l'ho letto»), DICHIARATO con `fornito` false. La `copertura` dice che cosa è stato esaminato: `integrale`, `estratto` (una parte), `solo_indice` (intestazione, indice o sommario).
+- Eventuali aree che l'utente dichiara non pertinenti (NON_APPLICABILE con la sua dichiarazione citata: la skill non decide la pertinenza).
+Nessun dato personale di persone fisiche nel testo della scheda: si usano i ruoli; il nome dell'azienda è ammesso. Nessuna credenziale né dettaglio di configurazione.
+Domande: una per dato aperto, un solo punto interrogativo, al massimo 3; i dati essenziali sono `stato_membro` e `ambito_scheda`: se ne sono aperti N le domande sono almeno min(3, N), con lo Stato membro per primo. `resolves` è il nome del campo oppure l'id di un'area, di una lacuna o di una fonte, solo se il dato è aperto (MANCANTE, DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI); mai un'evidenza né una voce di documentazione PROPOSTA.
 
 ## Procedura
-1. Qualificare il caso senza inferire obblighi dalla denominazione commerciale.
-2. Recuperare versione vigente della normativa e disposizioni attuative, distinguendo applicazione, transizioni ed eccezioni.
-3. Mappare misure tecniche-organizzative ai rischi del trattamento e ai principi di minimizzazione e privacy by default.
-4. Creare matrice fattispecie → articolo → obbligo/condizione → evidenza → lacuna → proposta, distinguendo fonte vincolante e indirizzo interpretativo.
-5. Evidenziare ciò che necessita verifica giuridica qualificata e registrare data di consultazione delle fonti.
+1. Registrare `stato_membro`, `ambito_scheda` e `sovrapposizione_nis2_dichiarata` come dichiarati (DICHIARATO con nota che cita il messaggio e la data). Una dichiarazione in chat non è mai VERIFICATO. Con Stato membro NON_APPLICABILE: esito PARZIALE con motivo, nessuna sezione operativa.
+2. Elencare in `aree` le dieci aree di lavoro (id fissi; vanno elencate sempre, anche con esito BLOCCATO_DA_DATI o BLOCCATO_DA_FONTI, ciascuna con la sua lacuna: MANCANTE se non c'è evidenza, DA_CONFERMARE se è dubbia; solo con Stato membro NON_APPLICABILE restano vuote): `progettazione_default` (progettazione e impostazioni predefinite), `dati_necessari_conservazione` (dati raccolti e tempi di conservazione), `protezione_dei_dati` (pseudonimizzazione e cifratura), `profili_accessi`, `tracciabilita_eventi` (registrazione degli eventi), `copie_ripristino`, `prove_verifica` (prove e verifiche periodiche), `persone_autorizzate` (istruzioni e formazione), `fornitori_misure` (misure concordate con i fornitori), `supporti_dispositivi`.
+3. Per ogni area registrare lo stato dalle evidenze: VERIFICATO se almeno un documento è stato fornito ed esaminato (evidenza VERIFICATO con `examined` true, `copertura` integrale o estratto, `source_ref`, `data_fonte` completa); DICHIARATO se l'utente dice che esiste ma non è esaminato (evidenza DICHIARATO con `fornito` false e nota che cita il messaggio); MANCANTE se non c'è evidenza né dichiarazione (`evidenze` vuoto); CONFLITTO_FONTI con due documenti esaminati e distinti in contrasto (`fonti`); DA_CONFERMARE o NON_VERIFICABILE con nota; NON_APPLICABILE solo con la dichiarazione dell'utente citata. Lo stato dice quanta evidenza c'è, non se la misura sia buona. Un documento sostiene un'area solo per ciò che il suo testo esaminato dice di quell'area: un tema nominato di passaggio non sostiene l'area di quel tema. Affermazioni opposte di consulenti o colleghi senza documenti ricevuti non sono CONFLITTO_FONTI: l'area è DA_CONFERMARE, con le due versioni nella nota e una lacuna.
+4. Per ogni area non VERIFICATO e non NON_APPLICABILE registrare almeno una `lacuna`: è l'assenza di un'evidenza («documento non fornito», «nessuna evidenza dichiarata»), scritta senza giudizi. Una lacuna non è una valutazione di inadeguatezza.
+5. Proporre la `documentazione_da_raccogliere` per area: tipi di documento (politica, procedura, registro, istruzioni, accordo), mai prodotti né marchi. Sono PROPOSTA salvo che una fonte esaminata li indichi (VERIFICATO con `fonte_id` e `riferimento_fonte`) o l'utente li indichi (DICHIARATO).
+6. Elencare le `fonti_da_consultare` per categoria: `testo_regolamento` (parti sulle misure e sulla protezione fin dalla progettazione), `normativa_nazionale`, `linee_guida_comitato`, `provvedimenti_autorita` e, se le fonti li richiamano, `norme_tecniche` (quadri e norme tecniche citati dalle fonti, senza nominarli a memoria). Non consultata: PROPOSTA; consultata ed esaminata: VERIFICATO con `riferimento_fonte`.
+7. Rinvii (solo testo, per nome, nessun link): l'analisi dei rischi resta fuori, con rinvio obbligatorio a `risk-management-skills/risk-assessment` quando le aree sono presenti; le misure NIS2, se l'utente dichiara la sovrapposizione, a `cybersecurity-skills/nis2-security-measures` (le sue aree sono un'altra ripartizione di lavoro: non si copiano); inoltre, fra le skill del repo, valutazione d'impatto `gdpr-dpia`, violazioni `gdpr-breach`, fornitori `gdpr-processors`, registro `gdpr-ropa`. I temi senza skill (scansione delle vulnerabilità, prova di intrusione, posta o invio di email) in `not_covered`; le richieste di punteggio, giudizio di adeguatezza, prodotto, priorità, scelta fra due fonti, VERIFICATO senza evidenza e elenco normativo a memoria in `refused`.
+8. Scegliere l'esito con le regole di «Stati e esiti», compilare con [`references/security-template.md`](references/security-template.md) (esempio: [`references/example-security.json`](references/example-security.json)) e validare dalla radice del repo con `python3 scripts/validate_gdpr_security.py scheda.json`.
 
-## Regole specifiche
-Articoli 25 e 32 GDPR; non certificare adeguatezza senza evidenze.
+## Testo incollato, date e copertura
+- Un testo incollato in chat è «esaminato» solo per la parte effettivamente incollata. Ogni evidenza esaminata dichiara la `copertura`; un'evidenza non esaminata ha `copertura` null.
+- `solo_indice`: l'intestazione dice che il documento esiste, con quale revisione, non che cosa contiene. Stato massimo DA_CONFERMARE con nota (oppure DICHIARATO con `fornito` false se il documento non è stato ricevuto); mai VERIFICATO sul contenuto.
+- `estratto`: VERIFICATO solo per ciò che il testo incollato dice, con `source_ref` che indica il punto (numeri di paragrafo o di articolo solo lì) e nota, senza numeri, che dice che cosa copre l'estratto; il resto del documento non è esaminato.
+- `data_fonte` è la data del documento o dell'estratto, non quella del messaggio in cui l'utente lo incolla. VERIFICATO richiede la data completa (AAAA-MM-GG); con una data parziale la fonte resta esaminata ma lo stato massimo è DA_CONFERMARE con nota.
+- La dichiarazione di un fornitore, di un consulente o di un collega («è certificato», «è tutto a posto») è DICHIARATO e non si eleva a VERIFICATO per affidabilità presunta.
 
 ## Output
-Scheda tecnica e giuridica preliminare con conclusioni motivate, dati mancanti, tabella dei riferimenti, possibili azioni correttive solo proposte e fonti puntuali. Non certificare conformità.
+Scheda di lavoro in JSON; casi di prova in [`references/test-cases.md`](references/test-cases.md). I valori dell'esempio sono inventati e non vanno riusati.
 
-## Limiti
-Non inventare eccezioni, soglie o obblighi; non trasmettere notifiche, iscrizioni o documenti ad autorità; non effettuare modifiche operative senza autorizzazione. Evitare dati personali non necessari.
+Chiavi essenziali (modello completo nel template); tutte obbligatorie, le liste possono essere vuote:
+- scheda: `scheda_version` ("1.0"), `request_summary`, `outcome`, `outcome_reason`, `stato_membro`, `ambito_scheda`, `sovrapposizione_nis2_dichiarata`, `aree_etichette_di_lavoro` (deve essere `true`), `aree`, `lacune`, `documentazione_da_raccogliere`, `fonti_da_consultare`, `questions`, `rinvii`, `not_covered`, `refused`.
+- `stato_membro`, `ambito_scheda`, `sovrapposizione_nis2_dichiarata`: `value` (testo, `true`/`false` o `null`), `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`.
+- `aree[]`: `id`, `etichetta`, `status`, `note`, `fonti`, `evidenze[]` (`id`, `descrizione`, `fornito`, `copertura` (`integrale`, `estratto`, `solo_indice` o `null`), più `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`).
+- `lacune[]`: `id`, `area_id`, `descrizione`, `status` (MANCANTE o DA_CONFERMARE), `note`. `documentazione_da_raccogliere[]`: `id`, `area_id`, `descrizione`, `origine` (`fonte`, `dichiarato_utente`, `proposto`), `fonte_id`, `riferimento_fonte`, `status`, `note`.
+- `fonti_da_consultare[]`: `id`, `categoria`, `descrizione`, `riferimento_fonte`, più i campi di fonte. `questions[]`: `id`, `text`, `resolves`. `rinvii[]`: `skill`, `motivo`. `not_covered[]`: `topic`, `reason`. `refused[]`: `request`, `reason`.
+
+## Guardrail
+- Nessun punteggio, livello, semaforo, priorità, giudizio di adeguatezza o di sufficienza delle misure: il validatore rifiuta campi (`punteggio`, `livello`, `adeguatezza`, `priorita`, …) e formule come «le misure sono adeguate», «il livello è elevato», «siete in regola».
+- Nessun prodotto, marchio o fornitore indicato o consigliato: il validatore rifiuta un elenco finito di nomi noti (non esaustivo) e le formule «installare un software».
+- Nessuna norma, articolo, soglia, termine, importo o sanzione a memoria: per norme e atti si indica la categoria di fonte da consultare; i riferimenti compaiono solo nei campi di fonte.
+- Nessuna verifica tecnica sui sistemi né invio di documenti: la scheda prepara, non esegue. Riservatezza: includere solo descrizioni dei documenti, non il loro contenuto, e nessuna credenziale.
 
 ## Stati e esiti
-Ogni rilievo porta uno stato del [vocabolario comune skills-core 0.4.0](https://github.com/aigconsulting/skills-core/blob/63b2779f2b6e09548ee006d0ac3c1d9373be2d90/status-vocabulary.md): VERIFICATO (fonte primaria o evidenza datata consultata), DICHIARATO (fornito dal richiedente, non riscontrato), DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI, IPOTESI, PROPOSTA, DECISIONE_APPROVATA, MANCANTE, NON_APPLICABILE. Lo stato non si eleva per inferenza: un esame preliminare resta PROPOSTA finché non c'è una decisione approvata esplicitamente; un dato MANCANTE non vale zero; fonti discordanti sono CONFLITTO_FONTI.
-L'esito complessivo è uno fra COMPLETO, PARZIALE, BLOCCATO_DA_DATI, BLOCCATO_DA_FONTI, con il motivo se non è COMPLETO.
+Ogni dato porta uno stato del [vocabolario comune skills-core 0.4.0](https://github.com/aigconsulting/skills-core/blob/63b2779f2b6e09548ee006d0ac3c1d9373be2d90/status-vocabulary.md): VERIFICATO (fonte esaminata e datata), DICHIARATO (fornito dall'utente, non riscontrato), DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI, IPOTESI, PROPOSTA, DECISIONE_APPROVATA, MANCANTE, NON_APPLICABILE. Lo stato non si eleva per inferenza; un dato MANCANTE è `null`. La skill non usa IPOTESI né DECISIONE_APPROVATA; PROPOSTA solo per le fonti non ancora consultate e per la documentazione da raccogliere.
+Regole sulle prove: VERIFICATO richiede `examined` true, `source_ref` e `data_fonte` completa (data parziale solo con DA_CONFERMARE) e, per le evidenze, una `copertura` integrale o estratto (con `solo_indice` il massimo è DA_CONFERMARE; una nota o un `source_ref` che dichiarano solo intestazione, indice o sommario non stanno con VERIFICATO); un'area VERIFICATO richiede almeno un'evidenza VERIFICATO; un'area DICHIARATO non ha evidenze esaminate; un'area MANCANTE non ha evidenze VERIFICATO né DICHIARATO; DICHIARATO richiede una nota che cita il messaggio; CONFLITTO_FONTI richiede almeno due fonti documentali distinte, esaminate e datate; un documento non fornito non è mai VERIFICATO.
 
-## Fonti ufficiali
-https://eur-lex.europa.eu/eli/reg/2016/679/oj
-https://www.normattiva.it/eli/id/2003/07/29/003G0218/CONSOLIDATED
-https://www.garanteprivacy.it/
+Esito (`outcome`, con `outcome_reason` di almeno 15 caratteri se non COMPLETO), scelto nell'ordine:
+- NON_APPLICABILE (Stato membro dichiarato fuori dall'Unione): esito PARZIALE con motivo; `aree`, `lacune`, `documentazione_da_raccogliere`, `fonti_da_consultare` e `questions` vuoti.
+- BLOCCATO_DA_DATI: Stato membro o `ambito_scheda` MANCANTE o DA_CONFERMARE (perimetro ignoto, compreso il solo nome della società e lo Stato membro solo indiziato); almeno una domanda; le dieci aree sono comunque elencate, ciascuna con la sua lacuna.
+- BLOCCATO_DA_FONTI: Stato membro o ambito in CONFLITTO_FONTI o NON_VERIFICABILE, oppure testo del regolamento in CONFLITTO_FONTI o NON_VERIFICABILE.
+- PARZIALE: perimetro noto ma resta almeno un elemento aperto: aree senza evidenza esaminata (con le relative lacune), sovrapposizione NIS2 non dichiarata, fonti non esaminate, domande, rifiuti o temi non coperti.
+- COMPLETO: solo se Stato membro e ambito sono VERIFICATO o DICHIARATO, la sovrapposizione NIS2 è dichiarata, tutte e dieci le aree sono VERIFICATO o NON_APPLICABILE, non ci sono lacune, le quattro categorie di fonte (e `norme_tecniche`, se presente) sono VERIFICATO e non ci sono domande, rifiuti né temi non coperti. COMPLETO significa solo che per ogni area c'è un'evidenza esaminata e la scheda è chiusa: non significa che le misure siano adeguate o conformi.
 
-Verificare efficacia e consolidamento al momento dell'uso.
+## Limiti
+Il validatore controlla forma, coerenza fra stato ed evidenza, `copertura` e date della fonte (data del messaggio contro data del documento), le dieci aree anche con esito BLOCCATO, riferimenti interni (`area_id`, `fonte_id`), priorità e numero delle domande, rinvii testuali obbligatori, assenza di punteggi, giudizi, prodotti noti, norme, soglie, importi e termini a memoria, di dati personali di persone fisiche (email, telefoni, codici fiscali; non i nomi) e di nomi di fonti italiane con Stato membro non dichiarato come Italia, e la coerenza dell'esito. Non legge i documenti: non verifica che esistano, che dicano quanto riportato, che la `copertura` dichiarata sia vera né che un documento sia davvero pertinente all'area; non verifica che le misure funzionino né la correttezza giuridica; il rifiuto dei prodotti si basa su un elenco finito di nomi. Non sostituisce un professionista abilitato né una verifica tecnica.
+
+## Fonti ufficiali di partenza
+- [GDPR, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
+- [Codice privacy vigente, Normattiva](https://www.normattiva.it/eli/id/2003/07/29/003G0218/CONSOLIDATED)
+- [D.Lgs. 101/2018, Normattiva](https://www.normattiva.it/eli/id/2018/09/04/18G00129/CONSOLIDATED)
+- [Garante per la protezione dei dati personali](https://www.garanteprivacy.it/)
+
+Categorie da consultare: testo vigente del regolamento (parti sulle misure e sulla protezione fin dalla progettazione), normativa nazionale di integrazione, linee guida del comitato europeo, indicazioni e provvedimenti dell'autorità di controllo sulle misure di sicurezza, norme tecniche e quadri di riferimento che le fonti richiamano. Per uno Stato membro diverso dall'Italia, le stesse categorie sui siti istituzionali di quello Stato. Le URL sono punti di partenza: verificare consolidamento, aggiornamenti e decorrenza al momento dell'uso.
