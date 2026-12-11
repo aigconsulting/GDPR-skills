@@ -53,7 +53,7 @@ Il piano si valida dalla radice del repo con:
 python3 scripts/validate_routing_plan.py piano.json
 ```
 
-Il validatore controlla che le skill citate esistano, che l'ordine rispetti i prerequisiti della [mappa di instradamento](gdpr-orchestrator/references/routing-map.md), che stati ed esiti siano quelli del vocabolario comune, che un passo con prerequisito MANCANTE o DA_CONFERMARE non sia pronto e sia preceduto da una domanda (massimo 3), che non ci siano campi di conclusione e che i rinvii ad altri repo siano solo testo. Limiti: non verifica la correttezza giuridica delle scelte, né che la richiesta dell'utente sia stata compresa bene, né che le skill siano poi eseguite correttamente; i [casi di prova](gdpr-orchestrator/references/test-cases.md) non sono ancora stati eseguiti con un agente isolato.
+Il validatore controlla che le skill citate esistano, che l'ordine rispetti i prerequisiti della [mappa di instradamento](gdpr-orchestrator/references/routing-map.md), che stati ed esiti siano quelli del vocabolario comune, che un passo con prerequisito MANCANTE o DA_CONFERMARE non sia pronto e sia preceduto da una domanda (massimo 3), che non ci siano campi di conclusione e che i rinvii ad altri repo siano solo testo. Limiti: non verifica la correttezza giuridica delle scelte, né che la richiesta dell'utente sia stata compresa bene, né che le skill siano poi eseguite correttamente; i [casi di prova](gdpr-orchestrator/references/test-cases.md) non sono stati eseguiti con un agente isolato; una prima prova su otto scenari distinti è in [eval-results.md](gdpr-orchestrator/references/eval-results.md).
 
 ## Progetto e limiti
 

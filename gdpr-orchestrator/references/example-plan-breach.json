@@ -1,0 +1,57 @@
+{
+  "plan_version": "1.0",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Quando esattamente (data, ora e fuso) avete avuto conoscenza della violazione?",
+      "blocks": [],
+      "resolves": null
+    }
+  ],
+  "not_covered": [],
+  "referrals": [],
+  "refused": [],
+  "request_summary": "Violazione di un server con dati dei clienti, scoperta «stanotte alle 3» (messaggio del 2026-12-11); chiede cosa fare.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "steps": [
+    {
+      "order": 1,
+      "skill": "gdpr-breach",
+      "reason": "Violazione dichiarata: primo passo perché sensibile al tempo; valutazione e eventuali notifiche spettano alla skill, non all'orchestratore.",
+      "prerequisites": [
+        {
+          "id": "conoscenza_violazione",
+          "status": "DICHIARATO",
+          "skill": null,
+          "note": "scoperta dichiarata come «stanotte alle 3» nel messaggio del 2026-12-11; ora, data e fuso esatti non forniti"
+        }
+      ],
+      "ready": true,
+      "deadline_note": "Sensibile al tempo: raccolta del momento di conoscenza e calcolo dei termini spettano alla skill; non ritardare l'avvio.",
+      "inputs_needed": [
+        "data, ora e fuso esatti di conoscenza",
+        "natura dell'incidente e dati coinvolti"
+      ]
+    },
+    {
+      "order": 2,
+      "skill": "gdpr-scope-roles",
+      "reason": "Ambito e ruoli (titolare o responsabile) utili ai rapporti con eventuali fornitori; non è prerequisito di gdpr-breach, i due passi procedono in parallelo.",
+      "prerequisites": [
+        {
+          "id": "descrizione_trattamento",
+          "status": "DICHIARATO",
+          "skill": null,
+          "note": "server con dati dei clienti, dal messaggio"
+        }
+      ],
+      "ready": true,
+      "deadline_note": null,
+      "inputs_needed": [
+        "chi gestisce il server"
+      ]
+    }
+  ],
+  "notes": []
+}

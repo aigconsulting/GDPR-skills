@@ -85,18 +85,26 @@
   "questions": [
     {
       "id": "q1",
-      "text": "Quali sono le finalità del trattamento dei dati raccolti dall'app e chi decide mezzi e finalità (voi o un fornitore)?",
+      "text": "Quali sono le finalità del trattamento dei dati raccolti dall'app?",
       "blocks": [
         2,
         3
-      ]
+      ],
+      "resolves": "finalita_trattamento"
     },
     {
       "id": "q2",
       "text": "Quali fornitori cloud usate e in quali paesi sono i server?",
       "blocks": [
         4
-      ]
+      ],
+      "resolves": "elenco_fornitori"
+    },
+    {
+      "id": "q3",
+      "text": "Chi decide mezzi e finalità del trattamento: voi o un fornitore?",
+      "blocks": [],
+      "resolves": null
     }
   ],
   "not_covered": [],

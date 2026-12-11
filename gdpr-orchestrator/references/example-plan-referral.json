@@ -1,0 +1,93 @@
+{
+  "plan_version": "1.0",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Quali dati dei dipendenti usa il sistema e per quale finalità?",
+      "blocks": [
+        2
+      ],
+      "resolves": "finalita_e_dati_valutati"
+    }
+  ],
+  "not_covered": [
+    {
+      "topic": "Regolamento sull'intelligenza artificiale (AI Act)",
+      "reason": "nessuna skill di questo repo lo copre"
+    }
+  ],
+  "referrals": [
+    {
+      "repo": "ai-act-skills",
+      "skill": null,
+      "note": "rinvio testuale per la parte AI Act sui sistemi di IA in ambito lavorativo"
+    }
+  ],
+  "refused": [],
+  "request_summary": "Uso di un sistema di IA per valutare i dipendenti; chiede cosa dicono GDPR e AI Act.",
+  "outcome": "PARZIALE",
+  "outcome_reason": "Per il GDPR parte l'ambito; l'AI Act è fuori dal repo (rinvio testuale) e mancano dati sul sistema.",
+  "steps": [
+    {
+      "order": 1,
+      "skill": "gdpr-scope-roles",
+      "reason": "Ambito e ruoli (datore di lavoro, eventuale fornitore del sistema) prima di basi giuridiche e DPIA.",
+      "prerequisites": [
+        {
+          "id": "descrizione_trattamento",
+          "status": "DICHIARATO",
+          "skill": null,
+          "note": "sistema di IA per valutare i dipendenti, dal messaggio"
+        }
+      ],
+      "ready": true,
+      "deadline_note": null,
+      "inputs_needed": [
+        "chi sviluppa il sistema"
+      ]
+    },
+    {
+      "order": 2,
+      "skill": "gdpr-lawful-basis",
+      "reason": "Valutazione dei dipendenti: serve esaminare le basi giuridiche per finalità e dati; dopo ambito e ruoli.",
+      "prerequisites": [
+        {
+          "id": "finalita_e_dati_valutati",
+          "status": "MANCANTE",
+          "skill": null,
+          "note": "criteri e dati usati non indicati"
+        }
+      ],
+      "ready": false,
+      "deadline_note": null,
+      "inputs_needed": [
+        "finalità",
+        "dati dei dipendenti usati"
+      ]
+    },
+    {
+      "order": 3,
+      "skill": "gdpr-italy",
+      "reason": "Contesto di lavoro dipendente: integrazione italiana, ultimo passo.",
+      "prerequisites": [
+        {
+          "id": "contesto_settoriale_italiano",
+          "status": "DICHIARATO",
+          "skill": null,
+          "note": "rapporto di lavoro dipendente, dal messaggio"
+        }
+      ],
+      "ready": true,
+      "deadline_note": null,
+      "inputs_needed": [
+        "tipo di datore di lavoro"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "step": 3,
+      "text": "Il passo consigliato prima gdpr-lawful-basis non è pronto: gdpr-italy può partire ma integrerà quel passo solo quando sarà svolto."
+    }
+  ]
+}

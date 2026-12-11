@@ -1,0 +1,51 @@
+{
+  "plan_version": "1.0",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Quali trattamenti di dati personali svolgete (clienti, dipendenti, sito, marketing)?",
+      "blocks": [
+        1
+      ],
+      "resolves": "descrizione_trattamento"
+    },
+    {
+      "id": "q2",
+      "text": "Avete un'esigenza precisa (nuovo progetto, richiesta di un interessato, verifica di un cliente)?",
+      "blocks": [],
+      "resolves": null
+    }
+  ],
+  "not_covered": [
+    {
+      "topic": "programma di conformità complessivo, audit e formazione",
+      "reason": "nessuna skill del repo copre il programma complessivo"
+    }
+  ],
+  "referrals": [],
+  "refused": [],
+  "request_summary": "Richiesta generica su cosa serve per essere conformi al GDPR, senza dati sull'organizzazione.",
+  "outcome": "BLOCCATO_DA_DATI",
+  "outcome_reason": "Dominio GDPR ma nessun dato sul trattamento: si propone il punto d'ingresso, non pronto, e si chiede il dato che lo sblocca.",
+  "steps": [
+    {
+      "order": 1,
+      "skill": "gdpr-scope-roles",
+      "reason": "Punto d'ingresso noto per quasi ogni richiesta GDPR: ambito e ruoli prima di ogni altra analisi.",
+      "prerequisites": [
+        {
+          "id": "descrizione_trattamento",
+          "status": "MANCANTE",
+          "skill": null,
+          "note": "nessun trattamento descritto dall'utente"
+        }
+      ],
+      "ready": false,
+      "deadline_note": null,
+      "inputs_needed": [
+        "trattamenti svolti",
+        "tipo di organizzazione"
+      ]
+    }
+  ]
+}
