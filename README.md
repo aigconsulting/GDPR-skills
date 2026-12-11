@@ -4,7 +4,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 
 **Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente, anche senza l'orchestratore.
 
-**Pilota:** 9 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-processors`, `gdpr-data-subject-rights`. Le altre restano schede descrittive.
+**Pilota:** 10 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-processors`, `gdpr-data-subject-rights`, `gdpr-dpo`. Le altre restano schede descrittive.
 
 ## Skill disponibili
 
@@ -16,7 +16,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 | [`gdpr-data-subject-rights`](gdpr-data-subject-rights/SKILL.md) | Diritti degli interessati: registro di lavoro (richieste con cronologia, categoria di diritto, esito e comunicazioni dichiarati, termini letti dalle fonti, nessun dato dell'interessato) |
 | [`gdpr-ropa`](gdpr-ropa/SKILL.md) | Registro delle attività di trattamento: scheda di lavoro (voci con finalità, categorie, destinatari, trasferimenti, conservazione e misure dichiarati, lacune per voce) |
 | [`gdpr-dpia`](gdpr-dpia/SKILL.md) | Valutazione d'impatto DPIA: scheda di lavoro (trattamento descritto, rischi dichiarati o proposti senza valori, misure e consultazioni dichiarate, fonti da consultare) |
-| [`gdpr-dpo`](gdpr-dpo/SKILL.md) | Responsabile protezione dati DPO |
+| [`gdpr-dpo`](gdpr-dpo/SKILL.md) | Responsabile protezione dati DPO: scheda di lavoro (designazione, comunicazione all'autorità, compiti, risorse e indipendenza come fatti dichiarati o letti, documenti con copertura, lacune per fatto; nessun giudizio su obbligo di nomina o indipendenza) |
 | [`gdpr-processors`](gdpr-processors/SKILL.md) | Accordi e sub-responsabili: scheda di lavoro (fornitori e sub-responsabili dichiarati, atti di designazione con copertura, elementi contrattuali riscontrati per documento, lacune, trasferimenti come rinvio testuale) |
 | [`gdpr-security`](gdpr-security/SKILL.md) | Sicurezza e privacy by design |
 | [`gdpr-breach`](gdpr-breach/SKILL.md) | Violazioni dati personali: scheda di lavoro (cronologia, categorie di dati e interessati dichiarate, misure adottate dichiarate, comunicazioni, termini letti dalle fonti, evidenze) |
@@ -165,6 +165,18 @@ python3 scripts/validate_gdpr_data_subject_rights.py scheda.json
 ```
 
 Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata (documento con copertura integrale e data completa), DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, cronologia in ordine, termini solo letti o dichiarati, assenza di valutazioni di fondatezza o ritardo, di dati degli interessati riconoscibili, di norme e importi a memoria, e la coerenza dell'esito. Limiti: non verifica che richieste, documenti o termini esistano né che dicano quanto riportato, né che il termine sia quello applicabile, non riconosce i nomi di persona scritti in un testo libero né la correttezza giuridica; i [casi di prova](gdpr-data-subject-rights/references/test-cases.md) non sono stati eseguiti con un agente isolato.
+
+## Pilota: designazione e posizione del DPO
+
+[`gdpr-dpo`](gdpr-dpo/SKILL.md) prepara una scheda di lavoro in JSON sulla designazione e sulla posizione del responsabile della protezione dei dati: otto fatti dichiarati o letti in un documento esaminato (designazione e data, figura interna o esterna, comunicazione all'autorità e data, compiti, risorse, indipendenza dichiarata; le date possono essere parziali, mai testo libero), documenti con copertura (integrale, estratto, solo indice) collegati ai fatti, lacune per fatto e fonti da consultare per categoria. Non giudica se la nomina sia dovuta né se la posizione sia indipendente, non valuta conflitti d'interesse o risorse, non comunica nulla all'autorità e rifiuta le richieste di parere o garanzia.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_gdpr_dpo.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata e coperto da un documento esaminato, DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, date reali, copertura dei documenti, lacune coerenti con gli stati, assenza di giudizi su obbligo di nomina, indipendenza, conflitti e risorse, di norme e importi a memoria, e la coerenza dell'esito. Limiti: non verifica che i documenti esistano né che dicano quanto riportato, né la correttezza giuridica; i [casi di prova](gdpr-dpo/references/test-cases.md) non sono stati eseguiti con un agente isolato.
 
 ## Progetto e limiti
 

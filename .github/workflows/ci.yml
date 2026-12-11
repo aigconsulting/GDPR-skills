@@ -33,6 +33,8 @@ jobs:
         run: python3 scripts/validate_gdpr_processors.py gdpr-processors/references/example-processors.json
       - name: Validazione scheda di esempio dei diritti degli interessati
         run: python3 scripts/validate_gdpr_data_subject_rights.py gdpr-data-subject-rights/references/example-data-subject-rights.json
+      - name: Validazione scheda di esempio del responsabile della protezione dei dati
+        run: python3 scripts/validate_gdpr_dpo.py gdpr-dpo/references/example-dpo.json
       - name: Vocabolario di stati (skills-core, commit fissato)
         uses: actions/checkout@v4
         with:
