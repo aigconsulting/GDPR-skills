@@ -225,5 +225,103 @@ class QuestionPriority(unittest.TestCase):
         self.assertEqual(self.run_q([self.q("q1", "settore"), self.q("q2", "dimensione")], stato="DICHIARATO"), [])
 
 
+class Copertura(unittest.TestCase):
+    def doc(self, **kw):
+        d = {"descrizione": "informativa del sito", "fornito": True, "copertura": "integrale", "status": "VERIFICATO",
+             "examined": True, "note": None}
+        d.update(kw)
+        return d
+
+    def errs(self, d, **kw):
+        errs = []; vc.check_copertura([d], errs, "documento", **kw)
+        return errs
+
+    def test_integrale_verificato_ammesso(self):
+        self.assertEqual(self.errs(self.doc()), [])
+
+    def test_copertura_non_ammessa_o_mancante(self):
+        self.assertTrue(any("non ammessa" in x for x in self.errs(self.doc(copertura="parziale"))))
+        self.assertTrue(any("copertura richiesta" in x for x in self.errs(self.doc(copertura=None))))
+        self.assertTrue(any("solo per un documento fornito" in x for x in self.errs(self.doc(fornito=False))))
+        self.assertEqual(self.errs(self.doc(fornito=False, copertura=None, examined=False, status="DICHIARATO")), [])
+
+    def test_estratto_e_solo_indice(self):
+        self.assertTrue(any("testo integrale" in x for x in self.errs(self.doc(copertura="estratto"))))
+        self.assertEqual(self.errs(self.doc(copertura="estratto", status="DA_CONFERMARE")), [])
+        self.assertTrue(any("nota" in x for x in self.errs(self.doc(copertura="estratto"), estratto_verificato=True)))
+        self.assertEqual(self.errs(self.doc(copertura="estratto", note="estratto sulla sezione dei destinatari"), estratto_verificato=True), [])
+        self.assertTrue(any("solo_indice" in x for x in self.errs(self.doc(copertura="solo_indice"))))
+        self.assertEqual(self.errs(self.doc(copertura="solo_indice", status="DA_CONFERMARE")), [])
+
+    def test_voce_senza_chiave_copertura_ignorata(self):
+        errs = []; vc.check_copertura([{"status": "VERIFICATO"}], errs, "documento")
+        self.assertEqual(errs, [])
+
+
+class Riscontri(unittest.TestCase):
+    def doc(self, cop="integrale", dst="VERIFICATO", forn=True, **ris):
+        r = {"elemento_id": "e1", "presente": True, "status": "VERIFICATO", "note": None, "examined": True,
+             "source_ref": "sezione del testo (esempio)", "data_fonte": "2026-12-01", "fonti": []}
+        r.update(ris)
+        return {"id": "d1", "status": dst, "fornito": forn, "copertura": cop, "examined": forn and dst == "VERIFICATO",
+                "data_fonte": "2026-12-01", "riscontri": [r], "lacune": []}
+
+    def run_r(self, d, **kw):
+        errs = []; out = vc.check_riscontri([d], {"e1"}, errs, "atto", **kw)
+        return errs, out
+
+    def test_integrale_verificato(self):
+        errs, out = self.run_r(self.doc())
+        self.assertEqual((errs, out), ([], {"d1.e1": "VERIFICATO"}))
+
+    def test_estratto_non_regge_verificato_di_default(self):
+        errs, _ = self.run_r(self.doc(cop="estratto"))
+        self.assertTrue(any("testo integrale" in x for x in errs), errs)
+
+    def test_estratto_regge_solo_elemento_presente_se_ammesso(self):
+        errs, _ = self.run_r(self.doc(cop="estratto"), estratto_presente_verificato=True)
+        self.assertEqual(errs, [])
+        d = self.doc(cop="estratto", presente=False); d["lacune"] = ["e1"]
+        errs, _ = self.run_r(d, estratto_presente_verificato=True)
+        self.assertTrue(any("VERIFICATO richiede" in x for x in errs), errs)
+
+    def test_solo_indice_o_documento_non_fornito(self):
+        errs, _ = self.run_r(self.doc(cop="solo_indice", dst="DA_CONFERMARE"))
+        self.assertTrue(any("VERIFICATO richiede" in x for x in errs), errs)
+        errs, _ = self.run_r(self.doc(cop=None, dst="DICHIARATO", forn=False))
+        self.assertTrue(any("VERIFICATO richiede" in x for x in errs), errs)
+
+    def test_dichiarato_solo_per_documento_non_fornito(self):
+        d = self.doc(status="DICHIARATO", examined=False, source_ref=None, data_fonte=None, note="messaggio del 2026-12-11")
+        errs, _ = self.run_r(d)
+        self.assertTrue(any("DICHIARATO solo per un documento non fornito" in x for x in errs), errs)
+        d = self.doc(cop=None, dst="DICHIARATO", forn=False, status="DICHIARATO", examined=False, source_ref=None, data_fonte=None,
+                     note="messaggio del 2026-12-11")
+        errs, _ = self.run_r(d)
+        self.assertEqual(errs, [])
+
+    def test_lacune_coerenti(self):
+        d = self.doc(); d["lacune"] = ["e1"]
+        errs, _ = self.run_r(d)
+        self.assertTrue(any("lacune non coerenti" in x for x in errs), errs)
+        d = self.doc(presente=False); errs, _ = self.run_r(d)
+        self.assertTrue(any("lacune non coerenti" in x for x in errs), errs)
+        d["lacune"] = ["e1"]; errs, _ = self.run_r(d)
+        self.assertEqual(errs, [])
+
+    def test_elementi_attesi(self):
+        by_id = {"f1": {"status": "VERIFICATO", "examined": True}}
+        ok = {"id": "e1", "etichetta": "finalità del trattamento", "origine": "fonte", "fonte_id": "f1",
+              "riferimento_fonte": "sezione sul contenuto (esempio)", "status": "VERIFICATO", "note": None}
+        errs = []; vc.check_elementi_attesi([ok], by_id, errs)
+        self.assertEqual(errs, [])
+        errs = []; vc.check_elementi_attesi([{**ok, "status": "PROPOSTA"}], by_id, errs)
+        self.assertTrue(errs)
+        errs = []; vc.check_elementi_attesi([{**ok, "etichetta": "n.d."}], by_id, errs)
+        self.assertTrue(any("etichetta reale" in x for x in errs), errs)
+        errs = []; vc.check_elementi_attesi([{**ok, "origine": "proposto", "status": "PROPOSTA", "fonte_id": None, "riferimento_fonte": None}], by_id, errs)
+        self.assertEqual(errs, [])
+
+
 if __name__ == "__main__":
     unittest.main()

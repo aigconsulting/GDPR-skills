@@ -25,6 +25,14 @@ jobs:
         run: python3 scripts/validate_gdpr_dpia.py gdpr-dpia/references/example-dpia.json
       - name: Validazione scheda di esempio di ambito e ruoli
         run: python3 scripts/validate_gdpr_scope_roles.py gdpr-scope-roles/references/example-scope-roles.json
+      - name: Validazione scheda di esempio delle basi giuridiche
+        run: python3 scripts/validate_gdpr_lawful_basis.py gdpr-lawful-basis/references/example-lawful-basis.json
+      - name: Validazione scheda di esempio delle informative
+        run: python3 scripts/validate_gdpr_notices.py gdpr-notices/references/example-notices.json
+      - name: Validazione scheda di esempio di fornitori e atti di designazione
+        run: python3 scripts/validate_gdpr_processors.py gdpr-processors/references/example-processors.json
+      - name: Validazione scheda di esempio dei diritti degli interessati
+        run: python3 scripts/validate_gdpr_data_subject_rights.py gdpr-data-subject-rights/references/example-data-subject-rights.json
       - name: Vocabolario di stati (skills-core, commit fissato)
         uses: actions/checkout@v4
         with:

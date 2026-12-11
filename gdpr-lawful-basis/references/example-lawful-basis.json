@@ -1,0 +1,212 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Scheda di lavoro sulla base giuridica dichiarata per due trattamenti di un titolare in Italia; i dati sono inventati.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "stato_membro": {
+    "value": "Italia",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "trattamenti": [
+    {
+      "id": "t1",
+      "nome": "gestione degli ordini dei clienti",
+      "finalita": {
+        "value": "gestione e consegna degli ordini",
+        "status": "VERIFICATO",
+        "note": "voce letta nel registro incollato integralmente",
+        "examined": true,
+        "source_ref": "registro dei trattamenti incollato dall'utente, colonna delle finalità, versione del 2026-12-01 (esempio)",
+        "data_fonte": "2026-12-01",
+        "fonti": []
+      },
+      "base_dichiarata": {
+        "value": "contratto",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "condizioni_dichiarate": {
+        "value": "l'utente dichiara che il trattamento serve all'esecuzione dell'ordine richiesto dal cliente",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "dati_particolari": {
+        "value": false,
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "condizione_dati_particolari": {
+        "value": null,
+        "status": "NON_APPLICABILE",
+        "note": "l'utente dichiara nel messaggio del 2026-12-11 che non si trattano dati particolari",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "documento_ids": [
+        "d1"
+      ],
+      "lacune": []
+    },
+    {
+      "id": "t2",
+      "nome": "newsletter ai clienti",
+      "finalita": {
+        "value": "invio di comunicazioni informative agli iscritti",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "base_dichiarata": {
+        "value": "consenso",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "condizioni_dichiarate": {
+        "value": "l'utente dichiara che l'iscrizione avviene con un modulo e che la data dell'iscrizione è registrata",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "dati_particolari": {
+        "value": false,
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "condizione_dati_particolari": {
+        "value": null,
+        "status": "NON_APPLICABILE",
+        "note": "l'utente dichiara nel messaggio del 2026-12-11 che non si trattano dati particolari",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "documento_ids": [
+        "d2"
+      ],
+      "lacune": []
+    }
+  ],
+  "documenti": [
+    {
+      "id": "d1",
+      "categoria": "registro_trattamenti",
+      "descrizione": "registro dei trattamenti, versione del 2026-12-01",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "copertura": "integrale",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "registro dei trattamenti incollato integralmente dall'utente, versione del 2026-12-01 (esempio)",
+      "data_fonte": "2026-12-01",
+      "fonti": []
+    },
+    {
+      "id": "d2",
+      "categoria": "modulo_consenso",
+      "descrizione": "modulo di iscrizione alla newsletter",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "copertura": "integrale",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "modulo di iscrizione incollato integralmente dall'utente, versione del 2026-11-20 (esempio)",
+      "data_fonte": "2026-11-20",
+      "fonti": []
+    }
+  ],
+  "fonti_da_consultare": [
+    {
+      "id": "f1",
+      "categoria": "testo_regolamento",
+      "descrizione": "testo vigente del regolamento europeo, parti sulle basi giuridiche e sulle condizioni",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "EUR-Lex, testo del regolamento (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezioni sulla liceità e sulle categorie particolari (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f2",
+      "categoria": "normativa_nazionale",
+      "descrizione": "normativa nazionale di integrazione, versione vigente",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "Normattiva, codice nazionale in versione vigente (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "parti sull'integrazione nazionale (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f3",
+      "categoria": "linee_guida_comitato",
+      "descrizione": "linee guida del comitato europeo sul consenso e sulle basi giuridiche",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito del comitato europeo, linee guida (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezioni sul consenso (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f4",
+      "categoria": "provvedimenti_autorita",
+      "descrizione": "provvedimenti e indicazioni dell'autorità di controllo sulle basi giuridiche",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito dell'autorità di controllo, pagina dedicata (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "pagina con le indicazioni (esempio)",
+      "fonti": []
+    }
+  ],
+  "questions": [],
+  "rinvii": [
+    {
+      "skill": "gdpr-notices",
+      "motivo": "il contenuto dell'informativa sulle basi dichiarate si tratta nella skill dedicata"
+    }
+  ],
+  "not_covered": [],
+  "refused": []
+}
