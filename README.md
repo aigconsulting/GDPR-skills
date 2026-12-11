@@ -4,7 +4,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 
 **Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente, anche senza l'orchestratore.
 
-**Pilota:** 3 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`. Le altre restano schede descrittive.
+**Pilota:** 4 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`. Le altre restano schede descrittive.
 
 ## Skill disponibili
 
@@ -15,7 +15,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 | [`gdpr-notices`](gdpr-notices/SKILL.md) | Informative e trasparenza |
 | [`gdpr-data-subject-rights`](gdpr-data-subject-rights/SKILL.md) | Diritti degli interessati |
 | [`gdpr-ropa`](gdpr-ropa/SKILL.md) | Registro delle attività di trattamento: scheda di lavoro (voci con finalità, categorie, destinatari, trasferimenti, conservazione e misure dichiarati, lacune per voce) |
-| [`gdpr-dpia`](gdpr-dpia/SKILL.md) | Valutazione d'impatto DPIA |
+| [`gdpr-dpia`](gdpr-dpia/SKILL.md) | Valutazione d'impatto DPIA: scheda di lavoro (trattamento descritto, rischi dichiarati o proposti senza valori, misure e consultazioni dichiarate, fonti da consultare) |
 | [`gdpr-dpo`](gdpr-dpo/SKILL.md) | Responsabile protezione dati DPO |
 | [`gdpr-processors`](gdpr-processors/SKILL.md) | Accordi e sub-responsabili |
 | [`gdpr-security`](gdpr-security/SKILL.md) | Sicurezza e privacy by design |
@@ -93,6 +93,18 @@ python3 scripts/validate_gdpr_ropa.py scheda.json
 ```
 
 Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata, DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, lacune coerenti con gli stati, assenza di conclusioni, importi e norme citate a memoria, e la coerenza dell'esito. Limiti: non verifica che i documenti esistano né che dicano quanto riportato, né che le voci siano tutte le attività dell'organizzazione, né la correttezza giuridica; i [casi di prova](gdpr-ropa/references/test-cases.md) non sono stati eseguiti con un agente isolato.
+
+## Pilota: valutazione d'impatto
+
+[`gdpr-dpia`](gdpr-dpia/SKILL.md) prepara una scheda di lavoro in JSON per una valutazione d'impatto: trattamento descritto con fatti dichiarati o letti, rischi dichiarati (o promemoria neutri PROPOSTA a valori null), misure dichiarate, consultazioni, evidenze e fonti da consultare per categoria (compresi gli elenchi dell'autorità). Non conclude sull'obbligatorietà né sul rischio residuo, non esprime pareri e rifiuta le richieste di parere o garanzia.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_gdpr_dpia.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata, DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, rischi PROPOSTA senza valori, assenza di conclusioni, importi e norme citate a memoria, e la coerenza dell'esito. Limiti: non verifica che documenti, rischi o consultazioni esistano né che dicano quanto riportato, né la correttezza giuridica; i [casi di prova](gdpr-dpia/references/test-cases.md) non sono stati eseguiti con un agente isolato.
 
 ## Progetto e limiti
 

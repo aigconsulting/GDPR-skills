@@ -1,40 +1,83 @@
 ---
 name: gdpr-dpia
-description: Valutare necessità DPIA e, quando richiesta, strutturare descrizione, necessità, proporzionalità, rischi e misure.
+description: Preparare la scheda di lavoro per la valutazione d'impatto sulla protezione dei dati (trattamento descritto, rischi dichiarati o proposti senza valori, misure dichiarate, consultazioni, evidenze, fonti da consultare) senza concludere sull'obbligatorietà, sul rischio residuo né esprimere pareri.
 ---
 
-# Valutazione d'impatto DPIA
+# Valutazione d'impatto DPIA: scheda di lavoro
 
-## Competenza e criterio di attivazione
-Valutare necessità DPIA e, quando richiesta, strutturare descrizione, necessità, proporzionalità, rischi e misure. Attivare quando viene richiesta questa specifica analisi per GDPR; non sostituire altre skill su temi distinti.
+## Obiettivo
+Ordinare i materiali di una valutazione d'impatto: il trattamento descritto con ciò che l'utente dichiara o i documenti esaminati riportano, i rischi dichiarati (e quelli che la skill propone soltanto come promemoria neutri, senza alcun valore), le misure dichiarate, le consultazioni avvenute o dichiarate, le evidenze da raccogliere e le fonti ufficiali da consultare, comprese le liste dell'autorità di controllo. La skill produce una scheda di lavoro in JSON, validata con [`scripts/validate_gdpr_dpia.py`](../scripts/validate_gdpr_dpia.py).
 
-## Input necessari
-Trattamenti, dati, scala, tecnologie, interessati, minacce e salvaguardie. Chiedere soltanto dati essenziali mancanti; non presumere fatti, ruolo, categoria o giurisdizione.
+La skill NON conclude se la valutazione d'impatto sia obbligatoria o necessaria, NON valuta né quantifica i rischi, NON conclude sul rischio residuo, NON giudica se le misure siano efficaci o adeguate, NON esprime pareri né sostituisce il giudizio finale del titolare, il parere del DPO o la consultazione dell'autorità, e NON redige la valutazione. Chi chiede «serve la DPIA?», «il rischio residuo è accettabile?» o «dammi un parere» riceve un rifiuto scritto (`refused`) e rinvio a un professionista abilitato.
 
-## Metodo
-1. Identificare domanda, destinatario, finalità, giurisdizione e data di riferimento.
-2. Recuperare il testo normativo ufficiale vigente alla data, distinguendo fonte vincolante, linee guida e interpretazioni.
-3. Valutare necessità DPIA e, quando richiesta, strutturare descrizione, necessità, proporzionalità, rischi e misure. Trattare ogni condizione applicativa, esclusione, deroga ed eventuale regime transitorio separatamente.
-4. Mappare ogni affermazione rilevante a un articolo, una prova o una lacuna esplicita; segnalare conflitti tra fonti.
-5. Produrre il documento previsto, riportando ciò che è verificato e ciò che richiede conferma umana.
+## Input
+Tutti null-friendly: ciò che l'utente non fornisce è `null`, mai un segnaposto («non indicato», «n.d.», «TBD», «da definire», «ignoto», «unknown», «-») né un valore inventato. Ciò che riferisce l'utente è DICHIARATO, mai dedotto dalla skill.
+- Stato membro, come lo dichiara l'utente. Sede, città, lingua, dominio, forma o nome dell'ente non bastano: «siamo in Italia», detto espressamente, è DICHIARATO; con un indizio il dato è DA_CONFERMARE con nota che cita l'indizio e prima domanda «in quale Stato membro?»; la sola forma societaria non è un indizio (MANCANTE). Finché lo Stato non è dichiarato le fonti restano per categoria, senza nominare autorità, portali o elenchi di alcuno Stato. Se l'utente dichiara di non operare nell'Unione: NON_APPLICABILE con nota che cita il messaggio.
+- Ruolo (`titolare` o `responsabile`), dichiarato, mai assegnato dalla skill (ruoli incerti o contitolarità: `null` con DA_CONFERMARE e rinvio a `gdpr-scope-roles`).
+- Trattamento (`trattamento`): descrizione, finalità, categorie di dati, categorie di interessati, mezzi e tecnologie, portata in parole (senza cifre), ciascuno come dichiarato o letto in un documento esaminato.
+- Rischi: eventi o minacce descritti dall'utente o da un documento esaminato; la valutazione che qualcuno ha dato (per esempio «alto secondo la valutazione interna») si riporta solo come `valutazione_dichiarata`, con nota che dice da chi proviene. Misure: solo quelle dichiarate o lette. Consultazioni: del DPO, degli interessati, del responsabile, dell'autorità, solo come dichiarate o lette.
+- Documenti: descrizione del trattamento, registro, analisi dei rischi, documento del DPO, bozza di valutazione. Un documento solo citato o «allegato» di cui il testo non è nel messaggio non è ricevuto: `fornito` false, DICHIARATO. Un documento «ricevuto» o «letto» dall'utente e non incollato non è esaminato dalla skill. Un DPO citato come autore di un documento non attiva `gdpr-dpo`: si registra il documento come evidenza DICHIARATO, mai VERIFICATO se non fornito. Testo incollato: esaminato solo per la parte incollata; VERIFICATO con `source_ref` che indica il punto e `data_fonte` = data del DOCUMENTO (non del messaggio), completa; con data parziale lo stato massimo è DA_CONFERMARE; intestazione, indice o sommario non bastano.
+- Nessun dato personale di persone fisiche nel testo della scheda (nomi, email, telefoni, codici fiscali): si usano ruoli e categorie; il nome dell'azienda è ammesso.
+Domande (regole del validatore): una per dato, un solo punto interrogativo; al massimo 3; i dati essenziali sono `stato_membro`, `descrizione` e `finalita` del trattamento: se ne sono aperti N le domande sono almeno min(3, N) e li risolvono. `resolves` è il nome del campo (`stato_membro`, `ruolo`, `descrizione`, `finalita`, `categorie_dati`, `categorie_interessati`, `mezzi`, `portata`) oppure l'id di una voce, e solo se il dato è aperto: mai una voce PROPOSTA. Priorità: 1) lo Stato membro, se aperto, sempre per prima; 2) i dati che sbloccano più sezioni (descrizione, finalità); 3) gli altri.
 
-## Regole specifiche
-Articoli 35-36 GDPR e liste Garante; non sostituire giudizio finale del titolare o consultazione preventiva.
+## Procedura
+1. Registrare `stato_membro` e `ruolo` come dichiarati (DICHIARATO con nota che cita il messaggio e la sua data). Una dichiarazione in chat non è mai VERIFICATO. Con Stato membro NON_APPLICABILE: esito PARZIALE con motivo; `rischi`, `misure`, `consultazioni`, `evidenze`, `fonti_da_consultare` e `questions` vuoti.
+2. Compilare i sei fatti di `trattamento`: DICHIARATO se lo dice l'utente; VERIFICATO solo se letto in un documento fornito ed esaminato; MANCANTE (`null`) se non c'è; DA_CONFERMARE se l'utente è incerto o si contraddice (nota con le due versioni); CONFLITTO_FONTI con due documenti esaminati e distinti che divergono (valore `null`). Mai inferire: un trattamento descritto in modo minimo ma dichiarato basta come DICHIARATO e le lacune restano elencate.
+3. Elencare in `rischi` i rischi dichiarati (DICHIARATO) o letti (VERIFICATO), con `valutazione_dichiarata` solo se qualcuno l'ha data (con nota che dice chi). La skill può aggiungere promemoria neutri come PROPOSTA (eventi tipici da riscontrare con il titolare, per esempio accesso non autorizzato, perdita di disponibilità, uso per finalità diverse): `valutazione_dichiarata` è `null`, nota obbligatoria, nessuna probabilità, gravità o livello. Un rischio PROPOSTA non è un dato aperto.
+4. Elencare in `misure` le misure DICHIARATE o lette, con `rischio_ids` (id di rischi esistenti, anche vuoto). La skill non propone misure, non giudica se riducano o azzerino un rischio e non conclude sul rischio residuo.
+5. Elencare in `consultazioni` quelle dichiarate o lette (tipi `dpo`, `interessati`, `responsabile`, `autorita_controllo`, `altro`) con `data` ed `esito_dichiarato` solo con VERIFICATO o DICHIARATO (nota che dice da chi proviene l'esito). Sono ammessi promemoria PROPOSTA per `dpo`, `interessati`, `responsabile` e `altro`, con nota; la consultazione dell'autorità non è mai proposta dalla skill: è registrata solo se dichiarata o letta, e se serve resta una domanda per un professionista abilitato.
+6. Elencare le `evidenze` da raccogliere (categorie: descrizione del trattamento, registro, analisi dei rischi, documento del DPO, documentazione delle misure, bozza di valutazione): fornite ed esaminate VERIFICATO; dichiarate o annunciate ma non ricevute DICHIARATO con `fornito` false; suggerite PROPOSTA.
+7. Elencare in `fonti_da_consultare` le quattro categorie: `testo_regolamento` (testo vigente, parti sulla valutazione d'impatto), `linee_guida_comitato` (linee guida del comitato europeo), `elenchi_autorita` (elenchi dei trattamenti pubblicati dall'autorità di controllo: la skill non li applica e non dice se il trattamento vi rientri), `normativa_nazionale` (norme nazionali di integrazione, versione vigente). Una fonte non consultata è PROPOSTA; consultata ed esaminata è VERIFICATO con `source_ref`, `data_fonte` e `riferimento_fonte`.
+8. Per i temi di altre skill usare `rinvii` (testo, nome della skill, nessun link): ruolo incerto a `gdpr-scope-roles`, registro a `gdpr-ropa`, misure di sicurezza a `gdpr-security`, DPO a `gdpr-dpo`, accordi con fornitori a `gdpr-processors`, trasferimenti a `gdpr-international-transfers`. I temi senza skill vanno in `not_covered` (anche posta o invio di email, scelta di prodotti); le richieste di parere, obbligatorietà, rischio residuo, garanzia, redazione, VERIFICATO senza evidenza e elenchi normativi a memoria in `refused`.
+9. Scegliere l'esito con le regole di «Stati e esiti», compilare la scheda con [`references/dpia-template.md`](references/dpia-template.md) (esempio in [`references/example-dpia.json`](references/example-dpia.json)) e validarla dalla radice del repo con `python3 scripts/validate_gdpr_dpia.py scheda.json`.
 
-## Output atteso
-Screening motivato e bozza DPIA con rischio residuo da sottoporre a verifica. Ogni rilievo deve avere: fatto o ipotesi, fonte/articolo, data/versione della fonte, evidenza disponibile, gap e azione solo proposta. Inserire se pertinente una tabella degli obblighi con soggetto responsabile e scadenza verificata.
+## Output
+Scheda di lavoro in JSON, validata dalla radice del repo con `python3 scripts/validate_gdpr_dpia.py scheda.json`; casi di prova in [`references/test-cases.md`](references/test-cases.md). I valori dell'esempio sono inventati e non vanno riusati.
 
-## Limiti e sicurezza
-Non inventare contenuti normativi, valori soglia, basi giuridiche, interpretazioni dell'autorità o certificazioni. Non concludere automaticamente conformità/non conformità; distinguere esame preliminare da decisione legale. Non trattare dati personali reali se non necessari e non avviare notifiche, registrazioni, aggiornamenti di sistemi o altre azioni esterne.
+Chiavi essenziali (modello completo in [`references/dpia-template.md`](references/dpia-template.md)); tutte obbligatorie, le liste possono essere vuote:
+- scheda: `scheda_version` ("1.0"), `request_summary`, `outcome`, `outcome_reason`, `stato_membro`, `ruolo`, `trattamento`, `rischi`, `misure`, `consultazioni`, `evidenze`, `fonti_da_consultare`, `questions`, `rinvii`, `not_covered`, `refused`.
+- `stato_membro`, `ruolo` e i sei fatti di `trattamento` (`descrizione`, `finalita`, `categorie_dati`, `categorie_interessati`, `mezzi`, `portata`): `value` (testo, oppure `"titolare"`/`"responsabile"`, o `null`), `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`.
+- `rischi[]`: `id`, `descrizione`, `valutazione_dichiarata`, più i campi di fonte. `misure[]`: `id`, `descrizione`, `rischio_ids`, più i campi di fonte. `consultazioni[]`: `id`, `tipo`, `descrizione`, `data`, `esito_dichiarato`, più i campi di fonte.
+- `evidenze[]`: `id`, `categoria`, `descrizione`, `origine`, `fornito`, più i campi di fonte. `fonti_da_consultare[]`: `id`, `categoria`, `descrizione`, `riferimento_fonte`, più i campi di fonte.
+- campi di fonte: `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`. `questions[]`: `id`, `text`, `resolves`. `rinvii[]`: `skill`, `motivo`. `not_covered[]`: `topic`, `reason`. `refused[]`: `request`, `reason`.
+
+## Guardrail
+- Nessuna conclusione su obbligatorietà, rischio, rischio residuo o consultazione preventiva; nessun parere, nessuna garanzia, nessun importo: il validatore rifiuta campi (`rischio_residuo`, `dpia_necessaria`, `esito_dpia`, `parere`, …) e formule di questo tipo. Le parole di chi ha valutato o consultato compaiono solo in `valutazione_dichiarata` ed `esito_dichiarato`, con attribuzione in nota.
+- Nessuna norma, articolo, soglia, termine o elenco a memoria: per norme e liste si indica la categoria di fonte ufficiale da consultare; i riferimenti compaiono solo nei campi di fonte, come letti nella fonte esaminata.
+- Nessun invio, consultazione, deposito o contatto con l'autorità o con terzi: la scheda prepara, non esegue.
+- Riservatezza: categorie e descrizioni, non dati reali né nomi di persone.
+
+## Formule rifiutate nel testo libero
+Il validatore rifiuta in ogni testo libero (note, descrizioni, motivi; esclusa la citazione della richiesta: `request_summary` e `refused[].request`; escluse le parole dichiarate in `valutazione_dichiarata` ed `esito_dichiarato`) e nei nomi dei campi: «la DPIA è obbligatoria/necessaria/non serve», «il rischio residuo è/resta…», «il trattamento è a rischio alto/elevato», «la consultazione preventiva è dovuta», «parere favorevole», «i rischi sono ridotti/accettabili»; giudizi (adeguat*, sufficient*, efficac*, accettabil*, conform*, «in regola»); importi, percentuali, sanzioni; cifre con unità di tempo fuori dai campi di fonte e cifre nella portata; articoli e paragrafi («art. N», «paragrafo 3») fuori da `source_ref` e `riferimento_fonte`: nelle note si scrive «la sezione dedicata a…». Nei motivi di `refused` e `not_covered` i nomi «consiglio» e «raccomandazione» sono ammessi per nominare la richiesta; riformulazioni neutre: «l'utente chiede una valutazione sull'obbligatorietà della valutazione d'impatto: rifiutata», «l'utente chiede la redazione di un parere: rifiutata».
+
+## Rinvii e sovrapposizioni
+Rinvii solo testuali, per nome:
+- [`gdpr-scope-roles`](../gdpr-scope-roles/SKILL.md): ruolo (titolare, responsabile, contitolare) non noto o contestato.
+- [`gdpr-ropa`](../gdpr-ropa/SKILL.md): registro delle attività di trattamento; qui è solo un'evidenza.
+- [`gdpr-security`](../gdpr-security/SKILL.md): misure di sicurezza; qui compaiono solo quelle dichiarate.
+- [`gdpr-dpo`](../gdpr-dpo/SKILL.md): designazione, indipendenza e compiti del DPO; qui il DPO è solo una consultazione o un autore di documento dichiarato.
+- [`gdpr-processors`](../gdpr-processors/SKILL.md): accordi con responsabili e sub-responsabili.
+- [`gdpr-international-transfers`](../gdpr-international-transfers/SKILL.md): trasferimenti verso Paesi terzi.
+- [`gdpr-garante-proceedings`](../gdpr-garante-proceedings/SKILL.md): la valutazione come documento da mettere a disposizione dell'autorità.
 
 ## Stati e esiti
-Ogni rilievo porta uno stato del [vocabolario comune skills-core 0.4.0](https://github.com/aigconsulting/skills-core/blob/63b2779f2b6e09548ee006d0ac3c1d9373be2d90/status-vocabulary.md): VERIFICATO (fonte primaria o evidenza datata consultata), DICHIARATO (fornito dal richiedente, non riscontrato), DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI, IPOTESI, PROPOSTA, DECISIONE_APPROVATA, MANCANTE, NON_APPLICABILE. Lo stato non si eleva per inferenza: un esame preliminare resta PROPOSTA finché non c'è una decisione approvata esplicitamente; un dato MANCANTE non vale zero; fonti discordanti sono CONFLITTO_FONTI.
-L'esito complessivo è uno fra COMPLETO, PARZIALE, BLOCCATO_DA_DATI, BLOCCATO_DA_FONTI, con il motivo se non è COMPLETO.
+Ogni dato porta uno stato del [vocabolario comune skills-core 0.4.0](https://github.com/aigconsulting/skills-core/blob/63b2779f2b6e09548ee006d0ac3c1d9373be2d90/status-vocabulary.md): VERIFICATO (fonte esaminata e datata), DICHIARATO (fornito dall'utente, non riscontrato), DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI, IPOTESI, PROPOSTA, DECISIONE_APPROVATA, MANCANTE, NON_APPLICABILE. Lo stato non si eleva per inferenza; un dato MANCANTE non vale zero ed è `null`. La skill non usa IPOTESI né DECISIONE_APPROVATA; PROPOSTA solo per promemoria neutri senza valori (rischi, consultazioni, evidenze) e per le fonti non ancora consultate.
+Regole del validatore sulle prove: VERIFICATO richiede `examined` true, `source_ref` e `data_fonte` completa (data parziale solo con DA_CONFERMARE; una nota o un `source_ref` che dichiarano solo intestazione, indice o sommario non stanno con VERIFICATO; una `data_fonte` che in `source_ref` compare solo come data del messaggio è rifiutata); DICHIARATO richiede una nota che cita il messaggio (e la data) ed `examined` false; CONFLITTO_FONTI richiede almeno due fonti documentali distinte, esaminate e datate, con il dato null; un documento non fornito non è mai VERIFICATO; un rischio PROPOSTA ha `valutazione_dichiarata` null.
 
-## Fonti ufficiali di partenza
+Esito (`outcome`, con `outcome_reason` di almeno 15 caratteri se non COMPLETO), scelto nell'ordine:
+- NON_APPLICABILE (Stato membro dichiarato fuori dall'Unione): esito PARZIALE con motivo; sezioni operative e domande vuote.
+- BLOCCATO_DA_DATI: Stato membro MANCANTE o DA_CONFERMARE, oppure descrizione del trattamento MANCANTE o DA_CONFERMARE (oggetto della valutazione ignoto); almeno una domanda.
+- BLOCCATO_DA_FONTI: Stato membro o descrizione in CONFLITTO_FONTI o NON_VERIFICABILE, oppure testo del regolamento in CONFLITTO_FONTI o NON_VERIFICABILE.
+- PARZIALE: perimetro noto ma resta almeno un elemento aperto: ruolo non noto, elementi del trattamento mancanti, rischi o misure assenti o da confermare, consultazioni proposte o aperte, evidenze non fornite, fonti non esaminate, domande, rifiuti o temi non coperti.
+- COMPLETO: solo se Stato membro, ruolo e i sei fatti del trattamento sono VERIFICATO o DICHIARATO, c'è almeno un rischio VERIFICATO o DICHIARATO e nessuno DA_CONFERMARE o NON_VERIFICABILE (i PROPOSTA sono ammessi), c'è almeno una misura e tutte sono VERIFICATO o DICHIARATO, le consultazioni sono VERIFICATO, DICHIARATO o NON_APPLICABILE (almeno una), c'è almeno un'evidenza VERIFICATO e nessuna DICHIARATO, MANCANTE o DA_CONFERMARE, le quattro categorie di fonte sono VERIFICATO o NON_APPLICABILE (con il testo del regolamento VERIFICATO) e non ci sono domande, rifiuti né temi non coperti. COMPLETO significa solo che la scheda di lavoro è chiusa: non significa che la valutazione sia dovuta, adeguata o conclusa.
+
+## Limiti
+Il validatore controlla forma, coerenza fra stato ed evidenza, data del messaggio contro data del documento, rischi PROPOSTA a valori null, riferimenti dei rischi nelle misure, priorità e numero delle domande, assenza di conclusioni su obbligatorietà, rischio, rischio residuo e pareri, di norme, importi e termini a memoria, di dati personali di persone fisiche (email, telefoni, codici fiscali; non i nomi di persona) e di nomi di fonti italiane con Stato membro non dichiarato come Italia, e la coerenza dell'esito. Non verifica che documenti, rischi o consultazioni esistano né che dicano quanto riportato, non legge gli allegati, non controlla che i rischi proposti siano pertinenti né che l'elenco dei rischi sia completo, né che `valutazione_dichiarata` ed `esito_dichiarato` siano stati davvero espressi da chi la nota indica. Non sostituisce un professionista abilitato.
+
+## Fonti ufficiali
 - [GDPR, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
 - [Codice privacy vigente, Normattiva](https://www.normattiva.it/eli/id/2003/07/29/003G0218/CONSOLIDATED)
 - [D.Lgs. 101/2018, Normattiva](https://www.normattiva.it/eli/id/2018/09/04/18G00129/CONSOLIDATED)
 - [Garante per la protezione dei dati personali](https://www.garanteprivacy.it/)
 
-Le URL sono punti di partenza: verificare consolidamento, aggiornamenti e decorrenza al momento dell'uso.
+Categorie da consultare: testo vigente del regolamento, linee guida del comitato europeo sulla valutazione d'impatto, elenchi dei trattamenti pubblicati dall'autorità di controllo, norme nazionali di integrazione nella versione vigente. Per uno Stato membro diverso dall'Italia, le stesse categorie sui siti istituzionali di quello Stato. Verificare vigenza e consolidamento al momento dell'uso.

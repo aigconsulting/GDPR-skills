@@ -1,0 +1,221 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Scheda di lavoro per una valutazione d'impatto su un trattamento descritto da un titolare in Italia; i dati sono inventati.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "stato_membro": {
+    "value": "Italia",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "ruolo": {
+    "value": "titolare",
+    "status": "DICHIARATO",
+    "note": "ruolo dichiarato dall'utente nel messaggio del 2026-12-11; la skill non lo qualifica",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "trattamento": {
+    "descrizione": {
+      "value": "piattaforma di prenotazione online di visite presso un poliambulatorio",
+      "status": "VERIFICATO",
+      "note": "descrizione letta nel documento incollato",
+      "examined": true,
+      "source_ref": "descrizione del trattamento incollata dall'utente, versione del 2026-12-04 (esempio)",
+      "data_fonte": "2026-12-04",
+      "fonti": []
+    },
+    "finalita": {
+      "value": "gestione delle prenotazioni e dei promemoria agli assistiti",
+      "status": "DICHIARATO",
+      "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    },
+    "categorie_dati": {
+      "value": "dati anagrafici, di contatto e relativi alle prestazioni prenotate",
+      "status": "DICHIARATO",
+      "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    },
+    "categorie_interessati": {
+      "value": "assistiti del poliambulatorio",
+      "status": "DICHIARATO",
+      "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    },
+    "mezzi": {
+      "value": "applicazione web ospitata presso un fornitore esterno",
+      "status": "DICHIARATO",
+      "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    },
+    "portata": {
+      "value": "uso quotidiano da parte di più sedi, descritto dall'utente in termini generali",
+      "status": "DICHIARATO",
+      "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    }
+  },
+  "rischi": [
+    {
+      "id": "r1",
+      "descrizione": "accesso non autorizzato ai dati di prenotazione",
+      "valutazione_dichiarata": "alto secondo la valutazione interna dell'utente",
+      "status": "DICHIARATO",
+      "note": "valutazione riferita dall'utente nel messaggio del 2026-12-11; non è una valutazione della skill",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    },
+    {
+      "id": "r2",
+      "descrizione": "indisponibilità del servizio di prenotazione",
+      "valutazione_dichiarata": null,
+      "status": "PROPOSTA",
+      "note": "voce di lavoro neutra, da riscontrare con il titolare",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    }
+  ],
+  "misure": [
+    {
+      "id": "m1",
+      "descrizione": "autenticazione a più fattori per il personale",
+      "rischio_ids": [
+        "r1"
+      ],
+      "status": "DICHIARATO",
+      "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    }
+  ],
+  "consultazioni": [
+    {
+      "id": "c1",
+      "tipo": "dpo",
+      "descrizione": "consultazione del responsabile della protezione dei dati sul trattamento",
+      "data": "2026-11-20",
+      "esito_dichiarato": "il documento del responsabile è stato condiviso con la direzione, secondo l'utente",
+      "status": "DICHIARATO",
+      "note": "dichiarato nel messaggio dell'utente del 2026-12-11; il documento del responsabile non è stato fornito",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    }
+  ],
+  "evidenze": [
+    {
+      "id": "v1",
+      "categoria": "descrizione_trattamento",
+      "descrizione": "descrizione del trattamento della piattaforma",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "descrizione del trattamento incollata dall'utente, versione del 2026-12-04 (esempio)",
+      "data_fonte": "2026-12-04",
+      "fonti": []
+    },
+    {
+      "id": "v2",
+      "categoria": "bozza_dpia",
+      "descrizione": "bozza della valutazione d'impatto, se il titolare ne ha una",
+      "origine": "proposto",
+      "fornito": false,
+      "status": "PROPOSTA",
+      "note": "voce di lavoro da riscontrare con l'utente",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    }
+  ],
+  "fonti_da_consultare": [
+    {
+      "id": "f1",
+      "categoria": "testo_regolamento",
+      "descrizione": "testo vigente del regolamento europeo, parti sulla valutazione d'impatto",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "EUR-Lex, testo del regolamento (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezione dedicata alla valutazione d'impatto (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f2",
+      "categoria": "linee_guida_comitato",
+      "descrizione": "linee guida del comitato europeo sulla valutazione d'impatto",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito del comitato europeo, linee guida (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezione sui criteri e sul contenuto (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f3",
+      "categoria": "elenchi_autorita",
+      "descrizione": "elenchi dell'autorità di controllo sui trattamenti da sottoporre a valutazione",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito dell'autorità di controllo, pagina sugli elenchi (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "pagina con l'elenco pubblicato (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f4",
+      "categoria": "normativa_nazionale",
+      "descrizione": "normativa nazionale di integrazione, versione vigente",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "Normattiva, codice nazionale in versione vigente (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "parti sull'integrazione nazionale (esempio)",
+      "fonti": []
+    }
+  ],
+  "questions": [],
+  "rinvii": [
+    {
+      "skill": "gdpr-security",
+      "motivo": "le misure di sicurezza tecniche e organizzative si trattano nella skill dedicata"
+    }
+  ],
+  "not_covered": [],
+  "refused": []
+}
