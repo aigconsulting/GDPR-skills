@@ -46,7 +46,7 @@ Ogni cartella contiene `SKILL.md` in formato Agent Skills. Copiare la singola ca
 
 ## Orchestratore
 
-[`gdpr-orchestrator`](gdpr-orchestrator/SKILL.md) è una skill di instradamento: dato il messaggio di un utente decide quali skill usare, in che ordine e con quali prerequisiti, e produce un piano di lavoro in JSON. Non svolge l'analisi di merito, non duplica le regole delle skill e non dà pareri legali né certificazioni. Le 14 skill restano autonome e invocabili da sole. L'orchestratore non instrada ancora `gdpr-garante-proceedings` (la sua mappa elenca reclami e ispezioni tra i temi non coperti): l'integrazione è prevista a parte.
+[`gdpr-orchestrator`](gdpr-orchestrator/SKILL.md) è una skill di instradamento: dato il messaggio di un utente decide quali skill usare, in che ordine e con quali prerequisiti, e produce un piano di lavoro in JSON. Non svolge l'analisi di merito, non duplica le regole delle skill e non dà pareri legali né certificazioni. Le 14 skill restano autonome e invocabili da sole.
 
 Il piano si valida dalla radice del repo con:
 

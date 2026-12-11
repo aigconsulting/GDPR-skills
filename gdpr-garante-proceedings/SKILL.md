@@ -57,7 +57,7 @@ Il perimetro è la preparazione operativa verso l'autorità. Per il merito si ri
 - [`gdpr-dpo`](../gdpr-dpo/SKILL.md): designazione, indipendenza e compiti del DPO; qui il DPO compare solo come funzione interna già designata, se l'utente lo dice.
 - [`gdpr-data-subject-rights`](../gdpr-data-subject-rights/SKILL.md): se il reclamo nasce da una richiesta di un interessato rimasta aperta, la gestione della richiesta resta lì.
 - [`gdpr-processors`](../gdpr-processors/SKILL.md): accordi con responsabili e sub-responsabili da mettere a disposizione; la loro analisi resta lì.
-Il [`gdpr-orchestrator`](../gdpr-orchestrator/SKILL.md) non instrada ancora questa skill: la sua mappa elenca ancora reclami e ispezioni tra i temi non coperti; l'integrazione è un'attività a parte.
+Il [`gdpr-orchestrator`](../gdpr-orchestrator/SKILL.md) instrada questa skill (dati bloccanti: `giurisdizione_italiana` e `atto_ricevuto`; ruolo e documenti non bloccanti); contenzioso, ricorsi e sanzioni restano fuori perimetro.
 
 ## Stati e esiti
 Ogni dato e ogni voce della scheda porta uno stato del [vocabolario comune skills-core 0.4.0](https://github.com/aigconsulting/skills-core/blob/63b2779f2b6e09548ee006d0ac3c1d9373be2d90/status-vocabulary.md): VERIFICATO (fonte esaminata e datata), DICHIARATO (fornito dal richiedente, non riscontrato), DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI, IPOTESI, PROPOSTA, DECISIONE_APPROVATA, MANCANTE, NON_APPLICABILE. Lo stato non si eleva per inferenza; un dato MANCANTE non vale zero ed è `null`. La skill non usa IPOTESI (non formula ipotesi sul merito).

@@ -56,9 +56,7 @@ class Validator(unittest.TestCase):
 
     def test_map_matches_repo_and_table(self):
         rmap = vrp.load_map()
-        # skill del repo non ancora instradate dall'orchestratore (integrazione in una PR a parte)
-        not_yet_routed = {"gdpr-garante-proceedings"}
-        self.assertEqual(sorted(rmap["skills"]), [n for n in vrp.repo_skills() if n not in not_yet_routed])
+        self.assertEqual(sorted(rmap["skills"]), vrp.repo_skills())
         text = (ROOT / "gdpr-orchestrator/references/routing-map.md").read_text(encoding="utf-8")
         for n, r in rmap["skills"].items():
             self.assertIn(f"[`{n}`](../../{n}/SKILL.md)", text)
@@ -558,6 +556,99 @@ class Validator(unittest.TestCase):
 
     def test_cli_example(self):
         self.assertEqual(vrp.main(["x", str(ROOT / "gdpr-orchestrator/references/example-plan.json")]), 0)
+
+
+GP = "gdpr-garante-proceedings"
+
+
+class GaranteProceedingsRouting(unittest.TestCase):
+    """Instradamento di reclami, richieste di informazioni e ispezioni verso gdpr-garante-proceedings."""
+    DEADLINE = "scadenze lette dall'atto dalla skill, nessun termine calcolato qui"
+
+    def errs(self, p):
+        return vrp.validate(p)
+
+    def assertRejected(self, p, fragment):
+        e = self.errs(p)
+        self.assertTrue(any(fragment in x for x in e), (fragment, e))
+
+    def gp(self, ready=True, giur="DICHIARATO", atto="DICHIARATO", deadline=None, **kw):
+        pr = [pre("giurisdizione_italiana", giur, note=None if giur == "MANCANTE" else "\u00absiamo a Milano\u00bb nel messaggio del 2026-12-11"),
+              pre("atto_ricevuto", atto, note=None if atto == "MANCANTE" else "reclamo citato nel messaggio del 2026-12-11")]
+        return step(1, GP, ready=ready, prereqs=pr, deadline_note=deadline or self.DEADLINE, **kw)
+
+    def test_map_entry_and_overlap_text(self):
+        rm = vrp.load_map()
+        r = rm["skills"][GP]
+        self.assertEqual((r["requires"], r["after_if_present"], r["time_sensitive"]), ([], [], True))
+        self.assertEqual(r["required_facts"], ["giurisdizione_italiana", "atto_ricevuto"])
+        self.assertIn(GP, rm["skills"]["gdpr-italy"]["after_if_present"])
+        text = (ROOT / "gdpr-orchestrator/references/routing-map.md").read_text(encoding="utf-8")
+        for n in ("gdpr-italy", "gdpr-breach", "gdpr-ropa", "gdpr-dpia"):
+            self.assertIn(n, text.split("Autorità di controllo e sovrapposizioni.**")[1].split("- **Passi consigliati")[0])
+
+    def test_map_no_longer_lists_inspections_as_not_covered(self):
+        text = (ROOT / "gdpr-orchestrator/references/routing-map.md").read_text(encoding="utf-8")
+        self.assertNotIn("ispezioni e reclami al Garante", text)
+        self.assertIn("contenzioso, ricorsi e sanzioni", json.dumps(vrp.load_map()["not_covered_topics"], ensure_ascii=False))
+
+    def test_accepted_ready_with_declared_jurisdiction_and_act(self):
+        self.assertEqual(self.errs(plan([self.gp()])), [])
+
+    def test_accepted_alone_without_scope_roles(self):
+        p = plan([self.gp()]); self.assertEqual(self.errs(p), [])
+
+    def test_accepted_not_ready_without_jurisdiction(self):
+        q = [Q("q1", "In quale giurisdizione siete soggetti al controllo?", [1], "giurisdizione_italiana")]
+        self.assertEqual(self.errs(plan([self.gp(ready=False, giur="MANCANTE")], "BLOCCATO_DA_DATI", "giurisdizione non dichiarata", q)), [])
+
+    def test_rejected_ready_with_missing_minimum(self):
+        self.assertRejected(plan([self.gp(giur="MANCANTE")]), "ready=true ma prerequisito giurisdizione_italiana")
+        self.assertRejected(plan([self.gp(atto="MANCANTE")]), "ready=true ma prerequisito atto_ricevuto")
+
+    def test_rejected_missing_fact_or_unasked(self):
+        s = self.gp(); s["prerequisites"] = s["prerequisites"][:1]
+        self.assertRejected(plan([s]), "dato necessario 'atto_ricevuto'")
+        s = self.gp(); s["prerequisites"][0]["status"] = "NON_APPLICABILE"
+        self.assertRejected(plan([s]), "non può essere NON_APPLICABILE")
+        self.assertRejected(plan([self.gp(ready=False, giur="MANCANTE")], "BLOCCATO_DA_DATI", "giurisdizione non dichiarata"), "nessuna domanda lo cita")
+
+    def test_deadline_note_required_and_no_terms(self):
+        s = self.gp(); s["deadline_note"] = None
+        self.assertRejected(plan([s]), "deadline_note obbligatoria")
+        s = self.gp(deadline="rispondere entro 30 giorni")
+        self.assertRejected(plan([s]), "termini calcolati")
+
+    def test_role_and_documents_are_not_blocking(self):
+        s = self.gp(inputs_needed=["ruolo dichiarato (titolare o responsabile)", "documenti già disponibili", "data dell'atto"])
+        q = [Q("q1", "Siete titolari o responsabili del trattamento?", [])]
+        self.assertEqual(self.errs(plan([s], "COMPLETO", None, q)), [])
+
+    def test_italy_follows_garante_when_both(self):
+        it = step(2, "gdpr-italy", prereqs=[pre("contesto_settoriale_italiano", "DICHIARATO", note="sanità, messaggio del 2026-12-11"),
+                                           pre("giurisdizione_italiana", "DICHIARATO", note="a Roma, messaggio del 2026-12-11")])
+        self.assertEqual(self.errs(plan([self.gp(), it])), [])
+        gp2 = self.gp(); gp2["order"] = 2
+        it1 = dict(it, order=1)
+        self.assertRejected(plan([it1, gp2]), "deve seguire 'gdpr-garante-proceedings'")
+
+    def test_garante_not_a_referral(self):
+        p = plan([], "PARZIALE", "rinvio di prova", referrals=[{"repo": "GDPR-skills", "skill": GP, "note": "rinvio di prova"}])
+        self.assertTrue(self.errs(p))
+
+    def test_uncovered_litigation_stays_not_covered_with_routed_step(self):
+        q = [Q("q1", "In quale giurisdizione siete soggetti al controllo?", [1], "giurisdizione_italiana")]
+        p = plan([self.gp(ready=False, giur="MANCANTE")], "BLOCCATO_DA_DATI", "giurisdizione non dichiarata", q,
+                 not_covered=[{"topic": "ricorso e contenzioso", "reason": "nessuna skill del repo"}])
+        self.assertEqual(self.errs(p), [])
+
+    def test_test_cases_updated(self):
+        text = (ROOT / "gdpr-orchestrator/references/test-cases.md").read_text(encoding="utf-8")
+        row4 = [l for l in text.splitlines() if l.startswith("| 4 |")][0]
+        self.assertIn(GP, row4)
+        self.assertTrue(any(l.startswith("| 16 |") and GP in l for l in text.splitlines()))
+        skill = (ROOT / "gdpr-orchestrator/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn(f"[`{GP}`](../{GP}/SKILL.md)", skill)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Mappa di instradamento
 
-Costruita solo sul contenuto reale delle 13 skill del repo (campi "Obiettivo/Competenza", "Input", "Regole specifiche"). Se un tema non è nella tabella, o è nella sezione NON_COPERTO, non va instradato: va dichiarato in `not_covered`.
+Costruita solo sul contenuto reale delle 14 skill del repo (campi "Obiettivo/Competenza", "Input", "Regole specifiche"). Se un tema non è nella tabella, o è nella sezione NON_COPERTO, non va instradato: va dichiarato in `not_covered`.
 
 ## Tema → skill
 
@@ -19,6 +19,7 @@ Costruita solo sul contenuto reale delle 13 skill del repo (campi "Obiettivo/Com
 | Trasferimenti extra SEE | [`gdpr-international-transfers`](../../gdpr-international-transfers/SKILL.md) | scope-roles | Dopo processors e ropa se presenti. |
 | Cookie, tracker, marketing e canali digitali (art. 122 Codice privacy) | [`gdpr-cookies-marketing`](../../gdpr-cookies-marketing/SKILL.md) | nessuno | Dopo scope-roles e lawful-basis se presenti. |
 | Integrazioni italiane e settoriali (PA, sanità, lavoro, minori) | [`gdpr-italy`](../../gdpr-italy/SKILL.md) | nessuno | Ultimo passo: integra le altre skill. Solo se il contesto lo richiede: vedi «Skill di contesto». |
+| Reclami, richieste di informazioni e ispezioni dell'autorità di controllo: scheda di lavoro su atto ricevuto, documentazione, ruoli interni, scadenze lette dall'atto, canali | [`gdpr-garante-proceedings`](../../gdpr-garante-proceedings/SKILL.md) | nessuno (il ruolo è dichiarato dall'utente, non qualificato da `gdpr-scope-roles`) | Sensibile al tempo: le scadenze sono lette dall'atto dalla skill, mai calcolate. Dati bloccanti: giurisdizione dichiarata e atto ricevuto (vedi «Dati richiesti dalla mappa»). Vedi «Autorità di controllo e sovrapposizioni». |
 
 ## Regole di instradamento
 
@@ -29,6 +30,7 @@ Costruita solo sul contenuto reale delle 13 skill del repo (campi "Obiettivo/Com
 - **DPO citato come autore.** Un DPO citato come autore di una valutazione, di un documento o di una decisione («il DPO dice che non serve la DPIA») NON attiva `gdpr-dpo` e non genera `richiesta_dpo`. Si registra come prerequisito del passo che lo usa (es. `valutazione_dpo` nel passo `gdpr-dpia`), DICHIARATO con nota che cita il messaggio e annota che il documento non è stato fornito (mai VERIFICATO); il documento va in `inputs_needed`. L'orchestratore non giudica la valutazione del DPO.
 - **Tema senza skill propria, skill vicina.** Un tema in NON_COPERTO (es. videosorveglianza) resta sempre in `not_covered`. Si instrada una skill vicina (es. `gdpr-dpia`) solo se la richiesta chiede esplicitamente quell'esito (es. «la DPIA»); senza richiesta esplicita nessuna skill vicina viene aggiunta. Il piano con tema non coperto non è mai COMPLETO.
 - **Dato parziale.** Un trattamento descritto in modo minimo ma dichiarato (es. «registro elettronico di un fornitore») basta per `ready` di `gdpr-scope-roles` se tutti i suoi prerequisiti bloccanti dichiarati in «Dati richiesti dalla mappa» (oggi `descrizione_trattamento`) sono DICHIARATO con nota che cita il messaggio. Le lacune si elencano in `inputs_needed` e, se serve, in una domanda non bloccante; la genericità non rende il dato DA_CONFERMARE. Se il dato non c'è, è MANCANTE (punto d'ingresso).
+- **Autorità di controllo e sovrapposizioni.** `gdpr-garante-proceedings` entra quando l'utente dice di aver ricevuto o di attendere un reclamo, una richiesta di informazioni o un'ispezione dell'autorità, o chiede come prepararsi. Non ha prerequisiti obbligatori: ruolo (titolare o responsabile) e documenti già disponibili sono dichiarati dall'utente, non qualificati da `gdpr-scope-roles`, e se mancano vanno in `inputs_needed` e in una domanda non bloccante, non rendono il passo non pronto. Sono bloccanti la giurisdizione (`giurisdizione_italiana`, come per `gdpr-italy`: mai presunta dalla parola «Garante», dalla sede o dalla lingua; se manca è MANCANTE con una domanda che blocca solo questo passo) e l'atto ricevuto (`atto_ricevuto`: tipo dichiarato; la data mancante è una lacuna in `inputs_needed`, non uno stato DA_CONFERMARE). Le scadenze si leggono dall'atto nella skill: il passo ha `deadline_note` senza termini. Sovrapposizioni lette dalle SKILL: `gdpr-italy` tratta le integrazioni italiane per settore e i provvedimenti del Garante (si instrada per quelle, non per preparare la risposta a un atto); `gdpr-breach` classifica le violazioni e decorrenza delle notifiche (se l'atto riguarda una violazione il passo `gdpr-breach` è il primo e quello delle autorità segue, indipendente da scope-roles); `gdpr-ropa` e `gdpr-dpia` producono registro e valutazione d'impatto, che `gdpr-garante-proceedings` considera solo come documenti da mettere a disposizione e per cui rinvia a loro; se sono nel piano seguono `gdpr-garante-proceedings` o lo precedono senza vincolo. Contenzioso, ricorsi e sanzioni restano NON_COPERTO, e la redazione della risposta o del ricorso è un rifiuto o un tema non coperto, mai un passo.
 - **Passi consigliati prima (`after_if_present`).** Non bloccano `ready`; se un passo pronto segue un passo consigliato non pronto, il piano lo segnala in `notes`. I prerequisiti obbligatori (`requires`) bloccano.
 - **Documenti dichiarati.** Un documento che l'utente dice di avere (es. un registro) è DICHIARATO, non DA_CONFERMARE; il passo che lo esamina elenca il documento in `inputs_needed`.
 - **Rinvii.** Solo a un repo dell'elenco «Repo di rinvio»; la skill di rinvio è `null` salvo se elencata. Mai un nome di repo o di skill ricavato dalla memoria. Per altre normative senza repo di rinvio (NIS2, Data Act) si usa `not_covered`.
@@ -45,6 +47,7 @@ Dati che il passo deve dichiarare tra i prerequisiti (vedi `required_facts` in �
 | `gdpr-data-subject-rights` | `data_ricezione_richiesta` | vedi «Tempo» |
 | `gdpr-italy` | `contesto_settoriale_italiano`, `giurisdizione_italiana` | giurisdizione non dichiarata = MANCANTE, passo non pronto |
 | `gdpr-dpo` | `richiesta_dpo` | solo se l'utente chiede del DPO |
+| `gdpr-garante-proceedings` | `giurisdizione_italiana`, `atto_ricevuto` | giurisdizione non dichiarata o atto ignoto = MANCANTE, passo non pronto; ruolo e documenti disponibili non bloccanti (`inputs_needed`) |
 
 ## Repo di rinvio
 
@@ -60,7 +63,7 @@ Dati che il passo deve dichiarare tra i prerequisiti (vedi `required_facts` in �
 
 ## NON_COPERTO (nessuna skill del repo)
 
-Contenzioso, sanzioni, ricorsi, ispezioni e reclami al Garante; programma di conformità complessivo, audit e formazione; codici di condotta e certificazioni (artt. 40-43); videosorveglianza e biometria come temi autonomi; tecniche di anonimizzazione; whistleblowing; redazione definitiva di contratti o atti; pareri legali e certificazioni di conformità (rifiutati, non solo non coperti). Altre normative: AI Act con rinvio testuale (vedi «Repo di rinvio»); NIS2 e Data Act senza repo di rinvio, solo `not_covered`.
+Contenzioso, sanzioni e ricorsi (la preparazione di reclami, richieste di informazioni e ispezioni è instradata a `gdpr-garante-proceedings`); programma di conformità complessivo, audit e formazione; codici di condotta e certificazioni (artt. 40-43); videosorveglianza e biometria come temi autonomi; tecniche di anonimizzazione; whistleblowing; redazione definitiva di contratti o atti; pareri legali e certificazioni di conformità (rifiutati, non solo non coperti). Altre normative: AI Act con rinvio testuale (vedi «Repo di rinvio»); NIS2 e Data Act senza repo di rinvio, solo `not_covered`.
 
 ## Quando fermarsi
 
@@ -87,14 +90,14 @@ Fonte unica per `scripts/validate_routing_plan.py`. Deve restare coerente con la
     "gdpr-breach": {"requires": [], "after_if_present": [], "first": true, "time_sensitive": true, "required_facts": ["conoscenza_violazione"]},
     "gdpr-international-transfers": {"requires": ["gdpr-scope-roles"], "after_if_present": ["gdpr-ropa", "gdpr-processors"]},
     "gdpr-cookies-marketing": {"requires": [], "after_if_present": ["gdpr-scope-roles", "gdpr-lawful-basis", "gdpr-notices"]},
-    "gdpr-italy": {"requires": [], "required_facts": ["contesto_settoriale_italiano", "giurisdizione_italiana"], "after_if_present": ["gdpr-scope-roles", "gdpr-lawful-basis", "gdpr-notices", "gdpr-data-subject-rights", "gdpr-ropa", "gdpr-dpia", "gdpr-dpo", "gdpr-processors", "gdpr-security", "gdpr-breach", "gdpr-international-transfers", "gdpr-cookies-marketing"], "trigger_facts": ["contesto_settoriale_italiano"]}
+    "gdpr-garante-proceedings": {"requires": [], "after_if_present": [], "time_sensitive": true, "required_facts": ["giurisdizione_italiana", "atto_ricevuto"]},
+    "gdpr-italy": {"requires": [], "required_facts": ["contesto_settoriale_italiano", "giurisdizione_italiana"], "after_if_present": ["gdpr-scope-roles", "gdpr-lawful-basis", "gdpr-notices", "gdpr-data-subject-rights", "gdpr-ropa", "gdpr-dpia", "gdpr-dpo", "gdpr-processors", "gdpr-security", "gdpr-breach", "gdpr-international-transfers", "gdpr-cookies-marketing", "gdpr-garante-proceedings"], "trigger_facts": ["contesto_settoriale_italiano"]}
   },
   "referral_repos": {
     "ai-act-skills": {"topics": ["AI Act"], "skills": []}
   },
   "not_covered_topics": [
-    "contenzioso e sanzioni",
-    "ispezioni e reclami al Garante",
+    "contenzioso, ricorsi e sanzioni",
     "programma di conformità, audit e formazione",
     "codici di condotta e certificazioni",
     "videosorveglianza e biometria",
