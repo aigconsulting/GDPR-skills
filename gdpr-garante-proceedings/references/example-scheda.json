@@ -1,0 +1,129 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Siamo in Italia, titolari del trattamento. Il 20 novembre abbiamo ricevuto una richiesta di informazioni dal Garante via PEC: allego l'atto e i documenti, aiutaci a organizzare la risposta.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "giurisdizione_italiana": {
+    "status": "DICHIARATO",
+    "value": true,
+    "note": "dichiarata nel messaggio dell'utente del 2026-12-11 (\"Siamo in Italia\")",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "ruolo": {
+    "status": "DICHIARATO",
+    "value": "titolare",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11 (\"titolari del trattamento\")",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "atto_ricevuto": {
+    "status": "VERIFICATO",
+    "tipo": "richiesta_informazioni",
+    "data_atto": "2026-11-18",
+    "data_ricezione": "2026-11-20",
+    "canale_ricezione": "PEC",
+    "note": null,
+    "examined": true,
+    "source_ref": "allegato 1 al messaggio: richiesta di informazioni (PDF, 3 pagine)",
+    "data_fonte": "2026-11-18",
+    "fonti": []
+  },
+  "documenti": [
+    {
+      "id": "doc1",
+      "descrizione": "Registro delle attività di trattamento vigente",
+      "origine": "indicato_dall_atto",
+      "riferimento_atto": "punto 2 dell'atto",
+      "fornito": true,
+      "responsabile_interno": "ri2",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "allegato 2 al messaggio",
+      "data_fonte": "2026-10-01",
+      "fonti": []
+    },
+    {
+      "id": "doc2",
+      "descrizione": "Informativa pubblicata sul sito",
+      "origine": "indicato_dall_atto",
+      "riferimento_atto": "punto 3 dell'atto",
+      "fornito": true,
+      "responsabile_interno": "ri2",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "allegato 3 al messaggio",
+      "data_fonte": "2026-09-15",
+      "fonti": []
+    },
+    {
+      "id": "doc3",
+      "descrizione": "Elenco dei fornitori che trattano i dati per conto del titolare",
+      "origine": "proposto",
+      "riferimento_atto": null,
+      "fornito": false,
+      "responsabile_interno": null,
+      "status": "PROPOSTA",
+      "note": "proposto come categoria da verificare: l'atto non lo cita",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    }
+  ],
+  "scadenze": [
+    {
+      "id": "sc1",
+      "descrizione": "Riscontro alla richiesta di informazioni",
+      "origine": "atto",
+      "termine_testo": "entro il 2026-12-19, come indicato al punto 5 dell'atto",
+      "data_scadenza": "2026-12-19",
+      "riferimento_atto": "punto 5 dell'atto",
+      "status": "VERIFICATO",
+      "note": null,
+      "fonti": []
+    }
+  ],
+  "ruoli_interni": [
+    {
+      "id": "ri1",
+      "funzione": "Referente per i rapporti con l'autorità",
+      "assegnatario": "Ufficio affari legali",
+      "status": "DICHIARATO",
+      "note": "indicato nel messaggio dell'utente del 2026-12-11"
+    },
+    {
+      "id": "ri2",
+      "funzione": "Raccolta e versione dei documenti",
+      "assegnatario": "Ufficio privacy",
+      "status": "DICHIARATO",
+      "note": "indicato nel messaggio dell'utente del 2026-12-11"
+    }
+  ],
+  "canali": [
+    {
+      "id": "ch1",
+      "canale": "PEC",
+      "uso": "trasmissione",
+      "origine": "atto",
+      "riferimento_atto": "punto 6 dell'atto",
+      "status": "VERIFICATO",
+      "note": null
+    }
+  ],
+  "questions": [],
+  "rinvii": [
+    {
+      "skill": "gdpr-ropa",
+      "motivo": "Il contenuto e l'aggiornamento del registro non sono trattati qui: si rinvia alla skill dedicata."
+    }
+  ],
+  "not_covered": [],
+  "refused": []
+}

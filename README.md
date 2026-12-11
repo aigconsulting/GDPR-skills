@@ -1,6 +1,6 @@
 # GDPR Skills
 
-Catalogo di 14 skill per analisi documentale e normativa GDPR, con disciplina UE e italiana: 13 skill autonome e un orchestratore di instradamento.
+Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE e italiana: 14 skill autonome e un orchestratore di instradamento.
 
 **Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente, anche senza l'orchestratore.
 
@@ -21,6 +21,7 @@ Catalogo di 14 skill per analisi documentale e normativa GDPR, con disciplina UE
 | [`gdpr-international-transfers`](gdpr-international-transfers/SKILL.md) | Trasferimenti extra SEE |
 | [`gdpr-cookies-marketing`](gdpr-cookies-marketing/SKILL.md) | Cookie e marketing digitale |
 | [`gdpr-italy`](gdpr-italy/SKILL.md) | Disciplina italiana sulla protezione dati |
+| [`gdpr-garante-proceedings`](gdpr-garante-proceedings/SKILL.md) | Reclami, richieste di informazioni e ispezioni dell'autorità di controllo: scheda di lavoro (atto, documenti, ruoli interni, scadenze lette dall'atto, canali) |
 | [`gdpr-orchestrator`](gdpr-orchestrator/SKILL.md) | Orchestratore: instrada una richiesta verso le skill, con ordine, prerequisiti e piano di lavoro verificabile |
 
 ## Principi
@@ -45,7 +46,7 @@ Ogni cartella contiene `SKILL.md` in formato Agent Skills. Copiare la singola ca
 
 ## Orchestratore
 
-[`gdpr-orchestrator`](gdpr-orchestrator/SKILL.md) è una skill di instradamento: dato il messaggio di un utente decide quali skill usare, in che ordine e con quali prerequisiti, e produce un piano di lavoro in JSON. Non svolge l'analisi di merito, non duplica le regole delle skill e non dà pareri legali né certificazioni. Le 13 skill restano autonome e invocabili da sole.
+[`gdpr-orchestrator`](gdpr-orchestrator/SKILL.md) è una skill di instradamento: dato il messaggio di un utente decide quali skill usare, in che ordine e con quali prerequisiti, e produce un piano di lavoro in JSON. Non svolge l'analisi di merito, non duplica le regole delle skill e non dà pareri legali né certificazioni. Le 14 skill restano autonome e invocabili da sole.
 
 Il piano si valida dalla radice del repo con:
 
@@ -54,6 +55,18 @@ python3 scripts/validate_routing_plan.py piano.json
 ```
 
 Il validatore controlla che le skill citate esistano, che l'ordine rispetti i prerequisiti della [mappa di instradamento](gdpr-orchestrator/references/routing-map.md), che stati ed esiti siano quelli del vocabolario comune, che un passo con prerequisito MANCANTE o DA_CONFERMARE non sia pronto e sia preceduto da una domanda (massimo 3), che non ci siano campi di conclusione e che i rinvii ad altri repo siano solo testo. Limiti: non verifica la correttezza giuridica delle scelte, né che la richiesta dell'utente sia stata compresa bene, né che le skill siano poi eseguite correttamente; i [casi di prova](gdpr-orchestrator/references/test-cases.md) non sono stati eseguiti con un agente isolato; una prima prova su otto scenari distinti è in [eval-results.md](gdpr-orchestrator/references/eval-results.md).
+
+## Pilota: procedimenti dell'autorità di controllo
+
+[`gdpr-garante-proceedings`](gdpr-garante-proceedings/SKILL.md) prepara una scheda di lavoro in JSON quando arriva un reclamo, una richiesta di informazioni o un'ispezione: atto ricevuto, documentazione da mettere a disposizione, ruoli interni, scadenze lette dall'atto (mai a memoria né calcolate) e canali. Richiede la giurisdizione dichiarata dall'utente (`giurisdizione_italiana`, come nell'orchestratore). Non valuta la conformità, non prevede l'esito né le sanzioni e rifiuta le richieste di parere o garanzia.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_garante_proceedings.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata, DICHIARATO con riferimento (una dichiarazione in chat non è mai VERIFICATO), CONFLITTO_FONTI con almeno due fonti distinte, scadenze lette dall'atto esaminato, assenza di conclusioni, importi e norme citate a memoria, e la coerenza dell'esito. Limiti: non verifica che l'atto o i documenti esistano né che dicano quanto riportato, né la correttezza giuridica; i [casi di prova](gdpr-garante-proceedings/references/test-cases.md) non sono stati eseguiti con un agente isolato.
 
 ## Progetto e limiti
 
