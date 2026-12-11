@@ -1,0 +1,398 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Scheda di lavoro sui fornitori e sugli atti di designazione di un titolare in Italia; i dati sono inventati.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "stato_membro": {
+    "value": "Italia",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "soggetti": [
+    {
+      "id": "s1",
+      "nome": "Calorneta Software S.r.l.",
+      "servizio": "gestionale per gli ordini dei clienti",
+      "ruolo_dichiarato": {
+        "value": "responsabile",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "a_monte_id": null,
+      "trasferimenti_extra_ue": {
+        "value": false,
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      }
+    },
+    {
+      "id": "s2",
+      "nome": "Lumeria Hosting S.p.A.",
+      "servizio": "hosting del gestionale, dichiarato dal fornitore come suo sub-fornitore",
+      "ruolo_dichiarato": {
+        "value": "sub_responsabile",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "a_monte_id": "s1",
+      "trasferimenti_extra_ue": {
+        "value": true,
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      }
+    }
+  ],
+  "atti": [
+    {
+      "id": "a1",
+      "categoria": "accordo_nomina",
+      "descrizione": "accordo di nomina del fornitore del gestionale, versione del 2026-11-15",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "copertura": "integrale",
+      "soggetto_id": "s1",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "accordo di nomina incollato integralmente dall'utente, versione del 2026-11-15 (esempio)",
+      "data_fonte": "2026-11-15",
+      "fonti": [],
+      "riscontri": [
+        {
+          "elemento_id": "e1",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo di nomina incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-15",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e2",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo di nomina incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-15",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e3",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo di nomina incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-15",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e4",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo di nomina incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-15",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e5",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo di nomina incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-15",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e6",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo di nomina incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-15",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e7",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo di nomina incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-15",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e8",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo di nomina incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-15",
+          "fonti": []
+        }
+      ],
+      "lacune": []
+    },
+    {
+      "id": "a2",
+      "categoria": "accordo_nomina",
+      "descrizione": "accordo fra il fornitore del gestionale e il suo sub-responsabile, versione del 2026-11-20",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "copertura": "integrale",
+      "soggetto_id": "s2",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "accordo con il sub-responsabile incollato integralmente dall'utente, versione del 2026-11-20 (esempio)",
+      "data_fonte": "2026-11-20",
+      "fonti": [],
+      "riscontri": [
+        {
+          "elemento_id": "e1",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo con il sub-responsabile incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-20",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e2",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo con il sub-responsabile incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-20",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e3",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo con il sub-responsabile incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-20",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e4",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo con il sub-responsabile incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-20",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e5",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo con il sub-responsabile incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-20",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e6",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo con il sub-responsabile incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-20",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e7",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo con il sub-responsabile incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-20",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e8",
+          "presente": false,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "accordo con il sub-responsabile incollato integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-11-20",
+          "fonti": []
+        }
+      ],
+      "lacune": [
+        "e8"
+      ]
+    }
+  ],
+  "elementi_attesi": [
+    {
+      "id": "e1",
+      "etichetta": "oggetto, durata e natura del trattamento affidato",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'atto di nomina (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "e2",
+      "etichetta": "istruzioni documentate del titolare",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'atto di nomina (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "e3",
+      "etichetta": "riservatezza delle persone autorizzate",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'atto di nomina (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "e4",
+      "etichetta": "misure di sicurezza",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'atto di nomina (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "e5",
+      "etichetta": "condizioni per il ricorso a sub-responsabili",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'atto di nomina (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "e6",
+      "etichetta": "assistenza al titolare per le richieste degli interessati",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'atto di nomina (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "e7",
+      "etichetta": "cancellazione o restituzione dei dati a fine servizio",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'atto di nomina (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "e8",
+      "etichetta": "messa a disposizione di informazioni e audit",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'atto di nomina (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    }
+  ],
+  "fonti_da_consultare": [
+    {
+      "id": "f1",
+      "categoria": "testo_regolamento",
+      "descrizione": "testo vigente del regolamento europeo, parti sul rapporto fra titolare e responsabile",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "EUR-Lex, testo del regolamento (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezioni sul responsabile del trattamento (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f2",
+      "categoria": "normativa_nazionale",
+      "descrizione": "normativa nazionale di integrazione, versione vigente",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "Normattiva, codice nazionale in versione vigente (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "parti sull'integrazione nazionale (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f3",
+      "categoria": "linee_guida_comitato",
+      "descrizione": "linee guida del comitato europeo su titolare e responsabile",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito del comitato europeo, linee guida (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezioni sul contenuto dell'accordo (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f4",
+      "categoria": "provvedimenti_autorita",
+      "descrizione": "provvedimenti e indicazioni dell'autorità di controllo sui rapporti con i responsabili",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito dell'autorità di controllo, pagina dedicata (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "pagina con le indicazioni (esempio)",
+      "fonti": []
+    }
+  ],
+  "questions": [],
+  "rinvii": [
+    {
+      "skill": "gdpr-international-transfers",
+      "motivo": "il trasferimento dichiarato dal sub-responsabile si tratta nella skill dedicata"
+    }
+  ],
+  "not_covered": [],
+  "refused": []
+}

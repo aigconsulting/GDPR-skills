@@ -4,7 +4,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 
 **Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente, anche senza l'orchestratore.
 
-**Pilota:** 7 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`, `gdpr-lawful-basis`, `gdpr-notices`. Le altre restano schede descrittive.
+**Pilota:** 8 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-processors`. Le altre restano schede descrittive.
 
 ## Skill disponibili
 
@@ -17,7 +17,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 | [`gdpr-ropa`](gdpr-ropa/SKILL.md) | Registro delle attività di trattamento: scheda di lavoro (voci con finalità, categorie, destinatari, trasferimenti, conservazione e misure dichiarati, lacune per voce) |
 | [`gdpr-dpia`](gdpr-dpia/SKILL.md) | Valutazione d'impatto DPIA: scheda di lavoro (trattamento descritto, rischi dichiarati o proposti senza valori, misure e consultazioni dichiarate, fonti da consultare) |
 | [`gdpr-dpo`](gdpr-dpo/SKILL.md) | Responsabile protezione dati DPO |
-| [`gdpr-processors`](gdpr-processors/SKILL.md) | Accordi e sub-responsabili |
+| [`gdpr-processors`](gdpr-processors/SKILL.md) | Accordi e sub-responsabili: scheda di lavoro (fornitori e sub-responsabili dichiarati, atti di designazione con copertura, elementi contrattuali riscontrati per documento, lacune, trasferimenti come rinvio testuale) |
 | [`gdpr-security`](gdpr-security/SKILL.md) | Sicurezza e privacy by design |
 | [`gdpr-breach`](gdpr-breach/SKILL.md) | Violazioni dati personali: scheda di lavoro (cronologia, categorie di dati e interessati dichiarate, misure adottate dichiarate, comunicazioni, termini letti dalle fonti, evidenze) |
 | [`gdpr-international-transfers`](gdpr-international-transfers/SKILL.md) | Trasferimenti extra SEE |
@@ -141,6 +141,18 @@ python3 scripts/validate_gdpr_notices.py scheda.json
 ```
 
 Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con testo integrale esaminato e data completa, DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, riscontri e lacune coerenti con la copertura, assenza di giudizi di conformità, riscritture, norme e importi a memoria, e la coerenza dell'esito. Limiti: non legge il testo dell'informativa (non verifica che un elemento sia davvero presente o assente né che la copertura dichiarata sia vera), non verifica che l'elenco degli elementi attesi sia quello della fonte né la correttezza giuridica; i [casi di prova](gdpr-notices/references/test-cases.md) non sono stati eseguiti con un agente isolato.
+
+## Pilota: rapporti con i responsabili
+
+[`gdpr-processors`](gdpr-processors/SKILL.md) prepara una scheda di lavoro in JSON sui rapporti con i responsabili: fornitori e sub-responsabili con ruolo solo dichiarato, atti di designazione dichiarati o forniti con la copertura (integrale, estratto, solo indice), elementi contrattuali attesi riscontrati per atto con stato secondo la copertura, lacune per elemento e trasferimenti solo come rinvio testuale a `gdpr-international-transfers`. Non giudica l'adeguatezza del fornitore o dell'accordo, non sceglie il fornitore, non firma né accetta per conto delle parti e rifiuta le richieste di parere o garanzia.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_gdpr_processors.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata (atto integrale, o estratto per gli elementi trovati, con data completa), DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, riscontri e lacune coerenti con la copertura, rinvii obbligatori per trasferimenti e ruoli diversi, assenza di giudizi, qualificazioni, scelte del fornitore, norme e importi a memoria, e la coerenza dell'esito. Limiti: non legge gli atti (non verifica che un elemento sia davvero presente o assente né che la copertura dichiarata sia vera), non verifica che l'elenco degli elementi attesi sia quello della fonte né la correttezza giuridica; i [casi di prova](gdpr-processors/references/test-cases.md) non sono stati eseguiti con un agente isolato.
 
 ## Progetto e limiti
 
