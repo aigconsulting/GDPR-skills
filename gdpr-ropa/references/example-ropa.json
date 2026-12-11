@@ -1,0 +1,227 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Scheda di lavoro per il registro delle attività di trattamento di un titolare in Italia; i dati sono inventati.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "stato_membro": {
+    "value": "Italia",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "ruolo": {
+    "value": "titolare",
+    "status": "DICHIARATO",
+    "note": "ruolo dichiarato dall'utente nel messaggio del 2026-12-11; la skill non lo qualifica",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "trattamenti": [
+    {
+      "id": "t1",
+      "nome": "gestione degli ordini dei clienti",
+      "finalita": {
+        "value": "gestione e consegna degli ordini",
+        "status": "VERIFICATO",
+        "note": "voce letta nel registro incollato",
+        "examined": true,
+        "source_ref": "registro esistente incollato dall'utente, versione del 2026-12-01 (esempio)",
+        "data_fonte": "2026-12-01",
+        "fonti": []
+      },
+      "categorie_interessati": {
+        "value": "clienti persone fisiche",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "categorie_dati": {
+        "value": "dati anagrafici, di contatto e di fatturazione",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "destinatari": {
+        "value": "fornitore del gestionale ordini e corriere",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "trasferimenti": {
+        "presenti": false,
+        "descrizione": null,
+        "status": "DICHIARATO",
+        "note": "l'utente dichiara nel messaggio del 2026-12-11 che non ci sono trasferimenti verso Paesi terzi",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "conservazione": {
+        "periodo_valore": 10,
+        "periodo_unita": "anni",
+        "criterio": "dalla chiusura dell'esercizio, come dichiarato",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "misure": {
+        "value": "controllo degli accessi e copie di sicurezza, descritte in termini generali",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "lacune": []
+    },
+    {
+      "id": "t2",
+      "nome": "newsletter ai clienti",
+      "finalita": {
+        "value": "invio di comunicazioni informative agli iscritti",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "categorie_interessati": {
+        "value": "iscritti alla newsletter",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "categorie_dati": {
+        "value": "indirizzo di posta elettronica e preferenze",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "destinatari": {
+        "value": "fornitore della piattaforma di invio",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "trasferimenti": {
+        "presenti": true,
+        "descrizione": "la piattaforma ha sede in un Paese terzo, come dichiarato; strumento di trasferimento letto nel contratto indicato dall'utente",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11; strumento riferito come letto nel contratto, non fornito",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "conservazione": {
+        "periodo_valore": null,
+        "periodo_unita": null,
+        "criterio": "fino alla cancellazione dell'iscrizione",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "misure": {
+        "value": null,
+        "status": "NON_APPLICABILE",
+        "note": "l'utente dichiara nel messaggio del 2026-12-11 che le misure sono descritte nel registro della prima voce",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "lacune": []
+    }
+  ],
+  "fonti_da_consultare": [
+    {
+      "id": "f1",
+      "categoria": "testo_regolamento",
+      "descrizione": "testo vigente del regolamento europeo, parti sul registro delle attività di trattamento",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "EUR-Lex, testo del regolamento (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezione dedicata al registro delle attività (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f2",
+      "categoria": "normativa_nazionale",
+      "descrizione": "normativa nazionale di integrazione, versione vigente",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "Normattiva, codice nazionale in versione vigente (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "parti sull'integrazione nazionale (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f3",
+      "categoria": "linee_guida_comitato",
+      "descrizione": "linee guida del comitato europeo sui ruoli e sui registri",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito del comitato europeo, linee guida (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezione sul contenuto del registro (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f4",
+      "categoria": "indicazioni_autorita",
+      "descrizione": "indicazioni e modelli dell'autorità di controllo sul registro",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito dell'autorità di controllo, pagina sul registro (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "pagina con il modello di registro (esempio)",
+      "fonti": []
+    }
+  ],
+  "questions": [],
+  "rinvii": [
+    {
+      "skill": "gdpr-international-transfers",
+      "motivo": "gli strumenti di trasferimento verso Paesi terzi si trattano nella skill dedicata"
+    }
+  ],
+  "not_covered": [],
+  "refused": []
+}

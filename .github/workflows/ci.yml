@@ -17,6 +17,14 @@ jobs:
         run: python3 scripts/validate_routing_plan.py gdpr-orchestrator/references/example-plan.json
       - name: Validazione scheda di esempio dei procedimenti dell'autorità
         run: python3 scripts/validate_garante_proceedings.py gdpr-garante-proceedings/references/example-scheda.json
+      - name: Validazione scheda di esempio della gestione delle violazioni
+        run: python3 scripts/validate_gdpr_breach.py gdpr-breach/references/example-breach.json
+      - name: Validazione scheda di esempio del registro delle attività di trattamento
+        run: python3 scripts/validate_gdpr_ropa.py gdpr-ropa/references/example-ropa.json
+      - name: Validazione scheda di esempio della valutazione d'impatto
+        run: python3 scripts/validate_gdpr_dpia.py gdpr-dpia/references/example-dpia.json
+      - name: Validazione scheda di esempio di ambito e ruoli
+        run: python3 scripts/validate_gdpr_scope_roles.py gdpr-scope-roles/references/example-scope-roles.json
       - name: Vocabolario di stati (skills-core, commit fissato)
         uses: actions/checkout@v4
         with:

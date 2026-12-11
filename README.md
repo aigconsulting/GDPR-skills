@@ -4,20 +4,22 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 
 **Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente, anche senza l'orchestratore.
 
+**Pilota:** 5 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`. Le altre restano schede descrittive.
+
 ## Skill disponibili
 
 | Skill | Competenza |
 | --- | --- |
-| [`gdpr-scope-roles`](gdpr-scope-roles/SKILL.md) | Ambito e ruoli GDPR |
+| [`gdpr-scope-roles`](gdpr-scope-roles/SKILL.md) | Ambito e ruoli: scheda di lavoro (soggetto e trattamento, fatti sull'ambito dichiarati, attori con ruolo dichiarato o letto, rapporti, fonti da consultare) |
 | [`gdpr-lawful-basis`](gdpr-lawful-basis/SKILL.md) | Basi giuridiche |
 | [`gdpr-notices`](gdpr-notices/SKILL.md) | Informative e trasparenza |
 | [`gdpr-data-subject-rights`](gdpr-data-subject-rights/SKILL.md) | Diritti degli interessati |
-| [`gdpr-ropa`](gdpr-ropa/SKILL.md) | Registro delle attività di trattamento |
-| [`gdpr-dpia`](gdpr-dpia/SKILL.md) | Valutazione d'impatto DPIA |
+| [`gdpr-ropa`](gdpr-ropa/SKILL.md) | Registro delle attività di trattamento: scheda di lavoro (voci con finalità, categorie, destinatari, trasferimenti, conservazione e misure dichiarati, lacune per voce) |
+| [`gdpr-dpia`](gdpr-dpia/SKILL.md) | Valutazione d'impatto DPIA: scheda di lavoro (trattamento descritto, rischi dichiarati o proposti senza valori, misure e consultazioni dichiarate, fonti da consultare) |
 | [`gdpr-dpo`](gdpr-dpo/SKILL.md) | Responsabile protezione dati DPO |
 | [`gdpr-processors`](gdpr-processors/SKILL.md) | Accordi e sub-responsabili |
 | [`gdpr-security`](gdpr-security/SKILL.md) | Sicurezza e privacy by design |
-| [`gdpr-breach`](gdpr-breach/SKILL.md) | Violazioni dati personali |
+| [`gdpr-breach`](gdpr-breach/SKILL.md) | Violazioni dati personali: scheda di lavoro (cronologia, categorie di dati e interessati dichiarate, misure adottate dichiarate, comunicazioni, termini letti dalle fonti, evidenze) |
 | [`gdpr-international-transfers`](gdpr-international-transfers/SKILL.md) | Trasferimenti extra SEE |
 | [`gdpr-cookies-marketing`](gdpr-cookies-marketing/SKILL.md) | Cookie e marketing digitale |
 | [`gdpr-italy`](gdpr-italy/SKILL.md) | Disciplina italiana sulla protezione dati |
@@ -67,6 +69,54 @@ python3 scripts/validate_garante_proceedings.py scheda.json
 ```
 
 Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata, DICHIARATO con riferimento (una dichiarazione in chat non è mai VERIFICATO), CONFLITTO_FONTI con almeno due fonti distinte, scadenze lette dall'atto esaminato, assenza di conclusioni, importi e norme citate a memoria, e la coerenza dell'esito. Limiti: non verifica che l'atto o i documenti esistano né che dicano quanto riportato, né la correttezza giuridica; i [casi di prova](gdpr-garante-proceedings/references/test-cases.md) non sono stati eseguiti con un agente isolato.
+
+## Pilota: gestione di una violazione di dati personali
+
+[`gdpr-breach`](gdpr-breach/SKILL.md) prepara una scheda di lavoro in JSON quando l'utente dichiara una violazione di dati personali: cronologia dei fatti (i giorni relativi non si convertono in date), categorie di dati e di interessati dichiarate (il numero solo in un campo numerico), misure adottate dichiarate, comunicazioni, termini letti da una fonte esaminata o dichiarati come letti in un documento (mai a memoria né calcolati) ed evidenze. Non qualifica la violazione (nessuna gravità né livello di rischio), non conclude sull'obbligo di notifica e rifiuta le richieste di parere o garanzia; per la sovrapposizione con la notifica NIS2 rinvia per nome a `cybersecurity-skills/nis2-incident-notification`.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_gdpr_breach.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata (la data del documento, non quella del messaggio), DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, cronologia in ordine, assenza di qualificazioni, conclusioni, importi e norme citate a memoria, e la coerenza dell'esito. Limiti: non verifica che documenti, termini o fatti esistano né che dicano quanto riportato, né la correttezza giuridica; i [casi di prova](gdpr-breach/references/test-cases.md) non sono stati eseguiti con un agente isolato.
+
+## Pilota: registro delle attività di trattamento
+
+[`gdpr-ropa`](gdpr-ropa/SKILL.md) prepara una scheda di lavoro in JSON con le voci del registro: per ogni attività finalità, categorie di interessati e di dati, destinatari, trasferimenti, conservazione (periodo nei soli campi numerici) e misure, tutti dichiarati dall'utente o letti in un documento esaminato, con l'elenco delle lacune per voce. Nessun valore inventato né base giuridica; non conclude sulla completezza, sull'obbligo di tenuta o su esenzioni e rifiuta le richieste di parere o garanzia.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_gdpr_ropa.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata, DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, lacune coerenti con gli stati, assenza di conclusioni, importi e norme citate a memoria, e la coerenza dell'esito. Limiti: non verifica che i documenti esistano né che dicano quanto riportato, né che le voci siano tutte le attività dell'organizzazione, né la correttezza giuridica; i [casi di prova](gdpr-ropa/references/test-cases.md) non sono stati eseguiti con un agente isolato.
+
+## Pilota: valutazione d'impatto
+
+[`gdpr-dpia`](gdpr-dpia/SKILL.md) prepara una scheda di lavoro in JSON per una valutazione d'impatto: trattamento descritto con fatti dichiarati o letti, rischi dichiarati (o promemoria neutri PROPOSTA a valori null), misure dichiarate, consultazioni, evidenze e fonti da consultare per categoria (compresi gli elenchi dell'autorità). Non conclude sull'obbligatorietà né sul rischio residuo, non esprime pareri e rifiuta le richieste di parere o garanzia.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_gdpr_dpia.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata, DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, rischi PROPOSTA senza valori, assenza di conclusioni, importi e norme citate a memoria, e la coerenza dell'esito. Limiti: non verifica che documenti, rischi o consultazioni esistano né che dicano quanto riportato, né la correttezza giuridica; i [casi di prova](gdpr-dpia/references/test-cases.md) non sono stati eseguiti con un agente isolato.
+
+## Pilota: ambito e ruoli
+
+[`gdpr-scope-roles`](gdpr-scope-roles/SKILL.md) prepara una scheda di lavoro in JSON su ambito e ruoli: soggetto e trattamento, fatti dichiarati sull'ambito (dati personali, stabilimento e interessati nell'Unione), attori con ruolo solo dichiarato o letto e con i fatti su finalità e mezzi a parte, rapporti e accordi come documenti e fonti da consultare per categoria. Non qualifica titolare, contitolare o responsabile, non conclude sull'ambito del regolamento e rifiuta le richieste di parere o garanzia; segnala solo la divergenza fra ruolo dichiarato e fatti dichiarati. Rinvio testuale facoltativo a `cybersecurity-skills/nis2-scope-classifier`.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_gdpr_scope_roles.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata, CONFLITTO_FONTI con almeno due fonti distinte, divergenza fra ruolo e fatti dichiarati, assenza di qualificazioni e conclusioni sull'ambito, norme e importi a memoria, e la coerenza dell'esito. Limiti: non verifica che i documenti esistano né la correttezza giuridica; i [casi di prova](gdpr-scope-roles/references/test-cases.md) non sono stati eseguiti con un agente isolato.
 
 ## Progetto e limiti
 
