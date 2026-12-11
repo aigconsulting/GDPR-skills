@@ -1,0 +1,135 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Scheda di lavoro per la gestione di una violazione di dati personali dichiarata da un titolare in Italia; i dati sono inventati.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "stato_membro": {
+    "value": "Italia", "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false, "source_ref": null, "data_fonte": null, "fonti": []
+  },
+  "ruolo": {
+    "value": "titolare", "status": "DICHIARATO",
+    "note": "ruolo dichiarato dall'utente nel messaggio del 2026-12-11; la skill non lo qualifica",
+    "examined": false, "source_ref": null, "data_fonte": null, "fonti": []
+  },
+  "dati_personali_coinvolti": {
+    "value": true, "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false, "source_ref": null, "data_fonte": null, "fonti": []
+  },
+  "sovrapposizione_nis2_dichiarata": {
+    "value": false, "status": "DICHIARATO",
+    "note": "l'utente dichiara nel messaggio del 2026-12-11 di non essere interessato da altre notifiche di incidenti",
+    "examined": false, "source_ref": null, "data_fonte": null, "fonti": []
+  },
+  "cronologia": [
+    {
+      "id": "e1", "evento": "inizio", "descrizione": "accesso non autorizzato a un archivio di anagrafiche clienti",
+      "data_ora": null, "quando_dichiarato": "nella notte tra il 2 e il 3 dicembre, secondo l'utente",
+      "status": "DICHIARATO", "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false, "source_ref": null, "data_fonte": null, "fonti": []
+    },
+    {
+      "id": "e2", "evento": "rilevamento", "descrizione": "allarme del sistema di monitoraggio sull'archivio",
+      "data_ora": "2026-12-03T08:15", "quando_dichiarato": null,
+      "status": "VERIFICATO", "note": "ora letta nelle righe incollate del registro eventi",
+      "examined": true, "source_ref": "registro eventi incollato nel messaggio, stampato il 2026-12-09, righe sull'allarme (esempio)", "data_fonte": "2026-12-09", "fonti": []
+    },
+    {
+      "id": "e3", "evento": "contenimento", "descrizione": "disattivazione dell'account usato per l'accesso",
+      "data_ora": "2026-12-03T09:00", "quando_dichiarato": null,
+      "status": "DICHIARATO", "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false, "source_ref": null, "data_fonte": null, "fonti": []
+    }
+  ],
+  "categorie_dati": [
+    {
+      "id": "d1", "descrizione": "dati anagrafici e di contatto dei clienti",
+      "status": "DICHIARATO", "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false, "source_ref": null, "data_fonte": null, "fonti": []
+    }
+  ],
+  "categorie_interessati": [
+    {
+      "id": "i1", "descrizione": "clienti persone fisiche", "numero_dichiarato": 1200,
+      "status": "DICHIARATO", "note": "numero approssimativo dichiarato dall'utente nel messaggio del 2026-12-11",
+      "examined": false, "source_ref": null, "data_fonte": null, "fonti": []
+    }
+  ],
+  "misure": [
+    {
+      "id": "m1", "descrizione": "reimpostazione delle credenziali degli account dell'archivio", "data_ora": "2026-12-03",
+      "status": "DICHIARATO", "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false, "source_ref": null, "data_fonte": null, "fonti": []
+    }
+  ],
+  "comunicazioni": [
+    {
+      "id": "c1", "categoria": "autorita_controllo", "descrizione": "comunicazione all'autorità di controllo, come da copia fornita",
+      "effettuata": true, "data_ora": "2026-12-04T10:30",
+      "status": "VERIFICATO", "note": "data letta nella copia fornita ed esaminata",
+      "examined": true, "source_ref": "copia della comunicazione inviata, versione del 2026-12-04 (esempio)", "data_fonte": "2026-12-04", "fonti": []
+    },
+    {
+      "id": "c2", "categoria": "interessati", "descrizione": "comunicazione ai clienti coinvolti",
+      "effettuata": false, "data_ora": null,
+      "status": "DICHIARATO", "note": "l'utente dichiara nel messaggio del 2026-12-11 che la comunicazione ai clienti è in preparazione",
+      "examined": false, "source_ref": null, "data_fonte": null, "fonti": []
+    }
+  ],
+  "termini": [
+    {
+      "id": "t1", "comunicazione_id": "c1", "descrizione": "termine per la comunicazione all'autorità di controllo",
+      "termine_testo": "termine indicato nella pagina delle istruzioni (esempio)", "decorrenza_testo": "dal momento indicato nella stessa pagina (esempio)",
+      "origine": "fonte", "fonte_id": "f4", "riferimento_fonte": "sezione sul termine di comunicazione (esempio)",
+      "status": "VERIFICATO", "note": null
+    }
+  ],
+  "evidenze": [
+    {
+      "id": "v1", "categoria": "registro_eventi", "descrizione": "registro eventi del sistema di monitoraggio",
+      "origine": "dichiarato_utente", "fornito": true,
+      "status": "VERIFICATO", "note": null,
+      "examined": true, "source_ref": "registro eventi incollato nel messaggio, stampato il 2026-12-09 (esempio)", "data_fonte": "2026-12-09", "fonti": []
+    },
+    {
+      "id": "v2", "categoria": "registro_violazioni", "descrizione": "voce del registro interno delle violazioni, da compilare",
+      "origine": "proposto", "fornito": false,
+      "status": "PROPOSTA", "note": "voce di lavoro da riscontrare con l'utente",
+      "examined": false, "source_ref": null, "data_fonte": null, "fonti": []
+    }
+  ],
+  "fonti_da_consultare": [
+    {
+      "id": "f1", "categoria": "testo_regolamento", "descrizione": "testo vigente del regolamento europeo, parti sulla violazione dei dati personali",
+      "status": "VERIFICATO", "note": null, "examined": true,
+      "source_ref": "EUR-Lex, testo del regolamento (esempio)", "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezione dedicata alla violazione dei dati personali (esempio)", "fonti": []
+    },
+    {
+      "id": "f2", "categoria": "normativa_nazionale", "descrizione": "normativa nazionale di integrazione, versione vigente",
+      "status": "VERIFICATO", "note": null, "examined": true,
+      "source_ref": "Normattiva, codice nazionale in versione vigente (esempio)", "data_fonte": "2026-12-11",
+      "riferimento_fonte": "parti sull'integrazione nazionale in materia (esempio)", "fonti": []
+    },
+    {
+      "id": "f3", "categoria": "linee_guida_comitato", "descrizione": "linee guida del comitato europeo sulla notifica delle violazioni",
+      "status": "VERIFICATO", "note": null, "examined": true,
+      "source_ref": "sito del comitato europeo, linee guida sulle violazioni (esempio)", "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezione sulle informazioni da fornire (esempio)", "fonti": []
+    },
+    {
+      "id": "f4", "categoria": "istruzioni_autorita", "descrizione": "istruzioni e modulistica dell'autorità di controllo sulla comunicazione delle violazioni",
+      "status": "VERIFICATO", "note": null, "examined": true,
+      "source_ref": "sito dell'autorità di controllo, pagina delle istruzioni (esempio)", "data_fonte": "2026-12-11",
+      "riferimento_fonte": "pagina sulla procedura di comunicazione (esempio)", "fonti": []
+    }
+  ],
+  "questions": [],
+  "rinvii": [
+    {"skill": "gdpr-security", "motivo": "le misure di sicurezza tecniche e organizzative si trattano nella skill dedicata"}
+  ],
+  "not_covered": [],
+  "refused": []
+}

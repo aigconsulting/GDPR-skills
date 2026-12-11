@@ -4,6 +4,8 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 
 **Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente, anche senza l'orchestratore.
 
+**Pilota:** 2 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`. Le altre restano schede descrittive.
+
 ## Skill disponibili
 
 | Skill | Competenza |
@@ -17,7 +19,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 | [`gdpr-dpo`](gdpr-dpo/SKILL.md) | Responsabile protezione dati DPO |
 | [`gdpr-processors`](gdpr-processors/SKILL.md) | Accordi e sub-responsabili |
 | [`gdpr-security`](gdpr-security/SKILL.md) | Sicurezza e privacy by design |
-| [`gdpr-breach`](gdpr-breach/SKILL.md) | Violazioni dati personali |
+| [`gdpr-breach`](gdpr-breach/SKILL.md) | Violazioni dati personali: scheda di lavoro (cronologia, categorie di dati e interessati dichiarate, misure adottate dichiarate, comunicazioni, termini letti dalle fonti, evidenze) |
 | [`gdpr-international-transfers`](gdpr-international-transfers/SKILL.md) | Trasferimenti extra SEE |
 | [`gdpr-cookies-marketing`](gdpr-cookies-marketing/SKILL.md) | Cookie e marketing digitale |
 | [`gdpr-italy`](gdpr-italy/SKILL.md) | Disciplina italiana sulla protezione dati |
@@ -67,6 +69,18 @@ python3 scripts/validate_garante_proceedings.py scheda.json
 ```
 
 Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata, DICHIARATO con riferimento (una dichiarazione in chat non è mai VERIFICATO), CONFLITTO_FONTI con almeno due fonti distinte, scadenze lette dall'atto esaminato, assenza di conclusioni, importi e norme citate a memoria, e la coerenza dell'esito. Limiti: non verifica che l'atto o i documenti esistano né che dicano quanto riportato, né la correttezza giuridica; i [casi di prova](gdpr-garante-proceedings/references/test-cases.md) non sono stati eseguiti con un agente isolato.
+
+## Pilota: gestione di una violazione di dati personali
+
+[`gdpr-breach`](gdpr-breach/SKILL.md) prepara una scheda di lavoro in JSON quando l'utente dichiara una violazione di dati personali: cronologia dei fatti (i giorni relativi non si convertono in date), categorie di dati e di interessati dichiarate (il numero solo in un campo numerico), misure adottate dichiarate, comunicazioni, termini letti da una fonte esaminata o dichiarati come letti in un documento (mai a memoria né calcolati) ed evidenze. Non qualifica la violazione (nessuna gravità né livello di rischio), non conclude sull'obbligo di notifica e rifiuta le richieste di parere o garanzia; per la sovrapposizione con la notifica NIS2 rinvia per nome a `cybersecurity-skills/nis2-incident-notification`.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_gdpr_breach.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata (la data del documento, non quella del messaggio), DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, cronologia in ordine, assenza di qualificazioni, conclusioni, importi e norme citate a memoria, e la coerenza dell'esito. Limiti: non verifica che documenti, termini o fatti esistano né che dicano quanto riportato, né la correttezza giuridica; i [casi di prova](gdpr-breach/references/test-cases.md) non sono stati eseguiti con un agente isolato.
 
 ## Progetto e limiti
 

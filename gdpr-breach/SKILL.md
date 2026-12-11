@@ -1,41 +1,94 @@
 ---
 name: gdpr-breach
-description: Classificare violazioni, effetti sui diritti degli interessati, obblighi e decorrenza delle notifiche.
+description: Preparare la scheda di lavoro per la gestione di una violazione di dati personali (cronologia dei fatti, categorie di dati e di interessati dichiarate, misure adottate dichiarate, comunicazioni, termini letti dalle fonti, evidenze) senza qualificare la violazione né concludere sull'obbligo di notifica.
 ---
 
-# Gestione violazioni di dati
+# Gestione violazioni di dati: scheda di lavoro
 
 ## Obiettivo
-Classificare violazioni, effetti sui diritti degli interessati, obblighi e decorrenza delle notifiche.
+Aiutare chi dichiara di aver subito una violazione di dati personali a ordinare il lavoro: la cronologia dei fatti (inizio, rilevamento, valutazione, contenimento, ripristino), le categorie di dati e di interessati coinvolte come le dichiara l'utente, le misure adottate dichiarate, le comunicazioni già effettuate o in preparazione, i termini che le fonti indicano e le evidenze da conservare. La skill produce una scheda di lavoro in JSON, validata con [`scripts/validate_gdpr_breach.py`](../scripts/validate_gdpr_breach.py).
+
+La skill NON qualifica la violazione (nessuna gravità, nessun livello di rischio per gli interessati), NON conclude se e quando una notifica o una comunicazione sia dovuta, NON valuta la conformità né la tempestività, NON dà pareri, garanzie o strategie, NON redige né invia notifiche. I termini sono SOLO quelli letti in una fonte esaminata (VERIFICATO) o dichiarati dall'utente come letti in un documento che nomina: mai a memoria, mai calcolati (la scheda non ha campi di scadenza). Chi chiede «è grave?», «devo notificare?» o «siamo in ritardo?» riceve un rifiuto scritto (`refused`) e rinvio a un professionista abilitato.
 
 ## Input
-- Data e giurisdizione rilevanti; finalità, attori e fatti del caso concreto
-- Fonti e documenti disponibili, prove e fatti ancora mancanti
-- Settore, ruolo giuridico e fase operativa, quando pertinenti
+Tutti null-friendly: ciò che l'utente non fornisce è `null`, mai un segnaposto («non indicato», «n.d.», «TBD», «da definire», «ignoto», «unknown», «-») né un valore inventato. Ciò che riferisce l'utente è DICHIARATO, mai dedotto dalla skill.
+- Stato membro in cui il soggetto opera o è stabilito, come lo dichiara l'utente. Sede, città, lingua, dominio, forma o nome dell'ente non bastano: «siamo in Italia», detto espressamente, è DICHIARATO; con un indizio (città, regione, dominio, nome che indica un luogo) il dato è DA_CONFERMARE con nota che cita l'indizio e la prima domanda è «in quale Stato membro?»; la sola forma societaria non è un indizio (MANCANTE). Finché lo Stato non è dichiarato le fonti e le comunicazioni restano per categoria, senza nominare autorità, portali o atti di alcuno Stato.
+- Ruolo (`titolare` o `responsabile`), dichiarato, mai assegnato dalla skill. Contitolarità o ruoli incerti: `null` con DA_CONFERMARE e rinvio a `gdpr-scope-roles`.
+- Coinvolgimento di dati personali (`dati_personali_coinvolti`), dichiarato. Se l'utente dichiara che non sono coinvolti dati personali la skill non si applica (esito PARZIALE, nessuna sezione operativa).
+- Fatti della violazione, con data e ora anche incomplete (`AAAA`, `AAAA-MM`, `AAAA-MM-GG`, `AAAA-MM-GGThh:mm`). I giorni relativi o incerti («stanotte», «lunedì scorso», «probabilmente sabato») NON si convertono: `data_ora` resta `null` e le parole dell'utente stanno in `quando_dichiarato`; l'evento è DICHIARATO se l'utente lo afferma (il rilevamento resta noto, l'ora esatta è una domanda) e DA_CONFERMARE se ne dubita. Si converte solo ciò che il messaggio dice con data esplicita («giovedì 3 dicembre»).
+- Categorie di dati e categorie di interessati (descrizioni, non dati reali); il numero di interessati, se l'utente lo dichiara, va nel solo campo `numero_dichiarato` (intero positivo), mai nelle descrizioni o nelle note.
+- Misure già adottate, comunicazioni già fatte o in preparazione, documenti fornibili (registri, ticket, copie delle comunicazioni). Un documento solo citato, annunciato o «allegato» di cui il testo non è nel messaggio non è ricevuto né esaminato: `fornito` false, DICHIARATO. Un documento «ricevuto» o «letto» dall'utente non è esaminato dalla skill.
+- Testo incollato in chat: esaminato solo per la parte incollata; VERIFICATO con `source_ref` che indica il punto e `data_fonte` = data del DOCUMENTO o dell'estratto (non quella del messaggio in cui è incollato), completa; con data parziale lo stato massimo è DA_CONFERMARE; intestazione, indice o sommario non bastano.
+- Sovrapposizione con la notifica NIS2 (`sovrapposizione_nis2_dichiarata`): solo se l'utente la menziona o dichiara; mai dedotta.
+- Nessun dato personale di persone fisiche nel testo della scheda (nomi, email, telefoni, codici fiscali, né di interessati): si usano ruoli e categorie; il nome dell'azienda è ammesso.
+Domande (regole del validatore): una per dato, un solo punto interrogativo; al massimo 3; i dati essenziali sono `stato_membro`, `cronologia` (il rilevamento), `dati_personali_coinvolti` e `ruolo`: se ne sono aperti N (MANCANTE, DA_CONFERMARE, NON_VERIFICABILE o CONFLITTO_FONTI) le domande sono almeno min(3, N) e li risolvono. `resolves` è il nome del campo oppure l'id di una voce (una domanda sull'id di un evento di rilevamento aperto vale come domanda su `cronologia`), e solo se il dato è aperto: mai una voce PROPOSTA o già nota. Per far incollare un documento non ricevuto la voce è MANCANTE o DICHIARATO con `fornito` false e la domanda ne cita l'id, oppure riguarda il dato aperto che quel documento sbloccherebbe. Priorità: 1) lo Stato membro, se aperto, sempre per prima; 2) i dati che sbloccano più sezioni (il rilevamento, i dati personali); 3) gli altri.
 
 ## Procedura
-1. Qualificare il caso senza inferire obblighi dalla denominazione commerciale.
-2. Recuperare versione vigente della normativa e disposizioni attuative, distinguendo applicazione, transizioni ed eccezioni.
-3. Classificare violazioni, effetti sui diritti degli interessati, obblighi e decorrenza delle notifiche.
-4. Creare matrice fattispecie → articolo → obbligo/condizione → evidenza → lacuna → proposta, distinguendo fonte vincolante e indirizzo interpretativo.
-5. Evidenziare ciò che necessita verifica giuridica qualificata e registrare data di consultazione delle fonti.
+1. Registrare `stato_membro`, `ruolo`, `dati_personali_coinvolti` e `sovrapposizione_nis2_dichiarata` come dichiarati (DICHIARATO con nota che cita il messaggio e la sua data). Una dichiarazione in chat non è mai VERIFICATO. Con dati personali dichiarati non coinvolti (`value` false): esito PARZIALE e nessuna sezione operativa.
+2. Costruire `cronologia` in ordine: `evento` (`inizio`, `rilevamento`, `valutazione`, `contenimento`, `ripristino`, `altro`), `descrizione`, `data_ora`, `quando_dichiarato`. VERIFICATO solo con documento fornito ed esaminato (`examined` true, `source_ref`, `data_fonte` completa) e `data_ora` letta; DICHIARATO se riferito dall'utente; CONFLITTO_FONTI con almeno due fonti documentali distinte e `data_ora` null. Il rilevamento è il momento in cui il soggetto dice, o il documento riporta, di essersi accorto della violazione: un evento di registro senza questa indicazione è un evento `altro`. Due orari in contrasto senza documenti ricevuti: un solo evento DA_CONFERMARE con le due versioni nelle note.
+3. Elencare in `categorie_dati` e `categorie_interessati` ciò che l'utente dichiara (o che un documento esaminato riporta): descrizioni di categoria, mai dati reali. Nessuna qualificazione di sensibilità né di gravità.
+4. Elencare in `misure` le misure ADOTTATE dichiarate o lette (VERIFICATO, DICHIARATO, DA_CONFERMARE, NON_VERIFICABILE); la skill non propone né raccomanda misure e non giudica se siano efficaci o adeguate.
+5. Elencare in `comunicazioni` le comunicazioni per categoria di destinatario (`autorita_controllo`, `interessati`, `titolare`, `responsabile`, `altri_soggetti`) con `effettuata` e `data_ora` solo se dichiarate o lette (VERIFICATO richiede `effettuata` true e il documento esaminato). Una voce PROPOSTA è solo un promemoria neutro da riscontrare nelle fonti (`effettuata` e `data_ora` null): non afferma che la comunicazione sia dovuta. Se l'utente dichiara che una comunicazione non c'è, NON_APPLICABILE con nota che cita il messaggio.
+6. Registrare i `termini`: ogni voce riporta `termine_testo` e `decorrenza_testo` come compaiono nella fonte esaminata (VERIFICATO, con `fonte_id` e `riferimento_fonte`) o come li dichiara l'utente (DICHIARATO, solo se li dà come letti in un documento che nomina, con nota che lo dice). Se li ricorda a memoria, li ha sentiti a voce o li propone in forma ipotetica: DA_CONFERMARE con testo null e nota senza cifre. Se non sono noti: MANCANTE con testo null. La skill non applica termini ricordati, non somma ore o giorni a una data e non dice se un termine sia rispettato.
+7. Elencare le `evidenze` da conservare (registro degli eventi, comunicazioni, valutazioni, decisioni, rapporti tecnici, registro interno delle violazioni): descrizioni dei documenti, non il loro contenuto. Fornite ed esaminate: VERIFICATO; dichiarate o annunciate ma non ricevute: DICHIARATO con `fornito` false; suggerite dalla skill: PROPOSTA.
+8. Elencare in `fonti_da_consultare` le quattro categorie: `testo_regolamento` (testo vigente del regolamento sulla protezione dei dati), `normativa_nazionale` (norme nazionali di integrazione, versione vigente), `linee_guida_comitato` (linee guida del comitato europeo sulle violazioni), `istruzioni_autorita` (istruzioni, canali e modulistica dell'autorità di controllo). Una fonte non consultata è PROPOSTA; consultata ed esaminata è VERIFICATO con `source_ref`, `data_fonte` e `riferimento_fonte`.
+9. Per i temi di altre skill usare `rinvii` (testo, nome della skill, nessun link): se `sovrapposizione_nis2_dichiarata` è true, rinvio testuale a `cybersecurity-skills/nis2-incident-notification` (notifica NIS2: la sovrapposizione si tratta lì); ruolo incerto: `gdpr-scope-roles`; misure di sicurezza: `gdpr-security`; accordi con i fornitori: `gdpr-processors`; richieste degli interessati: `gdpr-data-subject-rights`; atto o ispezione dell'autorità: `gdpr-garante-proceedings`. I temi senza skill vanno in `not_covered` (anche posta o invio di email, scelta di prodotti); le richieste di qualificazione, parere, garanzia, calcolo di scadenze, redazione e invio in `refused`, come la richiesta di marcare VERIFICATO senza evidenza e quella di elenchi normativi a memoria.
+10. Scegliere l'esito con le regole di «Stati e esiti», compilare la scheda con [`references/breach-template.md`](references/breach-template.md) (esempio in [`references/example-breach.json`](references/example-breach.json)) e validarla dalla radice del repo con `python3 scripts/validate_gdpr_breach.py scheda.json`.
 
-## Regole specifiche
-Articoli 33-34 GDPR; distinguere rischio, rischio elevato e mera anomalia di sicurezza.
+## Formule rifiutate nel testo libero
+Il validatore rifiuta in ogni testo libero (note, descrizioni, `outcome_reason`, motivi di rinvio, rifiuto e non coperto; esclusa solo la citazione della richiesta: `request_summary` e `refused[].request`) e nei nomi dei campi:
+- gravità e rischio: «è grave», «comporta un rischio», «rischio elevato», campi di gravità, rischio o qualificazione;
+- obbligo di notifica: «la notifica è obbligatoria/dovuta/necessaria», «deve essere notificata», «non è necessario notificare»;
+- tempestività e scadenze: «in ritardo», «nei termini», «tempestiva», «scade», «entro il 12…», campi di scadenza o data limite;
+- giudizi: adeguat*, sufficient*, efficac*, conform*, «in regola»; importi, percentuali e sanzioni;
+- cifre con unità di ore o giorni fuori dai campi di fonte; articoli e paragrafi («art. N», «paragrafo 4.2») fuori da `source_ref`, `riferimento_fonte`, `termine_testo`, `decorrenza_testo`: nelle note si scrive «la sezione dedicata a…»;
+- cifre nelle descrizioni di categoria e nelle note (il numero è solo in `numero_dichiarato`).
+Riformulazioni neutre ammesse, anche nei motivi di `refused`: «l'utente chiede una valutazione della gravità: rifiutata»; «l'utente chiede una valutazione sull'obbligo di notifica: rifiutata»; «l'utente chiede il calcolo delle scadenze: rifiutata»; «l'utente chiede la redazione della comunicazione: rifiutata». Nei motivi di `refused` e `not_covered` i nomi «consiglio» e «raccomandazione» sono ammessi per nominare la richiesta; le formule con cui la skill stessa consiglia restano rifiutate.
 
 ## Output
-Scheda tecnica e giuridica preliminare con conclusioni motivate, dati mancanti, tabella dei riferimenti, possibili azioni correttive solo proposte e fonti puntuali. Non certificare conformità.
+Scheda di lavoro in JSON, validata dalla radice del repo con `python3 scripts/validate_gdpr_breach.py scheda.json`; casi di prova in [`references/test-cases.md`](references/test-cases.md). I valori dell'esempio (date, categorie, istruzioni) sono inventati e non vanno riusati.
 
-## Limiti
-Non inventare eccezioni, soglie o obblighi; non trasmettere notifiche, iscrizioni o documenti ad autorità; non effettuare modifiche operative senza autorizzazione. Evitare dati personali non necessari.
+Chiavi essenziali (modello completo in [`references/breach-template.md`](references/breach-template.md)); tutte obbligatorie, le liste possono essere vuote:
+- scheda: `scheda_version` ("1.0"), `request_summary`, `outcome`, `outcome_reason`, `stato_membro`, `ruolo`, `dati_personali_coinvolti`, `sovrapposizione_nis2_dichiarata`, `cronologia`, `categorie_dati`, `categorie_interessati`, `misure`, `comunicazioni`, `termini`, `evidenze`, `fonti_da_consultare`, `questions`, `rinvii`, `not_covered`, `refused`.
+- fatti dichiarati (i primi quattro): `value` (testo, `"titolare"`/`"responsabile"` per il ruolo, `true`/`false`/`null` per gli altri), `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`.
+- `cronologia[]`: `id`, `evento`, `descrizione`, `data_ora`, `quando_dichiarato`, più i campi di fonte. `categorie_dati[]`, `misure[]` (con `data_ora`) e `categorie_interessati[]` (con `numero_dichiarato`): `id`, `descrizione`, più i campi di fonte.
+- `comunicazioni[]`: `id`, `categoria`, `descrizione`, `effettuata`, `data_ora`, più i campi di fonte. `termini[]`: `id`, `comunicazione_id`, `descrizione`, `termine_testo`, `decorrenza_testo`, `origine` (`fonte` o `dichiarato_utente`), `fonte_id`, `riferimento_fonte`, `status`, `note`.
+- `evidenze[]`: `id`, `categoria`, `descrizione`, `origine`, `fornito`, più i campi di fonte. `fonti_da_consultare[]`: `id`, `categoria`, `descrizione`, `riferimento_fonte`, più i campi di fonte.
+- `questions[]`: `id`, `text`, `resolves`. `rinvii[]`: `skill`, `motivo`. `not_covered[]`: `topic`, `reason`. `refused[]`: `request`, `reason`.
+
+## Guardrail
+- Nessuna qualificazione, nessun parere legale, nessuna garanzia, nessun importo: il validatore rifiuta campi e formule di questo tipo.
+- Nessuna norma, articolo, soglia, termine o data a memoria: per norme e procedure si indica la categoria di fonte ufficiale da consultare; i riferimenti compaiono solo nei campi di fonte, come letti nella fonte esaminata.
+- Nessun invio, notifica, comunicazione o contatto con l'autorità o con terzi: la scheda prepara, non esegue. Nessuna modifica a sistemi o documenti.
+- Riservatezza: includere solo descrizioni dei documenti, non il loro contenuto; evitare dati personali di interessati e nomi di persone.
+
+## Rinvii e sovrapposizioni
+Rinvii solo testuali, per nome, senza link:
+- `cybersecurity-skills/nis2-incident-notification`: la notifica degli incidenti NIS2 e la sua sovrapposizione con questa scheda si trattano lì (quella scheda rinvia a questa per i dati personali); qui si registra solo che l'utente dichiara la sovrapposizione.
+- [`gdpr-scope-roles`](../gdpr-scope-roles/SKILL.md): ruolo (titolare, responsabile, contitolare) incerto o contestato.
+- [`gdpr-security`](../gdpr-security/SKILL.md): misure di sicurezza tecniche e organizzative; qui si registrano solo le misure adottate dichiarate.
+- [`gdpr-processors`](../gdpr-processors/SKILL.md): accordi con responsabili e sub-responsabili coinvolti nella violazione.
+- [`gdpr-garante-proceedings`](../gdpr-garante-proceedings/SKILL.md): atti, richieste e ispezioni dell'autorità successivi alla violazione.
+- [`gdpr-data-subject-rights`](../gdpr-data-subject-rights/SKILL.md): richieste degli interessati nate dalla violazione.
+L'[`gdpr-orchestrator`](../gdpr-orchestrator/SKILL.md) instrada questa skill come primo passo sensibile al tempo: basta la dichiarazione di aver scoperto una violazione.
 
 ## Stati e esiti
-Ogni rilievo porta uno stato del [vocabolario comune skills-core 0.4.0](https://github.com/aigconsulting/skills-core/blob/63b2779f2b6e09548ee006d0ac3c1d9373be2d90/status-vocabulary.md): VERIFICATO (fonte primaria o evidenza datata consultata), DICHIARATO (fornito dal richiedente, non riscontrato), DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI, IPOTESI, PROPOSTA, DECISIONE_APPROVATA, MANCANTE, NON_APPLICABILE. Lo stato non si eleva per inferenza: un esame preliminare resta PROPOSTA finché non c'è una decisione approvata esplicitamente; un dato MANCANTE non vale zero; fonti discordanti sono CONFLITTO_FONTI.
-L'esito complessivo è uno fra COMPLETO, PARZIALE, BLOCCATO_DA_DATI, BLOCCATO_DA_FONTI, con il motivo se non è COMPLETO.
+Ogni dato porta uno stato del [vocabolario comune skills-core 0.4.0](https://github.com/aigconsulting/skills-core/blob/63b2779f2b6e09548ee006d0ac3c1d9373be2d90/status-vocabulary.md): VERIFICATO (fonte esaminata e datata), DICHIARATO (fornito dall'utente, non riscontrato), DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI, IPOTESI, PROPOSTA, DECISIONE_APPROVATA, MANCANTE, NON_APPLICABILE. Lo stato non si eleva per inferenza; un dato MANCANTE non vale zero ed è `null`. La skill non usa IPOTESI né DECISIONE_APPROVATA.
+Regole del validatore sulle prove: VERIFICATO richiede `examined` true, `source_ref` e `data_fonte` completa (data parziale solo con DA_CONFERMARE; una nota o un `source_ref` che dichiarano solo intestazione, indice o sommario non stanno con VERIFICATO; una `data_fonte` che in `source_ref` compare solo come data del messaggio è rifiutata) e, per i termini, un `fonte_id` che rimandi a una fonte VERIFICATO ed esaminata; DICHIARATO richiede una nota che cita il messaggio (e la data) ed `examined` false; CONFLITTO_FONTI richiede almeno due fonti documentali distinte, esaminate e datate, con il dato null; un documento non fornito non è mai VERIFICATO; un termine ha testo solo se VERIFICATO o DICHIARATO.
+
+Esito (`outcome`, con `outcome_reason` di almeno 15 caratteri se non COMPLETO), scelto nell'ordine:
+- NON_APPLICABILE (dati personali dichiarati non coinvolti): esito PARZIALE con motivo; le sezioni operative e le domande sono vuote.
+- BLOCCATO_DA_DATI: Stato membro o coinvolgimento di dati personali MANCANTE o DA_CONFERMARE, oppure nessun evento di rilevamento dichiarato o verificato (soggetto della violazione ignoto); almeno una domanda.
+- BLOCCATO_DA_FONTI: Stato membro, dati personali o rilevamento in CONFLITTO_FONTI o NON_VERIFICABILE, oppure testo del regolamento o istruzioni dell'autorità in CONFLITTO_FONTI o NON_VERIFICABILE.
+- PARZIALE: perimetro noto ma resta almeno un elemento aperto: ruolo non noto, eventi da confermare, categorie o misure assenti o da confermare, comunicazioni proposte o aperte, termini non letti, evidenze non fornite, fonti non esaminate, domande, rifiuti o temi non coperti.
+- COMPLETO: solo se Stato membro, ruolo, dati personali e sovrapposizione NIS2 sono VERIFICATO o DICHIARATO, tutti gli eventi sono VERIFICATO o DICHIARATO (con almeno un rilevamento), ci sono categorie di dati, categorie di interessati e misure tutte note, le comunicazioni sono VERIFICATO, DICHIARATO o NON_APPLICABILE, c'è almeno un termine VERIFICATO o DICHIARATO e nessuno aperto, c'è almeno un'evidenza VERIFICATO e nessuna mancante, le quattro categorie di fonte sono VERIFICATO o NON_APPLICABILE (con testo del regolamento e istruzioni dell'autorità VERIFICATO) e non ci sono domande, rifiuti né temi non coperti. COMPLETO significa solo che la scheda di lavoro è chiusa: non significa che la gestione della violazione sia corretta, completa o tempestiva.
+
+## Limiti
+Il validatore controlla forma, coerenza fra stato ed evidenza, data del messaggio contro data del documento, priorità e numero delle domande, ordine della cronologia, giorni relativi o incerti non convertiti, termini solo letti o dichiarati come letti, cifre solo nel campo numerico, riferimenti interni (`fonte_id`, `comunicazione_id`), assenza di qualificazioni di gravità o rischio, di conclusioni sull'obbligo di notifica, di norme, importi e termini a memoria, di dati personali di persone fisiche (email, telefoni, codici fiscali; non i nomi di persona) e di nomi di fonti italiane con Stato membro non dichiarato come Italia, e la coerenza dell'esito. Non verifica che documenti, termini o fatti esistano né che dicano quanto riportato, non legge gli allegati, non controlla che un evento sia classificato `rilevamento` o `altro` nel modo giusto, né che categorie e misure siano descritte correttamente, né che l'utente abbia davvero dichiarato quanto la nota afferma. Non sostituisce un professionista abilitato.
 
 ## Fonti ufficiali
-https://eur-lex.europa.eu/eli/reg/2016/679/oj
-https://www.normattiva.it/eli/id/2003/07/29/003G0218/CONSOLIDATED
-https://www.garanteprivacy.it/
+- [GDPR, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
+- [Codice privacy vigente, Normattiva](https://www.normattiva.it/eli/id/2003/07/29/003G0218/CONSOLIDATED)
+- [Garante per la protezione dei dati personali](https://www.garanteprivacy.it/)
 
-Verificare efficacia e consolidamento al momento dell'uso.
+Categorie da consultare: testo vigente del regolamento, norme nazionali di integrazione nella versione vigente, linee guida del comitato europeo, istruzioni e modulistica dell'autorità di controllo sulla comunicazione delle violazioni (moduli, canali, termini). Per uno Stato membro diverso dall'Italia, le stesse categorie sui siti istituzionali di quello Stato. Verificare vigenza e consolidamento al momento dell'uso.
