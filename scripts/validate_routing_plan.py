@@ -6,7 +6,8 @@ Uso (dalla radice del repo): python3 scripts/validate_routing_plan.py piano.json
 Controlla struttura, esistenza delle skill citate, ordine rispetto ai prerequisiti
 della mappa (gdpr-orchestrator/references/routing-map.md), stati dal vocabolario
 skills-core 0.4.0, coerenza tra prerequisiti, ready, domande ed esito, assenza di
-campi di conclusione e di link verso altri repo. NON valuta la correttezza
+campi di conclusione (il testo che CITA la richiesta dell'utente è escluso dal
+controllo sulle frasi), rinvii solo da elenco dichiarato nella mappa e senza link. NON valuta la correttezza
 giuridica né se il messaggio dell'utente è stato interpretato bene.
 """
 import json, pathlib, re, sys
@@ -23,14 +24,19 @@ OUTCOMES = {"COMPLETO", "PARZIALE", "BLOCCATO_DA_DATI"}
 BLOCKING = {"MANCANTE", "DA_CONFERMARE", "NON_VERIFICABILE", "CONFLITTO_FONTI", "IPOTESI"}
 MAX_QUESTIONS = 3
 
-PLACEHOLDERS = {"n.d.", "nd", "n/d", "n/a", "na", "non indicato", "non indicata", "non specificato",
-                "non specificata", "tbd", "tba", "todo", "da definire", "da compilare", "xxx",
-                "lorem ipsum", "null", "none", "nessuno", "boh"}
+# Segnaposto: rifiutato solo il valore INTERO del campo (confronto senza spazi né punteggiatura,
+# maiuscole irrilevanti). "volumi non indicati" è un'etichetta descrittiva ammessa; "non indicato" no.
+PLACEHOLDERS = {"nd", "na", "nonindicato", "nonindicata", "nonindicati", "nonindicate", "nonspecificato",
+                "nonspecificata", "tbd", "tba", "todo", "dadefinire", "dacompilare", "xxx",
+                "loremipsum", "null", "none", "nessuno", "boh"}
 TOP_KEYS = {"plan_version", "request_summary", "outcome", "outcome_reason", "steps", "questions",
-            "not_covered", "referrals", "refused"}
+            "not_covered", "referrals", "refused", "notes"}
+TOP_OPTIONAL = {"notes"}
+NOTE_KEYS = {"step", "text"}
 STEP_KEYS = {"order", "skill", "reason", "prerequisites", "ready", "deadline_note", "inputs_needed"}
 PREREQ_KEYS = {"id", "status", "skill", "note"}
-QUESTION_KEYS = {"id", "text", "blocks"}
+QUESTION_KEYS = {"id", "text", "blocks", "resolves"}
+QUESTION_OPTIONAL = {"resolves"}
 
 FORBIDDEN_KEY_PARTS = ("conform", "certific", "parere", "legal_opinion", "conclusion", "verdett",
                        "classific", "rischio", "risk", "complian")
@@ -62,8 +68,8 @@ def load_map(path=MAP_PATH):
 def is_placeholder(v):
     if not isinstance(v, str):
         return True
-    s = v.strip().casefold()
-    return (not s) or s in PLACEHOLDERS or re.fullmatch(r"[\W_]+", s) is not None
+    s = re.sub(r"[\W_]+", "", v.casefold())
+    return (not s) or s in PLACEHOLDERS
 
 
 def _norm_key(k):
@@ -80,15 +86,20 @@ def _walk(node, path=""):
             yield from _walk(v, f"{path}[{i}]")
 
 
-def _strings(node):
+def _strings_path(node, path=""):
     if isinstance(node, str):
-        yield node
+        yield path, node
     elif isinstance(node, dict):
-        for v in node.values():
-            yield from _strings(v)
+        for k, v in node.items():
+            yield from _strings_path(v, path + "/" + str(k))
     elif isinstance(node, list):
-        for v in node:
-            yield from _strings(v)
+        for i, v in enumerate(node):
+            yield from _strings_path(v, f"{path}[{i}]")
+
+
+def _is_quoted(path):
+    """True per i testi che CITANO la richiesta dell'utente: request_summary e refused[].request."""
+    return path == "/request_summary" or re.fullmatch(r"/refused\[\d+\]/request", path) is not None
 
 
 def check_forbidden(plan):
@@ -97,7 +108,9 @@ def check_forbidden(plan):
         n = _norm_key(key)
         if n in FORBIDDEN_KEYS_EXACT or any(p in n for p in FORBIDDEN_KEY_PARTS):
             errs.append(f"campo di conclusione non ammesso: {path}")
-    for s in _strings(plan):
+    for path, s in _strings_path(plan):
+        if _is_quoted(path):
+            continue
         for rx in FORBIDDEN_PHRASES:
             if re.search(rx, s, re.I):
                 errs.append(f"formula di conclusione non ammessa: '{s[:60]}'")
@@ -129,7 +142,7 @@ def validate(plan, skills=None, rmap=None):
     if not isinstance(plan, dict):
         return ["il piano deve essere un oggetto JSON"]
     errs = check_forbidden(plan)
-    if not _check_keys(plan, TOP_KEYS, "piano", errs):
+    if not _check_keys(plan, TOP_KEYS, "piano", errs, required=TOP_KEYS - TOP_OPTIONAL):
         return errs
     if plan.get("plan_version") != "1.0":
         errs.append("plan_version: atteso '1.0'")
@@ -149,6 +162,17 @@ def validate(plan, skills=None, rmap=None):
             errs.append(f"{key}: atteso elenco")
     if errs and any(not isinstance(plan.get(k), list) for k in ("steps", "questions", "not_covered", "referrals", "refused")):
         return errs
+
+    notes = plan.get("notes", [])
+    if not isinstance(notes, list):
+        errs.append("notes: atteso elenco")
+        notes = []
+    for i, n in enumerate(notes, 1):
+        if _check_keys(n, NOTE_KEYS, f"nota {i}", errs):
+            if not isinstance(n.get("step"), int) or isinstance(n.get("step"), bool) or not 1 <= n["step"] <= len(plan["steps"]):
+                errs.append(f"nota {i}: step deve essere l'order di un passo esistente")
+            if is_placeholder(n.get("text")) or len(n["text"].strip()) < 10:
+                errs.append(f"nota {i}: testo reale richiesto")
 
     steps = plan["steps"]
     by_skill = {}
@@ -225,9 +249,20 @@ def validate(plan, skills=None, rmap=None):
             if aft in by_skill and by_skill[aft]["order"] > st["order"]:
                 errs.append(f"{lab}: deve seguire '{aft}' (ora è al passo {by_skill[aft]['order']})")
         ids = {p.get("id") for p in pre}
-        for fact in rule.get("required_facts", []):
-            if fact not in ids:
+        for fact in rule.get("required_facts", []) + rule.get("trigger_facts", []):
+            entry = [p for p in pre if p.get("id") == fact]
+            if not entry:
                 errs.append(f"{lab}: dato necessario '{fact}' non dichiarato tra i prerequisiti")
+                continue
+            for p in entry:
+                if p.get("status") == "NON_APPLICABILE":
+                    errs.append(f"{lab}: il dato '{fact}' è necessario, non può essere NON_APPLICABILE")
+                if p.get("status") == "DICHIARATO" and p.get("note") is None:
+                    errs.append(f"{lab}: il dato '{fact}' è DICHIARATO: la nota deve citare il messaggio dell'utente (e la sua data, se nota)")
+        for fact in rule.get("trigger_facts", []):
+            for p in pre:
+                if p.get("id") == fact and p.get("status") not in ("DICHIARATO", "VERIFICATO"):
+                    errs.append(f"{lab}: skill di contesto, il fatto '{fact}' deve essere DICHIARATO o VERIFICATO (altrimenti il passo non va incluso)")
         if rule.get("time_sensitive"):
             dn = st.get("deadline_note")
             if is_placeholder(dn):
@@ -235,6 +270,12 @@ def validate(plan, skills=None, rmap=None):
             elif TERM_RE.search(dn):
                 errs.append(f"{lab}: deadline_note non deve riportare termini calcolati (li verifica la skill)")
         if st.get("ready") is True:
+            for aft in rule.get("after_if_present", []):
+                prev = by_skill.get(aft)
+                if prev is not None and prev["order"] < st["order"] and prev.get("ready") is False:
+                    if not any(isinstance(n, dict) and n.get("step") == st["order"] and isinstance(n.get("text"), str)
+                               and aft in n["text"] for n in notes):
+                        errs.append(f"{lab}: pronto ma il passo consigliato prima '{aft}' non è pronto: aggiungere in notes una nota per il passo {st['order']} che citi '{aft}'")
             if blocking_own:
                 errs.append(f"{lab}: ready=true ma prerequisito {blocking_own[0].get('id')} è {blocking_own[0].get('status')}")
             if dep_blocked:
@@ -249,11 +290,11 @@ def validate(plan, skills=None, rmap=None):
     qs = plan["questions"]
     if len(qs) > MAX_QUESTIONS:
         errs.append(f"questions: massimo {MAX_QUESTIONS} domande per volta (trovate {len(qs)})")
-    asked, qids = set(), set()
+    asked, qids, resolved_ids = set(), set(), set()
     orders = {st.get("order"): st for st in steps if isinstance(st, dict)}
     for i, q in enumerate(qs, 1):
         ql = f"domanda {i}"
-        if not _check_keys(q, QUESTION_KEYS, ql, errs):
+        if not _check_keys(q, QUESTION_KEYS, ql, errs, required=QUESTION_KEYS - QUESTION_OPTIONAL):
             continue
         if is_placeholder(q.get("id")) or q.get("id") in qids:
             errs.append(f"{ql}: id reale e univoco richiesto")
@@ -264,17 +305,32 @@ def validate(plan, skills=None, rmap=None):
         if not isinstance(bl, list) or any(not isinstance(b, int) or isinstance(b, bool) for b in bl):
             errs.append(f"{ql}: blocks deve essere un elenco di numeri di passo")
             continue
-        if steps and not bl:
-            errs.append(f"{ql}: blocks vuoto ma il piano ha dei passi (indicare quali attende)")
+        if isinstance(q.get("text"), str) and q["text"].count("?") > 1:
+            errs.append(f"{ql}: una domanda per voce: un solo punto interrogativo (un solo dato per domanda)")
+        res = q.get("resolves")
+        if res is not None and (is_placeholder(res)):
+            errs.append(f"{ql}: resolves deve essere null/assente oppure l'id di un prerequisito")
         if not steps and bl:
             errs.append(f"{ql}: blocks deve essere vuoto se il piano non ha passi")
+        if not bl and res is not None:
+            errs.append(f"{ql}: domanda non bloccante (blocks vuoto): resolves deve essere assente o null")
+        if bl and res is None:
+            errs.append(f"{ql}: domanda bloccante: resolves deve indicare l'id del prerequisito che la risposta risolve")
+        if res is not None and res in resolved_ids:
+            errs.append(f"{ql}: una domanda per voce: '{res}' è già oggetto di un'altra domanda")
+        if res is not None:
+            resolved_ids.add(res)
         for b in bl:
             if b not in orders:
                 errs.append(f"{ql}: blocks cita il passo {b}, che non esiste")
             elif orders[b].get("ready") is True:
                 errs.append(f"{ql}: blocks cita il passo {b}, che è pronto")
             else:
-                asked.add(b)
+                ids_b = [p.get("id") for p in orders[b].get("prerequisites", []) if isinstance(p, dict) and p.get("status") in BLOCKING]
+                if res is not None and res not in ids_b:
+                    errs.append(f"{ql}: blocks cita il passo {b}, ma '{res}' non è un suo prerequisito bloccante (la risposta non lo sblocca, neanche in parte)")
+                else:
+                    asked.add(b)
     for o in sorted(needs_question - asked):
         errs.append(f"passo {o}: non pronto per un prerequisito mancante o da confermare ma nessuna domanda lo cita")
 
@@ -284,15 +340,24 @@ def validate(plan, skills=None, rmap=None):
             for f in ("topic", "reason"):
                 if is_placeholder(nc.get(f)):
                     errs.append(f"not_covered {i}: {f} reale richiesto")
+    repos = rmap.get("referral_repos", {})
     for i, rf in enumerate(plan["referrals"], 1):
         if _check_keys(rf, {"repo", "skill", "note"}, f"referrals {i}", errs):
-            for f in ("repo", "skill", "note"):
+            for f in ("repo", "note"):
                 if is_placeholder(rf.get(f)):
                     errs.append(f"referrals {i}: {f} reale richiesto")
-                elif LINK_RE.search(rf[f]):
+            if rf.get("skill") is not None and is_placeholder(rf.get("skill")):
+                errs.append(f"referrals {i}: skill deve essere null oppure un nome reale (segnaposto rifiutato)")
+            for f in ("repo", "skill", "note"):
+                if isinstance(rf.get(f), str) and LINK_RE.search(rf[f]):
                     errs.append(f"referrals {i}: il rinvio è solo testo, niente link o percorsi ({f})")
-            if rf.get("repo") == THIS_REPO or rf.get("skill") in skills:
+            repo = rf.get("repo")
+            if repo == THIS_REPO or rf.get("skill") in skills:
                 errs.append(f"referrals {i}: la skill è di questo repo, va instradata come passo, non rinviata")
+            elif isinstance(repo, str) and not is_placeholder(repo) and repo not in repos:
+                errs.append(f"referrals {i}: il repo '{repo}' non è nell'elenco dei repo di rinvio della routing-map")
+            elif rf.get("skill") is not None and repo in repos and rf["skill"] not in repos[repo].get("skills", []):
+                errs.append(f"referrals {i}: la skill '{rf['skill']}' non è elencata per '{repo}' nella routing-map (usare null)")
     for i, rf in enumerate(plan["refused"], 1):
         if _check_keys(rf, {"request", "reason"}, f"refused {i}", errs):
             for f in ("request", "reason"):
@@ -303,12 +368,14 @@ def validate(plan, skills=None, rmap=None):
     if outcome in OUTCOMES:
         n_ready = sum(1 for s in steps if isinstance(s, dict) and s.get("ready") is True)
         n_wait = len(steps) - n_ready
-        extra = bool(qs or plan["not_covered"] or plan["refused"])
+        # le domande non bloccanti (blocks vuoto) non impediscono COMPLETO
+        blocking_q = any(isinstance(q, dict) and q.get("blocks") for q in qs)
+        extra = bool(blocking_q or plan["not_covered"] or plan["refused"])
         if not steps and not qs and not (plan["refused"] or plan["not_covered"] or plan["referrals"]):
             errs.append("piano vuoto: nessun passo, domanda, rifiuto, tema non coperto o rinvio")
         if outcome == "COMPLETO":
             if not steps or n_wait or extra:
-                errs.append("outcome COMPLETO richiede passi tutti pronti, nessuna domanda, nessun tema non coperto, nessun rifiuto")
+                errs.append("outcome COMPLETO richiede passi tutti pronti, nessuna domanda bloccante, nessun tema non coperto, nessun rifiuto")
         elif outcome == "BLOCCATO_DA_DATI":
             if n_ready:
                 errs.append("outcome BLOCCATO_DA_DATI incompatibile con passi pronti (usare PARZIALE)")
