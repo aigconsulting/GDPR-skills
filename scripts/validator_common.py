@@ -673,6 +673,35 @@ def check_evidenze(items, categories, errs, name="evidenza", extra_keys=()):
     return unique_ids(items, name, errs)
 
 
+COPERTURE = {"integrale", "estratto", "solo_indice"}
+
+
+def check_copertura(items, errs, name, *, estratto_verificato=False):
+    """Copertura dei documenti forniti (voci di check_evidenze con la chiave `copertura`): `integrale` (testo completo),
+    `estratto` (una parte) o `solo_indice` (intestazione, indice o sommario); null se il documento non è esaminato.
+    Un documento esaminato dichiara la copertura; `solo_indice` regge al massimo DA_CONFERMARE; un `estratto`
+    non regge VERIFICATO, salvo `estratto_verificato=True` (allora con nota che dice che cosa copre l'estratto)."""
+    for i, e in enumerate(items, 1):
+        if not isinstance(e, dict) or "copertura" not in e:
+            continue
+        lab, cop, st = f"{name} {i}", e.get("copertura"), e.get("status")
+        if cop is not None and cop not in COPERTURE:
+            errs.append(f"{lab}: copertura '{cop}' non ammessa (ammesse: {', '.join(sorted(COPERTURE))} oppure null)")
+        elif cop is not None and e.get("fornito") is not True:
+            errs.append(f"{lab}: copertura solo per un documento fornito (fornito true): un documento non ricevuto non ha copertura")
+        if e.get("examined") is True and cop is None:
+            errs.append(f"{lab}: documento esaminato: copertura richiesta (integrale, estratto o solo_indice)")
+        if cop == "solo_indice" and st not in ("DA_CONFERMARE", "NON_VERIFICABILE"):
+            errs.append(f"{lab}: copertura solo_indice (intestazione, indice o sommario): lo stato massimo è DA_CONFERMARE, non {st}")
+        if cop == "estratto" and st == "VERIFICATO":
+            if not estratto_verificato:
+                errs.append(f"{lab}: copertura estratto: VERIFICATO richiede il testo integrale esaminato; con un estratto lo stato massimo è DA_CONFERMARE con nota")
+            elif e.get("note") is None:
+                errs.append(f"{lab}: estratto VERIFICATO richiede una nota che dica che cosa copre l'estratto")
+        if st == "VERIFICATO":
+            check_not_index_only([("descrizione", e.get("descrizione"))], lab, errs)
+
+
 def sources_by_category(items):
     cats = {}
     for f in items:

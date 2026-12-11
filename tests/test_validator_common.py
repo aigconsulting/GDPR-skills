@@ -225,5 +225,38 @@ class QuestionPriority(unittest.TestCase):
         self.assertEqual(self.run_q([self.q("q1", "settore"), self.q("q2", "dimensione")], stato="DICHIARATO"), [])
 
 
+class Copertura(unittest.TestCase):
+    def doc(self, **kw):
+        d = {"descrizione": "informativa del sito", "fornito": True, "copertura": "integrale", "status": "VERIFICATO",
+             "examined": True, "note": None}
+        d.update(kw)
+        return d
+
+    def errs(self, d, **kw):
+        errs = []; vc.check_copertura([d], errs, "documento", **kw)
+        return errs
+
+    def test_integrale_verificato_ammesso(self):
+        self.assertEqual(self.errs(self.doc()), [])
+
+    def test_copertura_non_ammessa_o_mancante(self):
+        self.assertTrue(any("non ammessa" in x for x in self.errs(self.doc(copertura="parziale"))))
+        self.assertTrue(any("copertura richiesta" in x for x in self.errs(self.doc(copertura=None))))
+        self.assertTrue(any("solo per un documento fornito" in x for x in self.errs(self.doc(fornito=False))))
+        self.assertEqual(self.errs(self.doc(fornito=False, copertura=None, examined=False, status="DICHIARATO")), [])
+
+    def test_estratto_e_solo_indice(self):
+        self.assertTrue(any("testo integrale" in x for x in self.errs(self.doc(copertura="estratto"))))
+        self.assertEqual(self.errs(self.doc(copertura="estratto", status="DA_CONFERMARE")), [])
+        self.assertTrue(any("nota" in x for x in self.errs(self.doc(copertura="estratto"), estratto_verificato=True)))
+        self.assertEqual(self.errs(self.doc(copertura="estratto", note="estratto sulla sezione dei destinatari"), estratto_verificato=True), [])
+        self.assertTrue(any("solo_indice" in x for x in self.errs(self.doc(copertura="solo_indice"))))
+        self.assertEqual(self.errs(self.doc(copertura="solo_indice", status="DA_CONFERMARE")), [])
+
+    def test_voce_senza_chiave_copertura_ignorata(self):
+        errs = []; vc.check_copertura([{"status": "VERIFICATO"}], errs, "documento")
+        self.assertEqual(errs, [])
+
+
 if __name__ == "__main__":
     unittest.main()

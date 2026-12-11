@@ -4,14 +4,14 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 
 **Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente, anche senza l'orchestratore.
 
-**Pilota:** 5 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`. Le altre restano schede descrittive.
+**Pilota:** 6 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`, `gdpr-lawful-basis`. Le altre restano schede descrittive.
 
 ## Skill disponibili
 
 | Skill | Competenza |
 | --- | --- |
 | [`gdpr-scope-roles`](gdpr-scope-roles/SKILL.md) | Ambito e ruoli: scheda di lavoro (soggetto e trattamento, fatti sull'ambito dichiarati, attori con ruolo dichiarato o letto, rapporti, fonti da consultare) |
-| [`gdpr-lawful-basis`](gdpr-lawful-basis/SKILL.md) | Basi giuridiche |
+| [`gdpr-lawful-basis`](gdpr-lawful-basis/SKILL.md) | Basi giuridiche: scheda di lavoro (per trattamento finalità, base dichiarata dall'utente, condizioni e dati particolari dichiarati, documenti con copertura, lacune per voce) |
 | [`gdpr-notices`](gdpr-notices/SKILL.md) | Informative e trasparenza |
 | [`gdpr-data-subject-rights`](gdpr-data-subject-rights/SKILL.md) | Diritti degli interessati |
 | [`gdpr-ropa`](gdpr-ropa/SKILL.md) | Registro delle attività di trattamento: scheda di lavoro (voci con finalità, categorie, destinatari, trasferimenti, conservazione e misure dichiarati, lacune per voce) |
@@ -117,6 +117,18 @@ python3 scripts/validate_gdpr_scope_roles.py scheda.json
 ```
 
 Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata, CONFLITTO_FONTI con almeno due fonti distinte, divergenza fra ruolo e fatti dichiarati, assenza di qualificazioni e conclusioni sull'ambito, norme e importi a memoria, e la coerenza dell'esito. Limiti: non verifica che i documenti esistano né la correttezza giuridica; i [casi di prova](gdpr-scope-roles/references/test-cases.md) non sono stati eseguiti con un agente isolato.
+
+## Pilota: basi giuridiche dichiarate
+
+[`gdpr-lawful-basis`](gdpr-lawful-basis/SKILL.md) prepara una scheda di lavoro in JSON che documenta, per ciascun trattamento, la base giuridica dichiarata dall'utente (o letta in un documento esaminato), le condizioni dichiarate, i dati particolari dichiarati con la relativa condizione, i documenti con la loro copertura (integrale, estratto, solo indice) e le lacune per voce. Non sceglie, non propone e non qualifica la base, non giudica la validità del consenso né la prevalenza dell'interesse legittimo e rifiuta le richieste di parere o garanzia.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_gdpr_lawful_basis.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata (documento con copertura integrale e data completa), DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, lacune coerenti con gli stati, assenza di basi proposte o scelte, di giudizi su consenso e interesse legittimo, di norme e importi a memoria, e la coerenza dell'esito. Limiti: non verifica che i documenti esistano né che dicano quanto riportato, né che la base dichiarata sia pertinente, né la correttezza giuridica; i [casi di prova](gdpr-lawful-basis/references/test-cases.md) non sono stati eseguiti con un agente isolato.
 
 ## Progetto e limiti
 
