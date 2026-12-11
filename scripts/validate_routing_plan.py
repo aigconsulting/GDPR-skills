@@ -216,6 +216,8 @@ def validate(plan, skills=None, rmap=None):
             if p.get("skill") is not None and p.get("skill") not in skills:
                 errs.append(f"{pl}: la skill '{p.get('skill')}' non esiste nel repo")
             _opt_text(p.get("note"), f"{pl}: note", errs)
+            if p.get("status") == "DICHIARATO" and p.get("note") is None:
+                errs.append(f"{pl}: DICHIARATO richiede una nota che citi il messaggio dell'utente (e la sua data, se nota)")
         ok_steps.append(st)
 
     # regole della mappa
@@ -383,7 +385,7 @@ def validate(plan, skills=None, rmap=None):
                 errs.append("outcome BLOCCATO_DA_DATI richiede almeno una domanda")
         elif outcome == "PARZIALE":
             if steps and not n_ready:
-                errs.append("outcome PARZIALE richiede almeno un passo pronto (altrimenti BLOCCATO_DA_DATI)")
+                errs.append("outcome PARZIALE richiede almeno un passo pronto (con passi tutti non pronti è BLOCCATO_DA_DATI, anche se c'è un rifiuto)")
             if steps and n_ready and not (n_wait or extra):
                 errs.append("tutti i passi sono pronti e non ci sono eccezioni: l'esito è COMPLETO")
             if not steps and qs:

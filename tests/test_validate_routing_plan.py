@@ -7,8 +7,13 @@ EXAMPLE = json.loads((ROOT / "gdpr-orchestrator/references/example-plan.json").r
 
 
 def step(order, skill, ready=True, prereqs=None, **kw):
+    prereqs = list(prereqs) if prereqs is not None else []
+    # la mappa richiede descrizione_trattamento per scope-roles: lo aggiunge l'helper se non è già indicato
+    if skill == "gdpr-scope-roles" and not any(p["id"] == "descrizione_trattamento" for p in prereqs):
+        prereqs.append({"id": "descrizione_trattamento", "status": "DICHIARATO", "skill": None,
+                        "note": "descrizione minima dal messaggio dell'utente del 2026-12-11"})
     s = {"order": order, "skill": skill, "reason": "Motivo reale del passo nel piano di lavoro.",
-         "prerequisites": prereqs if prereqs is not None else [], "ready": ready,
+         "prerequisites": prereqs, "ready": ready,
          "deadline_note": None, "inputs_needed": ["dato reale"]}
     s.update(kw)
     return s
@@ -71,7 +76,7 @@ class Validator(unittest.TestCase):
 
     def test_required_skill_absent_or_declared(self):
         self.assertRejected(plan([step(1, "gdpr-dpia")]), "prerequisito 'gdpr-scope-roles' assente")
-        self.assertValid(plan([step(1, "gdpr-dpia", prereqs=[pre("ruoli", "DICHIARATO", SR)])]))
+        self.assertValid(plan([step(1, "gdpr-dpia", prereqs=[pre("ruoli", "DICHIARATO", SR, note=NOTE_REF)])]))
         self.assertRejected(plan([step(1, "gdpr-dpia", prereqs=[pre("ruoli", "NON_APPLICABILE", SR)])]), "NON_APPLICABILE")
 
     def test_soft_order(self):
@@ -258,7 +263,9 @@ class Validator(unittest.TestCase):
         for ph in ("n.d.", "non indicato", "TBD", "", "  "):
             self.assertRejected(plan([step(1, SR, prereqs=[pre("x", "DICHIARATO", note=ph)])]), "note")
         self.assertRejected(plan([step(1, SR, deadline_note="n.d.")]), "deadline_note")
-        self.assertValid(plan([step(1, SR, prereqs=[pre("x", "DICHIARATO", note=None)])]))
+        # DICHIARATO senza nota: rifiutato per qualunque prerequisito; un VERIFICATO senza nota resta ammesso
+        self.assertRejected(plan([step(1, SR, prereqs=[pre("x", "DICHIARATO", note=None)])]), "DICHIARATO richiede una nota")
+        self.assertValid(plan([step(1, SR, prereqs=[pre("x", "VERIFICATO", note=None)])]))
         self.assertRejected(plan([step(1, SR)], request_summary="TBD"), "request_summary")
 
     # skill sensibili al tempo
@@ -414,12 +421,13 @@ class Validator(unittest.TestCase):
     # (7) skill di contesto: italy e dpo solo con il fatto che le attiva
     def test_context_skills_need_trigger(self):
         t = pre("contesto_settoriale_italiano", "DICHIARATO", note="clinica privata, dal messaggio del 2026-12-11")
-        self.assertValid(plan([step(1, "gdpr-italy", prereqs=[t])]))
-        self.assertRejected(plan([step(1, "gdpr-italy")]), "dato necessario 'contesto_settoriale_italiano'")
-        self.assertRejected(plan([step(1, "gdpr-italy", prereqs=[pre("contesto_settoriale_italiano", "NON_APPLICABILE")])]), "NON_APPLICABILE")
-        self.assertRejected(plan([step(1, "gdpr-italy", prereqs=[pre("contesto_settoriale_italiano", "IPOTESI", note="forse PA")], ready=False)],
+        g = pre("giurisdizione_italiana", "DICHIARATO", note="l'utente dice di operare a Roma, messaggio del 2026-12-11")
+        self.assertValid(plan([step(1, "gdpr-italy", prereqs=[t, g])]))
+        self.assertRejected(plan([step(1, "gdpr-italy", prereqs=[g])]), "dato necessario 'contesto_settoriale_italiano'")
+        self.assertRejected(plan([step(1, "gdpr-italy", prereqs=[pre("contesto_settoriale_italiano", "NON_APPLICABILE"), g])]), "NON_APPLICABILE")
+        self.assertRejected(plan([step(1, "gdpr-italy", prereqs=[pre("contesto_settoriale_italiano", "IPOTESI", note="forse PA"), g], ready=False)],
                                  "BLOCCATO_DA_DATI", "motivo reale"), "deve essere DICHIARATO o VERIFICATO")
-        self.assertRejected(plan([step(1, "gdpr-italy", prereqs=[pre("contesto_settoriale_italiano", "DICHIARATO")])]), "nota deve citare")
+        self.assertRejected(plan([step(1, "gdpr-italy", prereqs=[pre("contesto_settoriale_italiano", "DICHIARATO"), g])]), "nota deve citare")
         d = pre("richiesta_dpo", "DICHIARATO", note="l'utente chiede del DPO nel messaggio")
         self.assertValid(plan([step(1, "gdpr-dpo", prereqs=[d])]))
         self.assertRejected(plan([step(1, "gdpr-dpo")]), "dato necessario 'richiesta_dpo'")
@@ -427,10 +435,109 @@ class Validator(unittest.TestCase):
     def test_map_context_rules(self):
         rm = vrp.load_map()["skills"]
         self.assertEqual(rm["gdpr-italy"]["trigger_facts"], ["contesto_settoriale_italiano"])
+        self.assertEqual(rm["gdpr-italy"]["required_facts"], ["contesto_settoriale_italiano", "giurisdizione_italiana"])
+        self.assertEqual(rm["gdpr-scope-roles"]["required_facts"], ["descrizione_trattamento"])
         self.assertEqual(rm["gdpr-dpo"]["trigger_facts"], ["richiesta_dpo"])
         text = (ROOT / "gdpr-orchestrator/references/routing-map.md").read_text(encoding="utf-8")
         for needle in ("Skill di contesto", "Repo di rinvio", "Punto d'ingresso", "NON è prerequisito di `gdpr-breach`"):
             self.assertIn(needle, text)
+
+    # ---- seconda prova ----
+    # (1) esito: PARZIALE richiede almeno un passo pronto; passi tutti non pronti con rifiuto = BLOCCATO_DA_DATI
+    def test_refusal_with_unready_steps_is_blocked_not_partial(self):
+        ref = [{"request": "«Garantiscimi che il banner è a norma»", "reason": "l'orchestratore non garantisce né certifica"}]
+        s = step(1, "gdpr-cookies-marketing", ready=False, prereqs=[pre("descrizione_banner_tracker", "MANCANTE")])
+        q = [Q("q1", "Può descrivere il banner e come funziona la scelta?", [1], "descrizione_banner_tracker")]
+        self.assertValid(plan([s], "BLOCCATO_DA_DATI", "rifiuto e passo non pronto", q, refused=ref))
+        self.assertRejected(plan([s], "PARZIALE", "rifiuto e passo non pronto", q, refused=ref), "richiede almeno un passo pronto")
+        # con un passo pronto il rifiuto dà PARZIALE, non BLOCCATO
+        s2 = [step(1, SR), step(2, "gdpr-cookies-marketing", ready=False, prereqs=[pre("descrizione_banner_tracker", "MANCANTE")])]
+        q2 = [Q("q1", "Può descrivere il banner e come funziona la scelta?", [2], "descrizione_banner_tracker")]
+        self.assertValid(plan(s2, "PARZIALE", "un passo pronto, un rifiuto", q2, refused=ref))
+        self.assertRejected(plan(s2, "BLOCCATO_DA_DATI", "motivo reale", q2, refused=ref), "incompatibile con passi pronti")
+        # senza passi e senza domande, solo rifiuto: PARZIALE
+        self.assertValid(plan([], "PARZIALE", "richiesta solo rifiutata", refused=ref))
+
+    def test_skill_text_consistent_on_outcome(self):
+        text = (ROOT / "gdpr-orchestrator/SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("oppure c'è un tema non coperto o un rifiuto. Un piano", text)
+        self.assertIn("mai PARZIALE", text)
+        ex = json.loads((ROOT / "gdpr-orchestrator/references/example-plan-refusal.json").read_text(encoding="utf-8"))
+        self.assertEqual(ex["outcome"], "BLOCCATO_DA_DATI")
+        self.assertTrue(ex["refused"] and not any(s["ready"] for s in ex["steps"]))
+
+    # (2) gdpr-italy: giurisdizione dichiarata o passo non pronto
+    def test_italy_requires_declared_jurisdiction(self):
+        t = pre("contesto_settoriale_italiano", "DICHIARATO", note="rapporto di lavoro, dal messaggio del 2026-12-11")
+        gd = pre("giurisdizione_italiana", "DICHIARATO", note="«a Napoli» nel messaggio del 2026-12-11")
+        gm = pre("giurisdizione_italiana", "MANCANTE", note="il messaggio non indica la giurisdizione")
+        self.assertValid(plan([step(1, "gdpr-italy", prereqs=[t, gd])]))
+        # giurisdizione assente: rifiutato
+        self.assertRejected(plan([step(1, "gdpr-italy", prereqs=[t])]), "dato necessario 'giurisdizione_italiana'")
+        # giurisdizione MANCANTE: non pronto, con domanda che blocca solo il passo italy
+        s = [step(1, "gdpr-data-subject-rights", prereqs=[pre("data_ricezione_richiesta", "DICHIARATO", note=NOTE_REF)],
+                  deadline_note="Sensibile al tempo: i termini li verifica la skill."),
+             step(2, "gdpr-italy", ready=False, prereqs=[t, gm])]
+        q = [Q("q1", "Il datore di lavoro opera in Italia?", [2], "giurisdizione_italiana")]
+        self.assertValid(plan(s, "PARZIALE", "il passo italiano attende la giurisdizione", q))
+        self.assertRejected(plan(s, "PARZIALE", "motivo reale", []), "nessuna domanda lo cita")
+        s_bad = [s[0], step(2, "gdpr-italy", prereqs=[t, gm])]
+        self.assertRejected(plan(s_bad, "COMPLETO", None, q), "ready=true ma prerequisito giurisdizione_italiana")
+        self.assertRejected(plan([step(1, "gdpr-italy", prereqs=[t, pre("giurisdizione_italiana", "DICHIARATO")])]), "nota deve citare")
+        self.assertRejected(plan([step(1, "gdpr-italy", prereqs=[t, pre("giurisdizione_italiana", "IPOTESI", note="forse Italia")])]), "ready=true ma prerequisito")
+        # la domanda sulla giurisdizione non sblocca altri passi
+        s_other = [step(1, SR), step(2, "gdpr-italy", ready=False, prereqs=[t, gm])]
+        self.assertRejected(plan(s_other, "PARZIALE", "motivo reale", [Q("q1", "Il datore di lavoro opera in Italia?", [1, 2], "giurisdizione_italiana")]),
+                            "che è pronto")
+
+    # (3) DPO citato come autore: prerequisito DICHIARATO senza attivare gdpr-dpo
+    def test_dpo_as_author_is_declared_prerequisite_not_dpo_step(self):
+        d = pre("valutazione_dpo", "DICHIARATO", note="l'utente riferisce che il DPO ritiene non necessaria la DPIA; documento non fornito (messaggio del 2026-12-11)")
+        s = [step(1, SR), step(2, "gdpr-dpia", prereqs=[d], inputs_needed=["documento del DPO"])]
+        self.assertValid(plan(s))
+        # senza nota che cita il messaggio: rifiutato, e non si attiva gdpr-dpo con un fatto diverso da richiesta_dpo
+        s_nonote = [step(1, SR), step(2, "gdpr-dpia", prereqs=[pre("valutazione_dpo", "DICHIARATO")])]
+        self.assertRejected(plan(s_nonote), "DICHIARATO richiede una nota")
+        s_dpo = [step(1, SR), step(2, "gdpr-dpo", prereqs=[d])]
+        self.assertRejected(plan(s_dpo), "dato necessario 'richiesta_dpo'")
+        text = (ROOT / "gdpr-orchestrator/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("valutazione_dpo", text)
+
+    # (4) tema senza skill propria, skill vicina
+    def test_uncovered_theme_with_near_skill(self):
+        nc = [{"topic": "videosorveglianza e biometria", "reason": "nessuna skill del repo copre il tema autonomo"}]
+        s = [step(1, SR), step(2, "gdpr-dpia")]
+        self.assertValid(plan(s, "PARZIALE", "videosorveglianza non coperta; DPIA richiesta esplicitamente", not_covered=nc))
+        # il tema resta in not_covered: il piano non può essere COMPLETO
+        self.assertRejected(plan(s, "COMPLETO", None, not_covered=nc), "COMPLETO richiede")
+        text = (ROOT / "gdpr-orchestrator/references/routing-map.md").read_text(encoding="utf-8")
+        self.assertIn("Tema senza skill propria, skill vicina", text)
+
+    # (5) domande non bloccanti con tutti i passi pronti: facoltative, tetto 3 sul totale
+    def test_nonblocking_questions_cap_total(self):
+        nb = [Q(f"q{i}", f"Domanda facoltativa numero {i} sul contesto?", []) for i in (1, 2, 3)]
+        self.assertValid(plan([step(1, SR)], "COMPLETO", None, nb))
+        self.assertValid(plan([step(1, SR)]))  # nessuna domanda: ammesso
+        self.assertRejected(plan([step(1, SR)], "COMPLETO", None, nb + [Q("q4", "Domanda facoltativa numero 4 sul contesto?", [])]), "massimo 3")
+        # il tetto vale sul totale: 1 bloccante + 3 non bloccanti = 4, rifiutato
+        s = [step(1, SR), step(2, "gdpr-processors", ready=False, prereqs=[pre("fornitori", "MANCANTE")])]
+        mixed = [Q("qb", "Quali fornitori usate?", [2], "fornitori")] + nb
+        self.assertRejected(plan(s, "PARZIALE", "motivo reale", mixed), "massimo 3")
+
+    # (6) dato parziale: descrizione minima ma dichiarata basta per scope-roles
+    def test_partial_data_declared_is_enough_for_scope_roles(self):
+        minimal = pre("descrizione_trattamento", "DICHIARATO", note="«registro elettronico di un fornitore», messaggio del 2026-12-11")
+        self.assertValid(plan([step(1, SR, prereqs=[minimal], inputs_needed=["categorie di dati del registro"])]))
+        # DA_CONFERMARE per genericità renderebbe il passo non pronto: ready=true rifiutato
+        self.assertRejected(plan([step(1, SR, prereqs=[pre("descrizione_trattamento", "DA_CONFERMARE", note="descrizione generica")])]), "ready=true ma prerequisito")
+        # fatto assente o MANCANTE
+        p = plan([step(1, SR)]); p["steps"][0]["prerequisites"] = []
+        self.assertRejected(p, "dato necessario 'descrizione_trattamento'")
+        self.assertRejected(plan([step(1, SR, prereqs=[pre("descrizione_trattamento", "MANCANTE")])]), "ready=true ma prerequisito")
+        # DICHIARATO senza nota che cita il messaggio
+        self.assertRejected(plan([step(1, SR, prereqs=[pre("descrizione_trattamento", "DICHIARATO")])]), "nota deve citare")
+        text = (ROOT / "gdpr-orchestrator/references/routing-map.md").read_text(encoding="utf-8")
+        self.assertIn("Dati richiesti dalla mappa", text)
 
     # esempi
     def test_all_examples_pass(self):
