@@ -1,0 +1,239 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Scheda di lavoro sugli elementi dell'informativa del sito di un titolare in Italia, riscontrati sul testo fornito; i dati sono inventati.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "stato_membro": {
+    "value": "Italia",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "informative": [
+    {
+      "id": "i1",
+      "categoria": "informativa_online",
+      "descrizione": "informativa del sito per i clienti, versione del 2026-12-01",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "copertura": "integrale",
+      "tipo_raccolta": {
+        "value": "diretta",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "informativa del sito incollata integralmente dall'utente, versione del 2026-12-01 (esempio)",
+      "data_fonte": "2026-12-01",
+      "fonti": [],
+      "riscontri": [
+        {
+          "elemento_id": "e1",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "informativa incollata integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-12-01",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e2",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "informativa incollata integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-12-01",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e3",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "informativa incollata integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-12-01",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e4",
+          "presente": false,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "informativa incollata integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-12-01",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e5",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "informativa incollata integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-12-01",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e6",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "informativa incollata integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-12-01",
+          "fonti": []
+        },
+        {
+          "elemento_id": "e7",
+          "presente": true,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "informativa incollata integralmente, sezione sul tema (esempio)",
+          "data_fonte": "2026-12-01",
+          "fonti": []
+        }
+      ],
+      "lacune": [
+        "e4"
+      ]
+    }
+  ],
+  "elementi_attesi": [
+    {
+      "id": "e1",
+      "etichetta": "identità e contatti del titolare",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'informativa (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "e2",
+      "etichetta": "finalità del trattamento",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'informativa (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "e3",
+      "etichetta": "destinatari o categorie di destinatari",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'informativa (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "e4",
+      "etichetta": "trasferimenti verso Paesi terzi",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'informativa (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "e5",
+      "etichetta": "periodo o criteri di conservazione",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'informativa (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "e6",
+      "etichetta": "diritti dell'interessato",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'informativa (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "e7",
+      "etichetta": "possibilità di reclamo all'autorità di controllo",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione dedicata al contenuto dell'informativa (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    }
+  ],
+  "fonti_da_consultare": [
+    {
+      "id": "f1",
+      "categoria": "testo_regolamento",
+      "descrizione": "testo vigente del regolamento europeo, parti sul contenuto dell'informativa",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo del regolamento su EUR-Lex (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezioni sul contenuto dell'informativa (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f2",
+      "categoria": "normativa_nazionale",
+      "descrizione": "normativa nazionale di integrazione, versione vigente",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "Normattiva, codice nazionale in versione vigente (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "parti sull'integrazione nazionale (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f3",
+      "categoria": "linee_guida_comitato",
+      "descrizione": "linee guida del comitato europeo sulla trasparenza",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito del comitato europeo, linee guida (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezioni sul contenuto dell'informativa (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f4",
+      "categoria": "provvedimenti_autorita",
+      "descrizione": "provvedimenti e indicazioni dell'autorità di controllo sulle informative",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito dell'autorità di controllo, pagina dedicata (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "pagina con le indicazioni (esempio)",
+      "fonti": []
+    }
+  ],
+  "questions": [],
+  "rinvii": [
+    {
+      "skill": "gdpr-international-transfers",
+      "motivo": "gli strumenti di trasferimento verso Paesi terzi si trattano nella skill dedicata"
+    }
+  ],
+  "not_covered": [],
+  "refused": []
+}

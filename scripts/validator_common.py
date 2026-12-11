@@ -702,6 +702,96 @@ def check_copertura(items, errs, name, *, estratto_verificato=False):
             check_not_index_only([("descrizione", e.get("descrizione"))], lab, errs)
 
 
+ELEM_KEYS = {"id", "etichetta", "origine", "fonte_id", "riferimento_fonte", "status", "note"}
+ELEM_STATUSES = {"VERIFICATO", "DICHIARATO", "PROPOSTA", "DA_CONFERMARE"}
+RISC_KEYS = {"elemento_id", "presente"} | META
+RISC_STATUSES = {"VERIFICATO", "DICHIARATO", "DA_CONFERMARE", "NON_VERIFICABILE", "MANCANTE", "CONFLITTO_FONTI", "NON_APPLICABILE"}
+
+
+def check_elementi_attesi(items, by_id, errs, name="elemento atteso"):
+    """Elementi che un documento dovrebbe contenere. Si leggono da una fonte esaminata (origine `fonte`, VERIFICATO con
+    `fonte_id` e `riferimento_fonte`), li dichiara l'utente (DICHIARATO) oppure sono promemoria neutri PROPOSTA da riscontrare
+    con la fonte. Restituisce l'insieme degli id."""
+    for i, e in enumerate(items, 1):
+        lab = f"{name} {i}"
+        if not keys_exact(e, ELEM_KEYS, lab, errs):
+            continue
+        if is_placeholder(e.get("etichetta")):
+            errs.append(f"{lab}: etichetta reale richiesta (nome neutro dell'elemento, senza numeri di articolo)")
+        check_derived(e, lab, errs, by_id, ELEM_STATUSES, {"fonte", "dichiarato_utente", "proposto"})
+    return unique_ids(items, name, errs)
+
+
+def check_riscontri(docs, elementi_ids, errs, name, *, estratto_presente_verificato=False):
+    """Riscontri per elemento nel TESTO del documento (campi `riscontri` e `lacune` di ogni documento).
+    Ogni riscontro: `elemento_id`, `presente` (true, false o null) e i campi di fonte. VERIFICATO solo se il documento è
+    VERIFICATO (fornito, esaminato, data completa) con copertura `integrale`; con `estratto_presente_verificato=True` anche
+    con un `estratto`, ma solo per un elemento trovato nell'estratto (`presente` true). `source_ref` indica il punto del testo
+    e `data_fonte` è quella del documento. DICHIARATO solo se il documento non è fornito. Un elemento senza riscontro è una lacuna.
+    `lacune` = esattamente gli elementi non riscontrati presenti (assenti nel testo, non esaminati, da confermare, in conflitto),
+    esclusi i NON_APPLICABILE: non è un giudizio. Restituisce {"<id documento>.<elemento>": stato}."""
+    out = {}
+    for i, d in enumerate(docs, 1):
+        if not isinstance(d, dict):
+            continue
+        dl = f"{name} {i}"
+        ris, lac = d.get("riscontri"), d.get("lacune")
+        if not isinstance(ris, list):
+            errs.append(f"{dl}: riscontri deve essere un elenco")
+            continue
+        dst, cop, forn = d.get("status"), d.get("copertura"), d.get("fornito")
+        seen, closed = set(), set()
+        for j, r in enumerate(ris, 1):
+            lab = f"{dl}, riscontro {j}"
+            if not keys_exact(r, RISC_KEYS, lab, errs):
+                continue
+            eid = r.get("elemento_id")
+            if not isinstance(eid, str) or eid not in elementi_ids:
+                errs.append(f"{lab}: elemento_id '{eid}' non è l'id di un elemento atteso")
+                continue
+            if eid in seen:
+                errs.append(f"{lab}: elemento '{eid}' già riscontrato")
+                continue
+            seen.add(eid)
+            pr, st = r.get("presente"), r.get("status")
+            if pr is not None and not isinstance(pr, bool):
+                errs.append(f"{lab}: presente deve essere true, false o null (come risulta dal testo o come dichiarato)")
+            check_meta(r, lab, errs, RISC_STATUSES, pr is not None, value_needs_value=False)
+            if pr is not None and st not in KNOWN:
+                errs.append(f"{lab}: presente solo con VERIFICATO o DICHIARATO (altrimenti null)")
+            if pr is None and st in KNOWN:
+                errs.append(f"{lab}: {st} richiede presente true o false (usare MANCANTE o DA_CONFERMARE se non si sa)")
+            if st in ("MANCANTE", "NON_VERIFICABILE", "CONFLITTO_FONTI", "DA_CONFERMARE", "NON_APPLICABILE") and pr is not None:
+                errs.append(f"{lab}: {st} richiede presente null")
+            if st == "VERIFICATO":
+                full = dst == "VERIFICATO" and d.get("examined") is True and cop == "integrale"
+                part = estratto_presente_verificato and dst == "VERIFICATO" and cop == "estratto" and pr is True
+                if not (full or part):
+                    errs.append(f"{lab}: VERIFICATO richiede il documento VERIFICATO con testo integrale esaminato"
+                                + (" (con un estratto solo un elemento trovato nell'estratto)" if estratto_presente_verificato else
+                                   "; con un estratto, il solo indice o un documento non fornito lo stato massimo è DA_CONFERMARE con nota"))
+                elif r.get("data_fonte") != d.get("data_fonte"):
+                    errs.append(f"{lab}: data_fonte del riscontro diversa da quella del documento (è la data del documento)")
+            if st == "DICHIARATO" and forn is not False:
+                errs.append(f"{lab}: DICHIARATO solo per un documento non fornito (fornito false): un documento fornito si esamina")
+            out[f"{d.get('id')}.{eid}"] = st
+            if st == "NON_APPLICABILE" or (pr is True and st in KNOWN):
+                closed.add(eid)
+        expected = set(elementi_ids) - closed
+        if not isinstance(lac, list) or any(not isinstance(x, str) for x in lac):
+            errs.append(f"{dl}: lacune deve essere un elenco di id di elementi")
+            continue
+        bad = [x for x in lac if x not in elementi_ids]
+        if bad:
+            errs.append(f"{dl}: lacune contiene id non ammessi ({', '.join(map(str, bad))})")
+        if len(set(lac)) != len(lac):
+            errs.append(f"{dl}: lacune contiene voci duplicate")
+        if set(lac) - set(bad) != expected:
+            errs.append(f"{dl}: lacune non coerenti con i riscontri: devono elencare esattamente gli elementi non riscontrati presenti "
+                        f"(attese: {', '.join(sorted(expected)) or 'nessuna'})")
+    return out
+
+
 def sources_by_category(items):
     cats = {}
     for f in items:
