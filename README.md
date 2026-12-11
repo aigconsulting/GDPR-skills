@@ -4,7 +4,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 
 **Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente, anche senza l'orchestratore.
 
-**Pilota:** 10 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-processors`, `gdpr-data-subject-rights`, `gdpr-dpo`. Le altre restano schede descrittive.
+**Pilota:** 11 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-processors`, `gdpr-data-subject-rights`, `gdpr-dpo`, `gdpr-international-transfers`. Le altre restano schede descrittive.
 
 ## Skill disponibili
 
@@ -20,7 +20,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 | [`gdpr-processors`](gdpr-processors/SKILL.md) | Accordi e sub-responsabili: scheda di lavoro (fornitori e sub-responsabili dichiarati, atti di designazione con copertura, elementi contrattuali riscontrati per documento, lacune, trasferimenti come rinvio testuale) |
 | [`gdpr-security`](gdpr-security/SKILL.md) | Sicurezza e privacy by design |
 | [`gdpr-breach`](gdpr-breach/SKILL.md) | Violazioni dati personali: scheda di lavoro (cronologia, categorie di dati e interessati dichiarate, misure adottate dichiarate, comunicazioni, termini letti dalle fonti, evidenze) |
-| [`gdpr-international-transfers`](gdpr-international-transfers/SKILL.md) | Trasferimenti extra SEE |
+| [`gdpr-international-transfers`](gdpr-international-transfers/SKILL.md) | Trasferimenti extra SEE: registro di lavoro (Paese di destinazione, soggetti, categorie di dati, finalità e strumento come dichiarati con etichette di lavoro, documenti con copertura, lacune per trasferimento; nessun giudizio su adeguatezza) |
 | [`gdpr-cookies-marketing`](gdpr-cookies-marketing/SKILL.md) | Cookie e marketing digitale |
 | [`gdpr-italy`](gdpr-italy/SKILL.md) | Disciplina italiana sulla protezione dati |
 | [`gdpr-garante-proceedings`](gdpr-garante-proceedings/SKILL.md) | Reclami, richieste di informazioni e ispezioni dell'autorità di controllo: scheda di lavoro (atto, documenti, ruoli interni, scadenze lette dall'atto, canali) |
@@ -177,6 +177,18 @@ python3 scripts/validate_gdpr_dpo.py scheda.json
 ```
 
 Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata e coperto da un documento esaminato, DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, date reali, copertura dei documenti, lacune coerenti con gli stati, assenza di giudizi su obbligo di nomina, indipendenza, conflitti e risorse, di norme e importi a memoria, e la coerenza dell'esito. Limiti: non verifica che i documenti esistano né che dicano quanto riportato, né la correttezza giuridica; i [casi di prova](gdpr-dpo/references/test-cases.md) non sono stati eseguiti con un agente isolato.
+
+## Pilota: registro dei trasferimenti
+
+[`gdpr-international-transfers`](gdpr-international-transfers/SKILL.md) prepara un registro di lavoro in JSON dei trasferimenti verso Paesi terzi: per ciascuno il Paese di destinazione (uno solo, come dichiarato o letto), i soggetti collegati, le categorie di dati, la finalità e lo strumento dichiarato dall'utente (etichette di lavoro dichiarate come tali, non l'elenco normativo), i documenti con copertura (integrale, estratto, solo indice) e le lacune per trasferimento; le fonti si indicano per categoria (compresi gli atti pubblicati dalle istituzioni dell'Unione). Non giudica l'adeguatezza del Paese o dello strumento, non dice se il trasferimento sia lecito, non elenca Paesi a memoria e rifiuta le richieste di parere o garanzia.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_gdpr_international_transfers.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata e coperto da un documento esaminato, DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, un solo Paese per trasferimento, soggetti collegati per id esistente, copertura dei documenti, lacune coerenti con gli stati, assenza di giudizi su adeguatezza e liceità, di elenchi di Paesi, di norme e importi a memoria, e la coerenza dell'esito. Limiti: non verifica che documenti, Paesi o strumenti esistano né che dicano quanto riportato, né che l'etichetta dello strumento corrisponda al documento, né la correttezza giuridica; i [casi di prova](gdpr-international-transfers/references/test-cases.md) non sono stati eseguiti con un agente isolato.
 
 ## Progetto e limiti
 
