@@ -4,7 +4,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 
 **Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente, anche senza l'orchestratore.
 
-**Pilota:** 2 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`. Le altre restano schede descrittive.
+**Pilota:** 3 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`. Le altre restano schede descrittive.
 
 ## Skill disponibili
 
@@ -14,7 +14,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 | [`gdpr-lawful-basis`](gdpr-lawful-basis/SKILL.md) | Basi giuridiche |
 | [`gdpr-notices`](gdpr-notices/SKILL.md) | Informative e trasparenza |
 | [`gdpr-data-subject-rights`](gdpr-data-subject-rights/SKILL.md) | Diritti degli interessati |
-| [`gdpr-ropa`](gdpr-ropa/SKILL.md) | Registro delle attività di trattamento |
+| [`gdpr-ropa`](gdpr-ropa/SKILL.md) | Registro delle attività di trattamento: scheda di lavoro (voci con finalità, categorie, destinatari, trasferimenti, conservazione e misure dichiarati, lacune per voce) |
 | [`gdpr-dpia`](gdpr-dpia/SKILL.md) | Valutazione d'impatto DPIA |
 | [`gdpr-dpo`](gdpr-dpo/SKILL.md) | Responsabile protezione dati DPO |
 | [`gdpr-processors`](gdpr-processors/SKILL.md) | Accordi e sub-responsabili |
@@ -81,6 +81,18 @@ python3 scripts/validate_gdpr_breach.py scheda.json
 ```
 
 Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata (la data del documento, non quella del messaggio), DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, cronologia in ordine, assenza di qualificazioni, conclusioni, importi e norme citate a memoria, e la coerenza dell'esito. Limiti: non verifica che documenti, termini o fatti esistano né che dicano quanto riportato, né la correttezza giuridica; i [casi di prova](gdpr-breach/references/test-cases.md) non sono stati eseguiti con un agente isolato.
+
+## Pilota: registro delle attività di trattamento
+
+[`gdpr-ropa`](gdpr-ropa/SKILL.md) prepara una scheda di lavoro in JSON con le voci del registro: per ogni attività finalità, categorie di interessati e di dati, destinatari, trasferimenti, conservazione (periodo nei soli campi numerici) e misure, tutti dichiarati dall'utente o letti in un documento esaminato, con l'elenco delle lacune per voce. Nessun valore inventato né base giuridica; non conclude sulla completezza, sull'obbligo di tenuta o su esenzioni e rifiuta le richieste di parere o garanzia.
+
+La scheda si valida dalla radice del repo con:
+
+```
+python3 scripts/validate_gdpr_ropa.py scheda.json
+```
+
+Il validatore controlla chiavi e null al posto dei segnaposto, stati ed esiti del vocabolario comune, VERIFICATO solo con fonte esaminata e datata, DICHIARATO con riferimento, CONFLITTO_FONTI con almeno due fonti distinte, lacune coerenti con gli stati, assenza di conclusioni, importi e norme citate a memoria, e la coerenza dell'esito. Limiti: non verifica che i documenti esistano né che dicano quanto riportato, né che le voci siano tutte le attività dell'organizzazione, né la correttezza giuridica; i [casi di prova](gdpr-ropa/references/test-cases.md) non sono stati eseguiti con un agente isolato.
 
 ## Progetto e limiti
 

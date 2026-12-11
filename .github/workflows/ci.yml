@@ -19,6 +19,8 @@ jobs:
         run: python3 scripts/validate_garante_proceedings.py gdpr-garante-proceedings/references/example-scheda.json
       - name: Validazione scheda di esempio della gestione delle violazioni
         run: python3 scripts/validate_gdpr_breach.py gdpr-breach/references/example-breach.json
+      - name: Validazione scheda di esempio del registro delle attività di trattamento
+        run: python3 scripts/validate_gdpr_ropa.py gdpr-ropa/references/example-ropa.json
       - name: Vocabolario di stati (skills-core, commit fissato)
         uses: actions/checkout@v4
         with:
