@@ -1,0 +1,168 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Scheda di lavoro su ambito e ruoli per un trattamento affidato a un fornitore; i dati sono inventati.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "stato_membro": {
+    "value": "Italia",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "soggetto": {
+    "value": "Calorneta Energia S.p.A., società che gestisce il rapporto con i propri clienti",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "trattamento": {
+    "value": "gestione dei contratti e della fatturazione dei clienti tramite un gestionale ospitato da un fornitore; finalità e mezzi descritti come le decide la società",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "dati_personali": {
+    "value": true,
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "stabilimento_ue": {
+    "value": true,
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "interessati_ue": {
+    "value": true,
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "attori": [
+    {
+      "id": "a1",
+      "attore": "la società richiedente",
+      "etichetta_contrattuale": "committente",
+      "decide_finalita": true,
+      "decide_mezzi": true,
+      "ruolo_dichiarato": "titolare",
+      "status": "DICHIARATO",
+      "note": "ruolo e fatti dichiarati nel messaggio dell'utente del 2026-12-11; la skill non li qualifica",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    },
+    {
+      "id": "a2",
+      "attore": "fornitore del gestionale",
+      "etichetta_contrattuale": "responsabile del trattamento",
+      "decide_finalita": false,
+      "decide_mezzi": false,
+      "ruolo_dichiarato": "responsabile",
+      "status": "VERIFICATO",
+      "note": "etichetta e fatti letti nel documento incollato; la skill non li qualifica",
+      "examined": true,
+      "source_ref": "contratto di servizio con accordo di nomina, incollato dall'utente, versione del 2026-10-01 (esempio), sezione sulle istruzioni del committente (esempio)",
+      "data_fonte": "2026-10-01",
+      "fonti": []
+    }
+  ],
+  "rapporti": [
+    {
+      "id": "p1",
+      "categoria": "accordo_nomina",
+      "descrizione": "contratto di servizio con accordo di nomina fra la società e il fornitore",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "attori_ids": [
+        "a1",
+        "a2"
+      ],
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "contratto di servizio con accordo di nomina, incollato dall'utente, versione del 2026-10-01 (esempio)",
+      "data_fonte": "2026-10-01",
+      "fonti": []
+    }
+  ],
+  "fonti_da_consultare": [
+    {
+      "id": "f1",
+      "categoria": "testo_regolamento",
+      "descrizione": "testo vigente del regolamento europeo, parti su ambito, definizioni e ruoli",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "EUR-Lex, testo del regolamento (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezioni sull'ambito di applicazione e sulle definizioni (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f2",
+      "categoria": "linee_guida_comitato",
+      "descrizione": "linee guida del comitato europeo sui concetti di titolare e responsabile e sull'ambito territoriale",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito del comitato europeo, linee guida (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezioni sui criteri di valutazione dei ruoli (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f3",
+      "categoria": "normativa_nazionale",
+      "descrizione": "normativa nazionale di integrazione, versione vigente",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "Normattiva, codice nazionale in versione vigente (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "parti sull'integrazione nazionale (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f4",
+      "categoria": "provvedimenti_autorita",
+      "descrizione": "provvedimenti e indicazioni dell'autorità di controllo sui ruoli",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito dell'autorità di controllo, sezione provvedimenti (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "pagina sui ruoli nei rapporti con i fornitori (esempio)",
+      "fonti": []
+    }
+  ],
+  "questions": [],
+  "rinvii": [
+    {
+      "skill": "gdpr-processors",
+      "motivo": "il contenuto dell'accordo con il fornitore si tratta nella skill dedicata"
+    }
+  ],
+  "not_covered": [],
+  "refused": []
+}
