@@ -15,6 +15,8 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
       - name: Validazione piano di esempio dell'orchestratore
         run: python3 scripts/validate_routing_plan.py gdpr-orchestrator/references/example-plan.json
+      - name: Validazione scheda di esempio dei procedimenti dell'autorità
+        run: python3 scripts/validate_garante_proceedings.py gdpr-garante-proceedings/references/example-scheda.json
       - name: Vocabolario di stati (skills-core, commit fissato)
         uses: actions/checkout@v4
         with:
