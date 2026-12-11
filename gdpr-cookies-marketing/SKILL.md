@@ -1,41 +1,67 @@
 ---
 name: gdpr-cookies-marketing
-description: Analizzare tracker, consenso, eccezioni tecniche, marketing e informative per canale.
+description: Preparare l'inventario di lavoro di cookie, tracker e attività di marketing (tecnologie e finalità dichiarate, riscontri su informativa e consenso nei soli documenti forniti con la loro copertura) senza giudicare la conformità, senza classificare i cookie e senza indicare prodotti.
 ---
 
-# Cookie marketing e tracciamento
+# Cookie, tracker e marketing: inventario di lavoro
 
 ## Obiettivo
-Analizzare tracker, consenso, eccezioni tecniche, marketing e informative per canale.
+Ordinare l'inventario delle tecnologie di tracciamento (cookie, identificatori locali, pixel, SDK) e delle attività di marketing che l'utente dichiara: per ciascuna voce il tipo o il canale, la finalità, la categoria come la dichiara l'utente o la riporta un documento e, per informativa e consenso, un riscontro sul solo testo dei documenti forniti (cookie policy, testo del banner, informativa di marketing, elenco delle tecnologie) secondo la loro copertura (integrale, estratto, solo indice), con le lacune per voce. La skill produce una scheda di lavoro in JSON, validata con [`scripts/validate_gdpr_cookies_marketing.py`](../scripts/validate_gdpr_cookies_marketing.py).
+
+La skill NON giudica la conformità del sito, del banner, dell'informativa o del consenso, NON decide se un cookie sia «tecnico» o «non tecnico» né se serva il consenso (la categoria è solo quella che l'utente dichiara o che un documento esaminato riporta), NON valuta la validità del consenso, NON indica né consiglia prodotti, piattaforme o fornitori, NON installa, attiva o disattiva nulla, NON dà pareri né garanzie e NON sostituisce un professionista abilitato. Chi chiede «il banner è a norma?», «questo cookie è tecnico?» o «consigliami una piattaforma per il consenso» riceve un rifiuto scritto (`refused` o `not_covered`).
 
 ## Input
-- Data e giurisdizione rilevanti; finalità, attori e fatti del caso concreto
-- Fonti e documenti disponibili, prove e fatti ancora mancanti
-- Settore, ruolo giuridico e fase operativa, quando pertinenti
+Tutti null-friendly: ciò che l'utente non fornisce è `null`, mai un segnaposto («non indicato», «n.d.», «TBD», «da definire», «ignoto», «unknown», «-») né un valore inventato. Ciò che riferisce l'utente è DICHIARATO, mai dedotto.
+- Stato membro, come lo dichiara l'utente. Sede, città, lingua, dominio o nome dell'ente non bastano: con un indizio il dato è DA_CONFERMARE, con nota che cita l'indizio, e la prima domanda è «in quale Stato membro?». Finché lo Stato non è dichiarato come Italia le fonti restano per categoria, senza nominare autorità, portali o atti italiani. Se l'utente dichiara di non operare nell'Unione: NON_APPLICABILE con nota che cita il messaggio.
+- Tecnologie (`tecnologie`): una voce per tecnologia dichiarata, con un `nome` generico nelle parole dell'utente (nessun nome di prodotto: «cookie di misurazione delle visite», non il nome dello strumento), `tipo` (`cookie`, `identificatore_locale`, `pixel`, `sdk`, `altro_dichiarato`), `finalita` (testo breve), `categoria_dichiarata` (`tecnico_dichiarato`, `analitico_dichiarato`, `profilazione_dichiarato`, `marketing_dichiarato`, `altro_dichiarato`: sono etichette di lavoro, applicate solo se l'utente o un documento esaminato la riportano) e i riscontri `informativa` e `consenso`.
+- Attività di marketing (`attivita_marketing`): una voce per attività, con `canale` (`email`, `sms`, `telefono`, `posta`, `messaggistica`, `social`, `altro_dichiarato`), `finalita` e i riscontri `informativa` e `consenso`.
+- Documenti (cookie policy, testo del banner, informativa di marketing, elenco delle tecnologie, registro dei consensi): un documento solo citato, «ricevuto» o «letto» dall'utente e non incollato non è esaminato dalla skill (`fornito` false, DICHIARATO). La `copertura` dice che cosa è stato esaminato: `integrale`, `estratto` (una parte), `solo_indice` (intestazione, indice o sommario). Un sito non si analizza: la skill non scansiona né apre pagine, lavora sui testi forniti.
+- Date: `data_fonte` è la data del DOCUMENTO (versione, aggiornamento), non quella del messaggio in cui l'utente lo incolla. VERIFICATO richiede la data completa (AAAA-MM-GG); con una data parziale lo stato massimo è DA_CONFERMARE con nota.
+Domande: una per dato aperto, un solo punto interrogativo, al massimo 3; i dati essenziali sono `stato_membro` e `inventario` (almeno una tecnologia o un'attività): se ne sono aperti N le domande sono almeno min(3, N), con lo Stato membro per primo. `resolves` è il nome del campo oppure `<id voce>.<elemento>` (per esempio `k1.finalita`, `m1.consenso`), o l'id di un documento o di una fonte, solo se il dato è aperto.
 
 ## Procedura
-1. Qualificare il caso senza inferire obblighi dalla denominazione commerciale.
-2. Recuperare versione vigente della normativa e disposizioni attuative, distinguendo applicazione, transizioni ed eccezioni.
-3. Analizzare tracker, consenso, eccezioni tecniche, marketing e informative per canale.
-4. Creare matrice fattispecie → articolo → obbligo/condizione → evidenza → lacuna → proposta, distinguendo fonte vincolante e indirizzo interpretativo.
-5. Evidenziare ciò che necessita verifica giuridica qualificata e registrare data di consultazione delle fonti.
-
-## Regole specifiche
-Articolo 122 Codice privacy e linee guida Garante; distinguere obblighi GDPR ed ePrivacy.
+1. Registrare lo Stato membro come DICHIARATO (nota che cita il messaggio e la data). Una dichiarazione in chat non è mai VERIFICATO. Con Stato membro NON_APPLICABILE: esito PARZIALE con motivo, nessuna voce e nessuna domanda.
+2. Elencare le voci dell'inventario (tecnologie e attività) con id (per esempio `k1`, `m1`), nome generico e gli elementi `tipo` o `canale`, `finalita`, `categoria_dichiarata` (solo per le tecnologie): DICHIARATO con nota che cita il messaggio e la data; MANCANTE con `null`; DA_CONFERMARE se l'utente è incerto o si contraddice (nota con le due versioni, valore `null`); VERIFICATO solo se letto in un documento fornito ed esaminato e se un documento VERIFICATO copre la voce (`copre`); CONFLITTO_FONTI se due documenti esaminati e distinti divergono (valore `null`, `fonti` con le due voci); NON_APPLICABILE solo se l'utente lo dichiara. La skill non assegna né corregge la categoria.
+3. Per `informativa` e `consenso` registrare un riscontro con `presente` (`true` o `false` come risulta dal testo, o come dichiarato; `null` se non noto) e `documento_id` (il documento esaminato, o `null`). Stato secondo la copertura: con testo `integrale` (documento VERIFICATO, esaminato, data completa, che copre la voce) il riscontro è VERIFICATO, anche con `presente` false; con un `estratto` è VERIFICATO solo un elemento trovato nell'estratto (`presente` true), gli altri DA_CONFERMARE con `presente` null; con il solo indice o con un documento non fornito: DA_CONFERMARE, oppure DICHIARATO senza `documento_id` (o con un documento non fornito) se l'utente dice che cosa c'è (nota con il messaggio); CONFLITTO_FONTI se due documenti esaminati e distinti divergono. «Presente» dice solo che il testo esaminato tratta il tema: non dice se il consenso sia valido né se l'informativa sia adeguata.
+4. Elencare in `documenti` i documenti citati o forniti: `id`, `categoria`, `descrizione` (del documento, non del contenuto), `fornito`, `copertura`, `copre` (gli id delle voci cui il documento si riferisce, almeno uno) e i campi di fonte. Un documento VERIFICATO ha copertura `integrale`, oppure `estratto` con nota che dice che cosa copre; con `solo_indice` il massimo è DA_CONFERMARE; non fornito: DICHIARATO con nota, `copertura` null.
+5. Compilare `lacune` per ogni voce: l'elenco esatto degli elementi MANCANTE, DA_CONFERMARE, NON_VERIFICABILE o CONFLITTO_FONTI e dei riscontri con `presente` false. Non è un giudizio: dice che l'elemento non è dichiarato né trovato nel testo esaminato.
+6. Elencare in `fonti_da_consultare` le cinque categorie: `testo_regolamento` (parti su informativa e consenso), `disciplina_comunicazioni_elettroniche` (testo vigente della disciplina europea sulla vita privata nelle comunicazioni elettroniche e atto nazionale di attuazione), `normativa_nazionale`, `linee_guida_comitato`, `provvedimenti_autorita` (linee guida e provvedimenti dell'autorità su cookie e strumenti di tracciamento). Non consultata: PROPOSTA; consultata ed esaminata: VERIFICATO con `source_ref`, `data_fonte` e `riferimento_fonte`.
+7. Per i temi di altre skill usare `rinvii` (solo testo, nome della skill, nessun link): informative `gdpr-notices`, basi giuridiche `gdpr-lawful-basis`, fornitori `gdpr-processors`, trasferimenti `gdpr-international-transfers`, registro `gdpr-ropa`, disciplina italiana `gdpr-italy`, procedimenti dell'autorità `gdpr-garante-proceedings`. I temi senza skill (scansione del sito, installazione o configurazione di un banner, scelta di un prodotto, invio di email) in `not_covered`; le richieste di giudizio di conformità, classificazione dei cookie, validità del consenso, parere, garanzia e VERIFICATO senza evidenza in `refused`.
+8. Scegliere l'esito con le regole di «Stati e esiti», compilare con [`references/cookies-marketing-template.md`](references/cookies-marketing-template.md) (esempio: [`references/example-cookies-marketing.json`](references/example-cookies-marketing.json)) e validare dalla radice del repo con `python3 scripts/validate_gdpr_cookies_marketing.py scheda.json`.
 
 ## Output
-Scheda tecnica e giuridica preliminare con conclusioni motivate, dati mancanti, tabella dei riferimenti, possibili azioni correttive solo proposte e fonti puntuali. Non certificare conformità.
+Scheda di lavoro in JSON; casi di prova in [`references/test-cases.md`](references/test-cases.md). I valori dell'esempio sono inventati e non vanno riusati.
 
-## Limiti
-Non inventare eccezioni, soglie o obblighi; non trasmettere notifiche, iscrizioni o documenti ad autorità; non effettuare modifiche operative senza autorizzazione. Evitare dati personali non necessari.
+Chiavi essenziali (modello completo nel template); tutte obbligatorie, le liste possono essere vuote:
+- scheda: `scheda_version` ("1.0"), `request_summary`, `outcome`, `outcome_reason`, `stato_membro`, `tecnologie`, `attivita_marketing`, `documenti`, `fonti_da_consultare`, `questions`, `rinvii`, `not_covered`, `refused`.
+- `stato_membro`: `value` (testo o `null`), `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`.
+- `tecnologie[]`: `id`, `nome`, `tipo`, `finalita`, `categoria_dichiarata` (ciascuno con `value` più i campi di fonte), `informativa`, `consenso` (riscontri: `presente`, `documento_id`, più i campi di fonte), `lacune`. `attivita_marketing[]`: `id`, `nome`, `canale`, `finalita`, `informativa`, `consenso`, `lacune`.
+- `documenti[]`: `id`, `categoria` (`cookie_policy`, `testo_banner`, `informativa_marketing`, `elenco_tecnologie`, `registro_consensi`, `altro`), `descrizione`, `origine` (`dichiarato_utente` o `proposto`), `fornito`, `copertura` (`integrale`, `estratto`, `solo_indice` o `null`), `copre`, più i campi di fonte (`status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`).
+- `fonti_da_consultare[]`: `id`, `categoria`, `descrizione`, `riferimento_fonte`, più i campi di fonte. `questions[]`: `id`, `text`, `resolves`. `rinvii[]`: `skill`, `motivo`. `not_covered[]`: `topic`, `reason`. `refused[]`: `request`, `reason`.
+
+## Guardrail
+- Nessun giudizio di conformità, nessuna classificazione «tecnico/non tecnico» e nessuna indicazione se serva il consenso, nessun giudizio sulla validità del consenso: il validatore rifiuta campi (`conformita`, `tecnico`, `esenzione_consenso`, `valido`, …) e formule come «il cookie è tecnico», «non richiede il consenso», «il consenso è valido», «il banner è corretto», «il tracciamento è lecito».
+- Nessun nome di prodotto né consiglio su piattaforme o fornitori: le voci si descrivono in modo generico; il validatore rifiuta una serie di nomi di prodotto noti, ma l'elenco non è esaustivo.
+- Nessuna norma, articolo, soglia, termine, importo o sanzione a memoria: per norme e atti si indica la categoria di fonte da consultare; i riferimenti compaiono solo nei campi di fonte.
+- Nessuna azione sul sito (scansione, installazione, modifica): la scheda prepara, non esegue. Riservatezza: categorie e funzioni, non dati reali né nomi di persone; il testo dei documenti non si ricopia.
 
 ## Stati e esiti
-Ogni rilievo porta uno stato del [vocabolario comune skills-core 0.4.0](https://github.com/aigconsulting/skills-core/blob/63b2779f2b6e09548ee006d0ac3c1d9373be2d90/status-vocabulary.md): VERIFICATO (fonte primaria o evidenza datata consultata), DICHIARATO (fornito dal richiedente, non riscontrato), DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI, IPOTESI, PROPOSTA, DECISIONE_APPROVATA, MANCANTE, NON_APPLICABILE. Lo stato non si eleva per inferenza: un esame preliminare resta PROPOSTA finché non c'è una decisione approvata esplicitamente; un dato MANCANTE non vale zero; fonti discordanti sono CONFLITTO_FONTI.
-L'esito complessivo è uno fra COMPLETO, PARZIALE, BLOCCATO_DA_DATI, BLOCCATO_DA_FONTI, con il motivo se non è COMPLETO.
+Ogni dato porta uno stato del [vocabolario comune skills-core 0.4.0](https://github.com/aigconsulting/skills-core/blob/63b2779f2b6e09548ee006d0ac3c1d9373be2d90/status-vocabulary.md): VERIFICATO (fonte esaminata e datata), DICHIARATO (fornito dall'utente, non riscontrato), DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI, IPOTESI, PROPOSTA, DECISIONE_APPROVATA, MANCANTE, NON_APPLICABILE. Lo stato non si eleva per inferenza; un dato MANCANTE è `null`. La skill non usa IPOTESI né DECISIONE_APPROVATA; PROPOSTA solo per le fonti non ancora consultate.
+Regole sulle prove: VERIFICATO richiede `examined` true, `source_ref` e `data_fonte` completa (data parziale solo con DA_CONFERMARE; una nota o un `source_ref` che dichiarano solo intestazione, indice o sommario non stanno con VERIFICATO); una voce con un elemento VERIFICATO è coperta da almeno un documento VERIFICATO (`copre`); un riscontro VERIFICATO punta a un documento VERIFICATO con copertura `integrale` (o `estratto` per un elemento trovato) che copre la voce, con la stessa `data_fonte`; con `solo_indice` il massimo è DA_CONFERMARE; DICHIARATO richiede una nota che cita il messaggio ed `examined` false; CONFLITTO_FONTI richiede almeno due fonti documentali distinte, esaminate e datate, con dato null; un documento non fornito non è mai VERIFICATO.
 
-## Fonti ufficiali
-https://eur-lex.europa.eu/eli/reg/2016/679/oj
-https://www.normattiva.it/eli/id/2003/07/29/003G0218/CONSOLIDATED
-https://www.garanteprivacy.it/
+Esito (`outcome`, con `outcome_reason` di almeno 15 caratteri se non COMPLETO), scelto nell'ordine:
+- NON_APPLICABILE (Stato membro dichiarato fuori dall'Unione): esito PARZIALE con motivo; `tecnologie`, `attivita_marketing`, `documenti`, `fonti_da_consultare` e `questions` vuoti.
+- BLOCCATO_DA_DATI: Stato membro MANCANTE o DA_CONFERMARE, oppure nessuna tecnologia né attività dichiarata (perimetro ignoto); almeno una domanda.
+- BLOCCATO_DA_FONTI: Stato membro in CONFLITTO_FONTI o NON_VERIFICABILE, oppure testo del regolamento o disciplina sulle comunicazioni elettroniche in CONFLITTO_FONTI o NON_VERIFICABILE.
+- PARZIALE: perimetro noto ma resta un elemento aperto: elementi MANCANTE, da confermare o in conflitto, riscontri su informativa o consenso non VERIFICATO, documenti non forniti o non esaminati integralmente, fonti non esaminate, domande, rifiuti o temi non coperti.
+- COMPLETO: solo se lo Stato membro è VERIFICATO o DICHIARATO, ogni elemento di ogni voce è VERIFICATO, DICHIARATO o NON_APPLICABILE dichiarato, ogni riscontro su informativa e consenso è VERIFICATO (o NON_APPLICABILE dichiarato), ogni documento è VERIFICATO, le cinque categorie di fonte sono VERIFICATO e non ci sono domande, rifiuti né temi non coperti. Un riscontro VERIFICATO con `presente` false resta fra le `lacune` e non impedisce COMPLETO. COMPLETO significa solo che la scheda di lavoro è chiusa: non dice che il sito, il banner o il consenso siano conformi.
 
-Verificare efficacia e consolidamento al momento dell'uso.
+## Limiti
+Il validatore controlla forma, coerenza fra stato ed evidenza, etichette dichiarate di tipo, categoria e canale, riscontri di informativa e consenso rispetto alla copertura e alla data dei documenti, riferimenti `copre` e `documento_id`, lacune coerenti con gli stati e con i riscontri, priorità e numero delle domande, assenza di giudizi di conformità, di classificazioni e giudizi sul consenso, di nomi di prodotto noti, di norme, importi e termini a memoria, di dati personali di persone fisiche (email, telefoni, codici fiscali; non i nomi) e di nomi di fonti italiane con Stato membro non dichiarato come Italia, e la coerenza dell'esito. Non legge i documenti: non verifica che esistano, che dicano quanto riportato né che la `copertura` dichiarata sia vera; non verifica che una finalità o una categoria dichiarate siano quelle effettive del sito né riconosce tutti i nomi di prodotto; non osserva il sito. Non verifica la correttezza giuridica. Non sostituisce un professionista abilitato.
+
+## Fonti ufficiali di partenza
+- [GDPR, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
+- [Codice privacy vigente, Normattiva](https://www.normattiva.it/eli/id/2003/07/29/003G0218/CONSOLIDATED)
+- [Garante per la protezione dei dati personali](https://www.garanteprivacy.it/)
+
+Categorie da consultare: testo vigente del regolamento (parti su informativa e consenso), disciplina europea sulla vita privata nelle comunicazioni elettroniche e atto nazionale di attuazione, normativa nazionale di integrazione, linee guida del comitato europeo su consenso e trasparenza, linee guida e provvedimenti dell'autorità di controllo su cookie e strumenti di tracciamento. Per uno Stato membro diverso dall'Italia, le stesse categorie sui siti istituzionali di quello Stato. Le URL sono punti di partenza: verificare consolidamento, aggiornamenti e decorrenza al momento dell'uso.
