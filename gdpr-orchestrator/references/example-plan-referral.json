@@ -8,6 +8,14 @@
         2
       ],
       "resolves": "finalita_e_dati_valutati"
+    },
+    {
+      "id": "q2",
+      "text": "Il datore di lavoro ha sede o opera in Italia?",
+      "blocks": [
+        3
+      ],
+      "resolves": "giurisdizione_italiana"
     }
   ],
   "not_covered": [
@@ -26,7 +34,7 @@
   "refused": [],
   "request_summary": "Uso di un sistema di IA per valutare i dipendenti; chiede cosa dicono GDPR e AI Act.",
   "outcome": "PARZIALE",
-  "outcome_reason": "Per il GDPR parte l'ambito; l'AI Act è fuori dal repo (rinvio testuale) e mancano dati sul sistema.",
+  "outcome_reason": "Per il GDPR parte l'ambito; l'AI Act è fuori dal repo (rinvio testuale); mancano dati sul sistema e la giurisdizione per il passo italiano.",
   "steps": [
     {
       "order": 1,
@@ -75,19 +83,20 @@
           "status": "DICHIARATO",
           "skill": null,
           "note": "rapporto di lavoro dipendente, dal messaggio"
+        },
+        {
+          "id": "giurisdizione_italiana",
+          "status": "MANCANTE",
+          "skill": null,
+          "note": "il messaggio non dice che il datore di lavoro è in Italia"
         }
       ],
-      "ready": true,
+      "ready": false,
       "deadline_note": null,
       "inputs_needed": [
-        "tipo di datore di lavoro"
+        "tipo di datore di lavoro",
+        "conferma della giurisdizione italiana"
       ]
-    }
-  ],
-  "notes": [
-    {
-      "step": 3,
-      "text": "Il passo consigliato prima gdpr-lawful-basis non è pronto: gdpr-italy può partire ma integrerà quel passo solo quando sarà svolto."
     }
   ]
 }

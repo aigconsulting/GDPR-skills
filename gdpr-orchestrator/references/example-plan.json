@@ -12,7 +12,8 @@
         {
           "id": "descrizione_trattamento",
           "status": "DICHIARATO",
-          "note": null
+          "note": "descrizione minima dal messaggio dell'utente (app con analisi comportamentale e fornitori cloud extra SEE)",
+          "skill": null
         }
       ],
       "ready": true,

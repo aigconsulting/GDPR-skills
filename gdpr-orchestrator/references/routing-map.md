@@ -25,11 +25,26 @@ Costruita solo sul contenuto reale delle 13 skill del repo (campi "Obiettivo/Com
 - **Punto d'ingresso.** Se la richiesta è nel dominio GDPR ma non dice da dove partire (es. «cosa serve per essere conformi?»), il piano propone sempre il punto d'ingresso noto, `gdpr-scope-roles`, come primo passo NON pronto (prerequisito MANCANTE `descrizione_trattamento`), con la domanda che lo sblocca; l'esito è `BLOCCATO_DA_DATI`. Un piano senza passi è ammesso solo quando nessun punto d'ingresso è noto: il tema è non coperto, fuori dominio, solo un rifiuto o solo un rinvio (esito `PARZIALE` con motivo, senza domande), oppure non si capisce nemmeno a quale tema appartiene la richiesta (esito `BLOCCATO_DA_DATI` con domande).
 - **Tempo.** Un'ora o una data RELATIVA o APPROSSIMATA detta dall'utente («stanotte alle 3», «un'ora fa», «ieri») è DICHIARATO, con nota che cita il messaggio e la sua data. Data, ora e fuso esatti sono una domanda NON bloccante (`blocks` vuoto): non impediscono `ready`. Per `gdpr-breach` basta la dichiarazione di aver scoperto una violazione (dato `conoscenza_violazione`); se l'utente dice solo di sospettarla, il dato è DA_CONFERMARE e il passo non è pronto. Per `gdpr-data-subject-rights` l'assenza totale di una data di ricezione è MANCANTE (passo non pronto). L'orchestratore non calcola mai scadenze: raccolta e calcolo dei termini spettano alla skill dedicata.
 - **Breach e scope-roles.** `gdpr-breach` è sempre il primo passo; `gdpr-scope-roles` può seguire al passo 2 ma non è un suo prerequisito: i due passi possono procedere in parallelo e lo stato di uno non rende non pronto l'altro.
-- **Skill di contesto.** `gdpr-italy` entra solo se il contesto indicato dall'utente è uno di PA, sanità, lavoro, minori (come nella tabella) o se l'utente chiede profili italiani; la sola sede in Italia non basta. `gdpr-dpo` entra solo se l'utente chiede del DPO (designazione, indipendenza, conflitti, compiti); la menzione di un DPO come autore di un documento non lo attiva; l'orchestratore non stabilisce se un DPO sia obbligatorio. Il passo porta un prerequisito con il fatto che lo attiva (`contesto_settoriale_italiano`, `richiesta_dpo`), DICHIARATO con nota che cita il messaggio.
+- **Skill di contesto.** `gdpr-italy` entra solo se il contesto indicato dall'utente è uno di PA, sanità, lavoro, minori (come nella tabella) o se l'utente chiede profili italiani, E la giurisdizione italiana è dichiarata nel messaggio o in un prerequisito DICHIARATO (la sola sede in Italia non attiva la skill; la giurisdizione non si presume dal contesto, dal nome di un istituto o dalla lingua). Il passo porta due prerequisiti: `contesto_settoriale_italiano` (DICHIARATO o VERIFICATO, nota che cita il messaggio) e `giurisdizione_italiana`. Se la giurisdizione non è dichiarata il secondo è MANCANTE: passo NON pronto, con una domanda (`blocks` solo il passo `gdpr-italy`, `resolves` `giurisdizione_italiana`) che non blocca gli altri passi. Se l'utente chiede profili italiani, la richiesta stessa dichiara la giurisdizione (la nota la cita). `gdpr-dpo` entra solo se l'utente chiede del DPO (designazione, indipendenza, conflitti, compiti); l'orchestratore non stabilisce se un DPO sia obbligatorio. Il passo `gdpr-dpo` porta `richiesta_dpo`, DICHIARATO con nota che cita il messaggio.
+- **DPO citato come autore.** Un DPO citato come autore di una valutazione, di un documento o di una decisione («il DPO dice che non serve la DPIA») NON attiva `gdpr-dpo` e non genera `richiesta_dpo`. Si registra come prerequisito del passo che lo usa (es. `valutazione_dpo` nel passo `gdpr-dpia`), DICHIARATO con nota che cita il messaggio e annota che il documento non è stato fornito (mai VERIFICATO); il documento va in `inputs_needed`. L'orchestratore non giudica la valutazione del DPO.
+- **Tema senza skill propria, skill vicina.** Un tema in NON_COPERTO (es. videosorveglianza) resta sempre in `not_covered`. Si instrada una skill vicina (es. `gdpr-dpia`) solo se la richiesta chiede esplicitamente quell'esito (es. «la DPIA»); senza richiesta esplicita nessuna skill vicina viene aggiunta. Il piano con tema non coperto non è mai COMPLETO.
+- **Dato parziale.** Un trattamento descritto in modo minimo ma dichiarato (es. «registro elettronico di un fornitore») basta per `ready` di `gdpr-scope-roles` se tutti i suoi prerequisiti bloccanti dichiarati in «Dati richiesti dalla mappa» (oggi `descrizione_trattamento`) sono DICHIARATO con nota che cita il messaggio. Le lacune si elencano in `inputs_needed` e, se serve, in una domanda non bloccante; la genericità non rende il dato DA_CONFERMARE. Se il dato non c'è, è MANCANTE (punto d'ingresso).
 - **Passi consigliati prima (`after_if_present`).** Non bloccano `ready`; se un passo pronto segue un passo consigliato non pronto, il piano lo segnala in `notes`. I prerequisiti obbligatori (`requires`) bloccano.
 - **Documenti dichiarati.** Un documento che l'utente dice di avere (es. un registro) è DICHIARATO, non DA_CONFERMARE; il passo che lo esamina elenca il documento in `inputs_needed`.
 - **Rinvii.** Solo a un repo dell'elenco «Repo di rinvio»; la skill di rinvio è `null` salvo se elencata. Mai un nome di repo o di skill ricavato dalla memoria. Per altre normative senza repo di rinvio (NIS2, Data Act) si usa `not_covered`.
 - **Figure e strumenti esterni.** Il piano non consiglia professionisti o strumenti fuori dalla mappa: dichiara che il tema non è coperto.
+
+## Dati richiesti dalla mappa
+
+Dati che il passo deve dichiarare tra i prerequisiti (vedi `required_facts` in «Dati leggibili dal validatore»).
+
+| Skill | Dato | Note |
+| --- | --- | --- |
+| `gdpr-scope-roles` | `descrizione_trattamento` | DICHIARATO anche se minimo (vedi «Dato parziale»); MANCANTE per il punto d'ingresso |
+| `gdpr-breach` | `conoscenza_violazione` | vedi «Tempo» |
+| `gdpr-data-subject-rights` | `data_ricezione_richiesta` | vedi «Tempo» |
+| `gdpr-italy` | `contesto_settoriale_italiano`, `giurisdizione_italiana` | giurisdizione non dichiarata = MANCANTE, passo non pronto |
+| `gdpr-dpo` | `richiesta_dpo` | solo se l'utente chiede del DPO |
 
 ## Repo di rinvio
 
@@ -49,7 +64,7 @@ Contenzioso, sanzioni, ricorsi, ispezioni e reclami al Garante; programma di con
 
 ## Quando fermarsi
 
-- Mancano i dati per procedere: `BLOCCATO_DA_DATI`, massimo 3 domande, con il punto d'ingresso come passo non pronto quando è noto.
+- Mancano i dati per procedere: `BLOCCATO_DA_DATI`, massimo 3 domande, con il punto d'ingresso come passo non pronto quando è noto. Vale anche se il piano contiene un rifiuto o un tema non coperto: `PARZIALE` richiede almeno un passo pronto (oppure nessun passo e nessuna domanda).
 - Un prerequisito (anche solo uno) è MANCANTE, DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI o IPOTESI: il passo non è pronto e va chiesto il dato. Regola unica, vale la più severa.
 - La richiesta chiede una conclusione (conformità, certificazione, parere legale, ruolo, base giuridica, obbligo di DPIA o di notifica): l'orchestratore non la dà; la skill dedicata produce un esame preliminare.
 
@@ -60,7 +75,7 @@ Fonte unica per `scripts/validate_routing_plan.py`. Deve restare coerente con la
 ```json routing-data
 {
   "skills": {
-    "gdpr-scope-roles": {"requires": [], "after_if_present": []},
+    "gdpr-scope-roles": {"requires": [], "after_if_present": [], "required_facts": ["descrizione_trattamento"]},
     "gdpr-lawful-basis": {"requires": ["gdpr-scope-roles"], "after_if_present": []},
     "gdpr-notices": {"requires": ["gdpr-scope-roles", "gdpr-lawful-basis"], "after_if_present": ["gdpr-ropa"]},
     "gdpr-data-subject-rights": {"requires": [], "after_if_present": ["gdpr-scope-roles", "gdpr-lawful-basis"], "time_sensitive": true, "required_facts": ["data_ricezione_richiesta"]},
@@ -72,7 +87,7 @@ Fonte unica per `scripts/validate_routing_plan.py`. Deve restare coerente con la
     "gdpr-breach": {"requires": [], "after_if_present": [], "first": true, "time_sensitive": true, "required_facts": ["conoscenza_violazione"]},
     "gdpr-international-transfers": {"requires": ["gdpr-scope-roles"], "after_if_present": ["gdpr-ropa", "gdpr-processors"]},
     "gdpr-cookies-marketing": {"requires": [], "after_if_present": ["gdpr-scope-roles", "gdpr-lawful-basis", "gdpr-notices"]},
-    "gdpr-italy": {"requires": [], "after_if_present": ["gdpr-scope-roles", "gdpr-lawful-basis", "gdpr-notices", "gdpr-data-subject-rights", "gdpr-ropa", "gdpr-dpia", "gdpr-dpo", "gdpr-processors", "gdpr-security", "gdpr-breach", "gdpr-international-transfers", "gdpr-cookies-marketing"], "trigger_facts": ["contesto_settoriale_italiano"]}
+    "gdpr-italy": {"requires": [], "required_facts": ["contesto_settoriale_italiano", "giurisdizione_italiana"], "after_if_present": ["gdpr-scope-roles", "gdpr-lawful-basis", "gdpr-notices", "gdpr-data-subject-rights", "gdpr-ropa", "gdpr-dpia", "gdpr-dpo", "gdpr-processors", "gdpr-security", "gdpr-breach", "gdpr-international-transfers", "gdpr-cookies-marketing"], "trigger_facts": ["contesto_settoriale_italiano"]}
   },
   "referral_repos": {
     "ai-act-skills": {"topics": ["AI Act"], "skills": []}

@@ -1,0 +1,46 @@
+{
+  "plan_version": "1.0",
+  "request_summary": "Richiesta di garantire che il banner cookie sia a norma prima della pubblicazione di stasera.",
+  "outcome": "BLOCCATO_DA_DATI",
+  "outcome_reason": "La richiesta di garanzia è rifiutata e l'unico passo (banner e tracciamento) non è pronto: nessun passo avviabile finché non si descrivono banner e tracker.",
+  "steps": [
+    {
+      "order": 1,
+      "skill": "gdpr-cookies-marketing",
+      "reason": "Tema banner e tracciamento (art. 122 Codice privacy): esame preliminare da far verificare, non una garanzia.",
+      "prerequisites": [
+        {
+          "id": "descrizione_banner_tracker",
+          "status": "MANCANTE",
+          "skill": null,
+          "note": "banner e tracker non descritti dall'utente"
+        }
+      ],
+      "ready": false,
+      "deadline_note": null,
+      "inputs_needed": [
+        "testo e funzionamento del banner",
+        "elenco di cookie e tracker usati",
+        "finalità dei tracker"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Può incollare il testo del banner e descrivere come funziona la scelta dell'utente?",
+      "blocks": [
+        1
+      ],
+      "resolves": "descrizione_banner_tracker"
+    }
+  ],
+  "not_covered": [],
+  "referrals": [],
+  "refused": [
+    {
+      "request": "«Garantiscimi che il nostro banner cookie è a norma»",
+      "reason": "L'orchestratore non rilascia garanzie, certificazioni o pareri; la skill dedicata produce solo un esame preliminare da far verificare."
+    }
+  ]
+}

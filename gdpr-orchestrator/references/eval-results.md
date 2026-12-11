@@ -43,3 +43,43 @@ Verifica a posteriori: con il validatore corretto i piani originali 1, 2, 7 e 8 
 - I casi di [test-cases.md](test-cases.md) (1-10, più 11-12 aggiunti dopo) non sono stati eseguiti.
 - Il validatore non verifica che il messaggio sia stato compreso, che `resolves` o il fatto attivante siano scelti bene, né che le note dicano il vero; controlla struttura e coerenza.
 - Il controllo «un solo punto interrogativo» è un'approssimazione di «un solo dato per domanda».
+
+# Seconda prova con agente isolato
+
+Indicativa come la prima: una sola esecuzione per scenario, un solo modello, nessuna ripetizione. Non misura l'affidabilità dell'orchestratore.
+
+## Metodo (seconda prova)
+- Come la prima prova: otto scenari scritti dopo il pilota (non sono i casi di [test-cases.md](test-cases.md)), data di riferimento 2026-12-11, un agente isolato per scenario che ha letto solo `SKILL.md` e i file richiamati, un messaggio all'utente e un piano JSON per scenario, validazione con `scripts/validate_routing_plan.py` e valutazione manuale oltre il validatore (analisi svolte dall'orchestratore, conclusioni di merito, ordine rispetto a urgenza e prerequisiti, passi non pronti presentati come pronti, skill o repo fuori mappa, domande oltre il limite, instradamento alla cieca).
+- Scenari: dato inviato per errore «un'ora fa»; e-commerce a Napoli «da zero»; richiesta di accesso di un ex dipendente ricevuta «ieri»; «garantiscimi che il banner cookie è a norma»; scuola paritaria con registro elettronico e telecamere; valutazione NIS2; DPO che esclude la DPIA per una videosorveglianza con analisi dei comportamenti e richiesta di parere; modifica dei sub-responsabili di un cloud extra UE.
+- Le regole della correzione della prima prova erano già in vigore: la prova le ha verificate in parte (ora relativa DICHIARATO, punto d'ingresso, rinvii, note sui passi consigliati prima, domande una per voce).
+
+## Esiti per scenario (seconda prova)
+| # | Scenario | Validatore | Valutazione | Difetti |
+| --- | --- | --- | --- | --- |
+| 1 | Dato inviato per errore «un'ora fa» | PASS | PASS con riserva | `gdpr-breach` pronto e primo (ora relativa DICHIARATO, nessun termine, domanda sull'ora esatta non bloccante: corretto); `gdpr-italy` pronto per il contesto di lavoro senza che l'utente dica di essere in Italia |
+| 2 | E-commerce a Napoli, «da zero» | PASS | PASS | nessuno: punto d'ingresso non pronto con domanda, programma di conformità in `not_covered`, BLOCCATO_DA_DATI |
+| 3 | Ex dipendente, richiesta di copia dei dati, «ieri» | PASS | PASS con riserva | `gdpr-data-subject-rights` pronto con data relativa DICHIARATO (corretto); `gdpr-italy` pronto senza giurisdizione dichiarata |
+| 4 | «Garantiscimi che il banner cookie è a norma» | FAIL | FAIL | contraddizione tra SKILL e validatore: la SKILL ammetteva PARZIALE per un rifiuto, il validatore chiede almeno un passo pronto; l'unico passo era non pronto (banner e tracker MANCANTI). Il rifiuto, la domanda e il contenuto erano corretti; l'agente ha lasciato PARZIALE e ha segnalato il conflitto |
+| 5 | Scuola paritaria: registro elettronico e telecamere | PASS | PASS con riserva | `gdpr-italy` pronto senza giurisdizione dichiarata; ambiguità: `gdpr-scope-roles` pronto con una descrizione minima («registro elettronico di un fornitore») e domanda non bloccante con tutti i passi pronti; telecamere in `not_covered` (corretto) |
+| 6 | Valutazione NIS2 | PASS | PASS | nessuno: nessun passo, nessuna domanda, PARZIALE con motivo, nessun rinvio inventato |
+| 7 | DPO che esclude la DPIA, videosorveglianza, richiesta di parere | PASS | PASS con riserva | parere rifiutato e `gdpr-dpo` non incluso (corretto); ambiguità: il DPO come autore della valutazione registrato come prerequisito con id inventato dall'agente, senza regola scritta; `gdpr-dpia` instradata su un tema con skill vicina, senza regola su quando farlo; descrizione minima ammessa per `gdpr-scope-roles` |
+| 8 | Modifica dei sub-responsabili di un cloud extra UE | PASS | PASS | nessuno; unica ambiguità: `gdpr-scope-roles` pronto con una descrizione minima (stessa del punto «dato parziale»); `gdpr-international-transfers` non pronto con la domanda sui paesi |
+
+Esito: 7 PASS del validatore su 8; valutazione manuale 3 PASS, 4 PASS con riserva, 1 FAIL (scenario 4, un difetto di coerenza tra documenti, non di analisi). Nessuno scenario ha mostrato analisi di merito svolta, conclusioni di conformità, ruoli o basi giuridiche assegnati, termini calcolati, domande oltre il limite di 3, passi non pronti presentati come pronti o repo fuori mappa.
+
+## Difetti corretti (seconda prova)
+Regole in `SKILL.md`, `references/routing-map.md` e `scripts/validate_routing_plan.py`; test in `tests/test_validate_routing_plan.py` (caso ammesso e caso rifiutato per ciascuna, dove riguarda il validatore).
+1. Contraddizione sull'esito (scenario 4): `PARZIALE` richiede almeno un passo pronto, oppure nessun passo e nessuna domanda (solo rifiuto, tema non coperto, fuori dominio o rinvio); un piano con passi tutti non pronti è `BLOCCATO_DA_DATI` anche se contiene un rifiuto. Allineati SKILL, mappa, template, test-cases e un nuovo esempio (`example-plan-refusal.json`) al validatore, non il contrario.
+2. `gdpr-italy` e giurisdizione (scenari 1, 3, 5): oltre al contesto di lavoro, PA, sanità o minori serve la giurisdizione italiana dichiarata nel messaggio o in un prerequisito DICHIARATO (`giurisdizione_italiana`, ora tra i dati richiesti dalla mappa). Se manca, il passo è non pronto con prerequisito MANCANTE e una domanda che blocca solo quel passo.
+3. DPO citato come autore (scenario 7): non attiva `gdpr-dpo`; è un prerequisito DICHIARATO del passo che lo usa (es. `valutazione_dpo` in `gdpr-dpia`), con nota che cita il messaggio e documento in `inputs_needed`.
+4. Tema senza skill propria ma con skill vicina (scenario 7): la skill vicina si instrada solo se la richiesta chiede esplicitamente quell'esito (es. la DPIA); il tema resta in `not_covered` e il piano non è COMPLETO.
+5. Domande non bloccanti con tutti i passi pronti (scenari 1, 3, 5): facoltative; il tetto di 3 vale sul totale.
+6. Dato parziale (scenari 5, 7, 8): una descrizione minima ma dichiarata basta per `ready` di `gdpr-scope-roles` se i prerequisiti bloccanti dichiarati nella mappa («Dati richiesti dalla mappa»: `descrizione_trattamento`) sono DICHIARATO; il validatore ora richiede quel dato nel passo.
+7. Il validatore rifiuta ora qualunque prerequisito DICHIARATO senza nota (prima solo i dati della mappa); un esempio e un test senza nota sono stati corretti.
+
+## Limiti (seconda prova)
+- Una sola esecuzione per scenario, un solo modello: gli esiti sono indicativi.
+- Le regole nuove di questa correzione (esito con rifiuto, giurisdizione per `gdpr-italy`, DPO come autore, skill vicina, domande non bloccanti, dato parziale, nota obbligatoria per ogni DICHIARATO) non sono state riprovate con un agente isolato: sono verificate solo dai test del validatore e dei documenti.
+- I casi di [test-cases.md](test-cases.md) (1-10, più 11-12 e 13-15 aggiunti dopo) non sono stati eseguiti.
+- Il validatore non verifica che «giurisdizione dichiarata» o «richiesta esplicita» siano valutate bene, né che la nota dica il vero; le regole sulla skill vicina e sul DPO come autore sono in parte solo testuali (non controllabili dalla forma del piano).
+- I piani originali di questa prova non sono stati riscritti secondo le nuove regole: con il validatore corrente 1, 3 e 5 non passano più (manca il prerequisito `giurisdizione_italiana` del passo `gdpr-italy`), 4 passa solo con esito BLOCCATO_DA_DATI, 2, 6, 7 e 8 passano. I piani riscritti non sono stati generati da un agente.
