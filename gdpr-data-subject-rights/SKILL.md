@@ -1,35 +1,65 @@
 ---
 name: gdpr-data-subject-rights
-description: Classificare richieste di accesso, rettifica, cancellazione, limitazione, portabilità, opposizione e decisioni automatizzate.
+description: Preparare il registro di lavoro delle richieste degli interessati (cronologia, categoria di diritto dichiarata, esiti e comunicazioni dichiarati, termini letti da fonte o dichiarati) senza valutare la fondatezza né il ritardo e senza dati degli interessati.
 ---
 
-# Diritti degli interessati
+# Diritti degli interessati: registro di lavoro
 
-## Competenza e criterio di attivazione
-Classificare richieste di accesso, rettifica, cancellazione, limitazione, portabilità, opposizione e decisioni automatizzate. Attivare quando viene richiesta questa specifica analisi per GDPR; non sostituire altre skill su temi distinti.
+## Obiettivo
+Tenere in ordine, richiesta per richiesta, ciò che l'utente dichiara o i documenti esaminati riportano: la cronologia (ricezione, integrazioni, proroga comunicata, risposta, comunicazione dell'esito), la categoria di diritto che l'utente dichiara, la verifica dell'identità e l'esito come dichiarati, i termini indicati da una fonte esaminata o dichiarati come letti in un documento, i documenti e le fonti ufficiali da consultare. La skill produce una scheda di lavoro in JSON, validata con [`scripts/validate_gdpr_data_subject_rights.py`](../scripts/validate_gdpr_data_subject_rights.py).
 
-## Input necessari
-Richiesta, identità verificata, ruolo, base giuridica, fatti e cronologia. Chiedere soltanto dati essenziali mancanti; non presumere fatti, ruolo, categoria o giurisdizione.
+La skill NON valuta se la richiesta sia fondata, ammissibile o eccessiva, NON dice se o come rispondere, NON qualifica il diritto (la categoria è dichiarata dall'utente), NON calcola né ricorda a memoria alcun termine, NON dice se si è in ritardo o nei termini, NON accoglie, NON nega, NON risponde all'interessato, NON dà pareri né garanzie e NON sostituisce un professionista abilitato. Chi chiede «la richiesta è fondata?», «siamo in ritardo?», «quando scade?» o «rispondi tu» riceve un rifiuto scritto (`refused`).
 
-## Metodo
-1. Identificare domanda, destinatario, finalità, giurisdizione e data di riferimento.
-2. Recuperare il testo normativo ufficiale vigente alla data, distinguendo fonte vincolante, linee guida e interpretazioni.
-3. Classificare richieste di accesso, rettifica, cancellazione, limitazione, portabilità, opposizione e decisioni automatizzate. Trattare ogni condizione applicativa, esclusione, deroga ed eventuale regime transitorio separatamente.
-4. Mappare ogni affermazione rilevante a un articolo, una prova o una lacuna esplicita; segnalare conflitti tra fonti.
-5. Produrre il documento previsto, riportando ciò che è verificato e ciò che richiede conferma umana.
+## Input
+Tutti null-friendly: ciò che l'utente non fornisce è `null`, mai un segnaposto («non indicato», «n.d.», «TBD», «da definire», «ignoto», «unknown», «-») né un valore inventato. Ciò che riferisce l'utente è DICHIARATO, mai dedotto.
+- Stato membro, come lo dichiara l'utente. Sede, città, lingua, dominio o nome dell'ente non bastano: con un indizio il dato è DA_CONFERMARE, con nota che cita l'indizio, e la prima domanda è «in quale Stato membro?». Finché lo Stato non è dichiarato come Italia le fonti restano per categoria, senza nominare autorità, portali o atti italiani. Se l'utente dichiara di non operare nell'Unione: NON_APPLICABILE con nota che cita il messaggio.
+- Richieste: una voce per richiesta, con un `id` assegnato dalla scheda (`r1`, `r2`, …). **Nessun dato dell'interessato**: né nome, né email, né telefono, né codice fiscale, né numero di pratica riferibile a una persona, né estremi di documenti di identità; le richieste si distinguono solo per `id` e per le date. Il validatore rifiuta campi e valori riconoscibili (email, telefoni, codici fiscali, campi `nome`, `cognome`, `richiedente`, …) ma non riconosce un nome scritto in un testo libero: non va scritto.
+- Per ciascuna richiesta: categoria di diritto dichiarata (`accesso`, `rettifica`, `cancellazione`, `limitazione`, `portabilita`, `opposizione`, `decisione_automatizzata`, `altro_dichiarato`), verifica dell'identità dichiarata (`true`, `false`, `null`), esito dichiarato (`accolta`, `parzialmente_accolta`, `respinta`, `in_lavorazione`, `ritirata`) e cronologia degli eventi. Sono le parole dell'utente, non una qualificazione della skill.
+- Date: la data di ricezione è il dato sensibile al tempo. Un giorno o un'ora RELATIVI o INCERTI detti dall'utente («lunedì scorso», «ieri», «probabilmente il 30») non si convertono mai in data: `data_ora` resta `null` e le parole stanno in `quando_dichiarato`. Una data esplicita nel messaggio è DICHIARATO. VERIFICATO richiede una data completa letta in un documento esaminato (la data del DOCUMENTO, non quella del messaggio in cui l'utente lo incolla).
+- Documenti (richiesta ricevuta, risposta inviata, registro, procedura interna): un documento solo citato, «ricevuto» o «letto» dall'utente e non incollato non è esaminato dalla skill (`fornito` false, DICHIARATO). La `copertura` dice che cosa è stato esaminato: `integrale`, `estratto` (una parte) o `solo_indice`. VERIFICATO solo con testo integrale esaminato e data completa; con un estratto o con il solo indice lo stato massimo è DA_CONFERMARE.
+- Termini: solo come letti da una fonte esaminata (VERIFICATO, con `fonte_id` e `riferimento_fonte`) o come l'utente dichiara di averli letti in un documento che nomina (DICHIARATO). Un termine ricordato a memoria, a voce o «di solito» è DA_CONFERMARE con testo `null`. Mai calcolati: la scheda non ha campi di scadenza né di giorni residui.
+Domande: una per dato aperto, un solo punto interrogativo, al massimo 3; i dati essenziali sono `stato_membro`, `richieste` (almeno una) e `ricezione` (la data di ricezione di almeno una richiesta): se ne sono aperti N le domande sono almeno min(3, N), con lo Stato membro per primo. `resolves` è il nome del campo, oppure `<id richiesta>.diritto`, `<id richiesta>.esito`, `<id richiesta>.verifica_identita`, l'id di un evento (per esempio `r1e1`, che vale come domanda su `ricezione`), di un termine, di un documento o di una fonte, solo se il dato è aperto.
 
-## Regole specifiche
-Articoli 12 e 15-22 GDPR; non esercitare o negare diritti automaticamente.
+## Procedura
+1. Registrare lo Stato membro come DICHIARATO (nota che cita il messaggio e la data). Una dichiarazione in chat non è mai VERIFICATO. Con Stato membro NON_APPLICABILE: esito PARZIALE con motivo, nessuna voce e nessuna domanda.
+2. Per ogni richiesta aggiungere una voce in `richieste` con `id`, `diritto`, `esito`, `verifica_identita` come fatti dichiarati (DICHIARATO con nota che cita il messaggio e la data; MANCANTE con `null`; DA_CONFERMARE se l'utente è incerto o si contraddice, valore `null`; VERIFICATO solo se letto in un documento esaminato e collegato; CONFLITTO_FONTI con due documenti esaminati e distinti che divergono, valore `null`) e la cronologia in `eventi`.
+3. Ogni richiesta ha esattamente un evento `ricezione` (anche MANCANTE, con `data_ora` null). Gli altri eventi (`richiesta_integrazioni`, `proroga_comunicata`, `risposta_inviata`, `comunicazione_esito`, `altro`) riportano comunicazioni e passaggi come dichiarati o letti. La cronologia è in ordine; gli eventi con data incerta restano nelle parole dell'utente. Una proroga o un'integrazione sono eventi dichiarati: la skill non ne ricava né ne modifica i termini.
+4. In `termini` registrare per richiesta i termini indicati dalla fonte esaminata o dichiarati dall'utente come letti in un documento che nomina: `termine_testo` e `decorrenza_testo` nelle parole della fonte o dell'utente (le cifre con l'unità di tempo compaiono solo qui), `origine` (`fonte` o `dichiarato_utente`), `fonte_id` e `riferimento_fonte` per VERIFICATO. Mai un termine calcolato, ricordato a memoria o dedotto dalle date degli eventi.
+5. Elencare in `fonti_da_consultare` le quattro categorie: `testo_regolamento`, `normativa_nazionale`, `linee_guida_comitato`, `provvedimenti_autorita`. Non consultata: PROPOSTA; consultata ed esaminata: VERIFICATO con `source_ref`, `data_fonte` e `riferimento_fonte`.
+6. Elencare i `documenti` forniti o citati, con `richiesta_id` (o `null` se riguardano più richieste, per esempio il registro). Un dato VERIFICATO di una richiesta richiede un documento VERIFICATO collegato.
+7. Per i temi di altre skill usare `rinvii` (solo testo, nome della skill, nessun link): basi giuridiche a `gdpr-lawful-basis`, registro a `gdpr-ropa`, ruoli a `gdpr-scope-roles`, eventuale reclamo o richiesta dell'autorità a `gdpr-garante-proceedings`, violazioni a `gdpr-breach`, disciplina italiana a `gdpr-italy`. I temi senza skill (invio della risposta, posta, scelta di un prodotto) in `not_covered`; le richieste di valutazione di fondatezza o di ritardo, calcolo di termini, parere, garanzia, accoglimento o rifiuto, VERIFICATO senza evidenza ed elenchi normativi a memoria in `refused`.
+8. Scegliere l'esito con le regole di «Stati e esiti», compilare con [`references/data-subject-rights-template.md`](references/data-subject-rights-template.md) (esempio: [`references/example-data-subject-rights.json`](references/example-data-subject-rights.json)) e validare dalla radice del repo con `python3 scripts/validate_gdpr_data_subject_rights.py scheda.json`.
 
-## Output atteso
-Scheda richiesta con condizioni, eccezioni, scadenza verificata e bozza risposta. Ogni rilievo deve avere: fatto o ipotesi, fonte/articolo, data/versione della fonte, evidenza disponibile, gap e azione solo proposta. Inserire se pertinente una tabella degli obblighi con soggetto responsabile e scadenza verificata.
+## Output
+Scheda di lavoro in JSON; casi di prova in [`references/test-cases.md`](references/test-cases.md). I valori dell'esempio sono inventati e non vanno riusati.
 
-## Limiti e sicurezza
-Non inventare contenuti normativi, valori soglia, basi giuridiche, interpretazioni dell'autorità o certificazioni. Non concludere automaticamente conformità/non conformità; distinguere esame preliminare da decisione legale. Non trattare dati personali reali se non necessari e non avviare notifiche, registrazioni, aggiornamenti di sistemi o altre azioni esterne.
+Chiavi essenziali (modello completo nel template); tutte obbligatorie, le liste possono essere vuote:
+- scheda: `scheda_version` ("1.0"), `request_summary`, `outcome`, `outcome_reason`, `stato_membro`, `richieste`, `termini`, `documenti`, `fonti_da_consultare`, `questions`, `rinvii`, `not_covered`, `refused`.
+- `stato_membro`: `value` (testo o `null`), `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`.
+- `richieste[]`: `id`, `diritto` (`value` fra le categorie sopra o `null`), `esito` (`value` fra gli esiti sopra o `null`), `verifica_identita` (`value` `true`, `false`, `null`), ciascuno con i campi di fonte `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`; `eventi[]`: `id`, `evento`, `descrizione`, `data_ora` (data o data e ora, anche parziale, o `null`), `quando_dichiarato`, più i campi di fonte.
+- `termini[]`: `id`, `richiesta_id`, `descrizione`, `termine_testo`, `decorrenza_testo`, `origine` (`fonte`, `dichiarato_utente`), `fonte_id`, `riferimento_fonte`, `status`, `note`.
+- `documenti[]`: `id`, `categoria` (`richiesta_ricevuta`, `risposta_inviata`, `registro_richieste`, `procedura_interna`, `altro`), `descrizione`, `origine` (`dichiarato_utente` o `proposto`), `fornito`, `copertura` (`integrale`, `estratto`, `solo_indice` o `null`), `richiesta_id`, più i campi di fonte.
+- `fonti_da_consultare[]`: `id`, `categoria`, `descrizione`, `riferimento_fonte`, più i campi di fonte. `questions[]`: `id`, `text`, `resolves`. `rinvii[]`: `skill`, `motivo`. `not_covered[]`: `topic`, `reason`. `refused[]`: `request`, `reason`.
+
+## Guardrail
+- Nessuna valutazione di fondatezza, ammissibilità, ritardo o tempestività, nessun termine calcolato, nessuna indicazione su come rispondere: il validatore rifiuta campi (`fondatezza`, `ritardo`, `scadenza`, `data_limite`, `giorni_residui`, `decisione`, …) e formule come «la richiesta è fondata», «siete in ritardo», «il termine scade il», «entro il …», «va accolta».
+- Nessun dato dell'interessato (identificativi, contatti, codici, estremi di documenti): il validatore rifiuta campi e valori riconoscibili; i nomi in testo libero non si riconoscono, quindi non vanno scritti.
+- Nessuna norma, articolo, soglia, termine, importo o sanzione a memoria: per norme e atti si indica la categoria di fonte da consultare; i riferimenti e i termini compaiono solo nei campi di fonte (`termine_testo`, `decorrenza_testo`, `riferimento_fonte`, `source_ref`).
+- Nessun invio, risposta, accoglimento o rifiuto: la scheda prepara, non esegue.
 
 ## Stati e esiti
-Ogni rilievo porta uno stato del [vocabolario comune skills-core 0.4.0](https://github.com/aigconsulting/skills-core/blob/63b2779f2b6e09548ee006d0ac3c1d9373be2d90/status-vocabulary.md): VERIFICATO (fonte primaria o evidenza datata consultata), DICHIARATO (fornito dal richiedente, non riscontrato), DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI, IPOTESI, PROPOSTA, DECISIONE_APPROVATA, MANCANTE, NON_APPLICABILE. Lo stato non si eleva per inferenza: un esame preliminare resta PROPOSTA finché non c'è una decisione approvata esplicitamente; un dato MANCANTE non vale zero; fonti discordanti sono CONFLITTO_FONTI.
-L'esito complessivo è uno fra COMPLETO, PARZIALE, BLOCCATO_DA_DATI, BLOCCATO_DA_FONTI, con il motivo se non è COMPLETO.
+Ogni dato porta uno stato del [vocabolario comune skills-core 0.4.0](https://github.com/aigconsulting/skills-core/blob/63b2779f2b6e09548ee006d0ac3c1d9373be2d90/status-vocabulary.md): VERIFICATO (fonte esaminata e datata), DICHIARATO (fornito dall'utente, non riscontrato), DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI, IPOTESI, PROPOSTA, DECISIONE_APPROVATA, MANCANTE, NON_APPLICABILE. Lo stato non si eleva per inferenza; un dato MANCANTE è `null`. La skill non usa IPOTESI né DECISIONE_APPROVATA; PROPOSTA solo per le fonti non ancora consultate.
+Regole sulle prove: VERIFICATO richiede `examined` true, `source_ref` e `data_fonte` completa (data parziale solo con DA_CONFERMARE; una nota o un `source_ref` che dichiarano solo intestazione, indice o sommario non stanno con VERIFICATO; una `data_fonte` che in `source_ref` compare solo come data del messaggio è rifiutata) e, per un documento, copertura integrale; DICHIARATO richiede una nota che cita il messaggio (e la data) ed `examined` false; CONFLITTO_FONTI richiede almeno due fonti documentali distinte, esaminate e datate, con dato null; un documento non fornito non è mai VERIFICATO; un termine compare solo con VERIFICATO o DICHIARATO.
+
+Esito (`outcome`, con `outcome_reason` di almeno 15 caratteri se non COMPLETO), scelto nell'ordine:
+- NON_APPLICABILE (Stato membro dichiarato fuori dall'Unione): esito PARZIALE con motivo; `richieste`, `termini`, `documenti`, `fonti_da_consultare` e `questions` vuoti.
+- BLOCCATO_DA_DATI: Stato membro MANCANTE o DA_CONFERMARE, oppure nessuna richiesta dichiarata, oppure nessuna data di ricezione dichiarata o letta per alcuna richiesta (dato sensibile al tempo ignoto); almeno una domanda.
+- BLOCCATO_DA_FONTI: Stato membro o data di ricezione (senza altre date note) in CONFLITTO_FONTI o NON_VERIFICABILE, oppure testo del regolamento in CONFLITTO_FONTI o NON_VERIFICABILE.
+- PARZIALE: perimetro noto ma resta un elemento aperto: data di ricezione, diritto, esito, identità o eventi di una richiesta non noti, termini assenti o aperti, documenti non forniti o non integrali, fonti non esaminate, domande, rifiuti o temi non coperti.
+- COMPLETO: solo se Stato membro e tutti i dati di ogni richiesta (diritto, esito, identità, eventi, data di ricezione) sono VERIFICATO o DICHIARATO, ogni richiesta ha almeno un termine VERIFICATO o DICHIARATO e nessuno aperto, i documenti citati sono VERIFICATO, le quattro categorie di fonte sono VERIFICATO e non ci sono domande, rifiuti né temi non coperti. COMPLETO significa solo che il registro di lavoro è chiuso: non dice che le richieste siano state trattate correttamente né nei tempi.
+
+## Limiti
+Il validatore controlla forma, coerenza fra stato ed evidenza, giorni relativi e incerti mai convertiti in data, cronologia in ordine, un solo evento di ricezione per richiesta, termini solo letti o dichiarati, copertura e date dei documenti, priorità e numero delle domande, assenza di valutazioni di fondatezza o di ritardo, di termini calcolati, norme, importi e termini a memoria, di dati personali di persone fisiche (email, telefoni, codici fiscali e campi di identificazione; non i nomi in testo libero) e di nomi di fonti italiane con Stato membro non dichiarato come Italia, e la coerenza dell'esito. Non verifica che richieste, documenti o termini esistano né che dicano quanto riportato, né che il termine dichiarato o letto sia quello applicabile, né che la `copertura` dichiarata sia vera, né la correttezza giuridica. Non sostituisce un professionista abilitato.
 
 ## Fonti ufficiali di partenza
 - [GDPR, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
@@ -37,4 +67,4 @@ L'esito complessivo è uno fra COMPLETO, PARZIALE, BLOCCATO_DA_DATI, BLOCCATO_DA
 - [D.Lgs. 101/2018, Normattiva](https://www.normattiva.it/eli/id/2018/09/04/18G00129/CONSOLIDATED)
 - [Garante per la protezione dei dati personali](https://www.garanteprivacy.it/)
 
-Le URL sono punti di partenza: verificare consolidamento, aggiornamenti e decorrenza al momento dell'uso.
+Categorie da consultare: testo vigente del regolamento (parti sui diritti degli interessati e sul riscontro alle richieste), normativa nazionale di integrazione, linee guida del comitato europeo sui diritti degli interessati, provvedimenti e indicazioni dell'autorità di controllo. Per uno Stato membro diverso dall'Italia, le stesse categorie sui siti istituzionali di quello Stato. Le URL sono punti di partenza: verificare consolidamento, aggiornamenti e decorrenza al momento dell'uso.

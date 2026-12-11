@@ -1,0 +1,235 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Registro di lavoro di due richieste di interessati ricevute da un titolare in Italia; i dati sono inventati e nessun dato dell'interessato è riportato.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "stato_membro": {
+    "value": "Italia",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "richieste": [
+    {
+      "id": "r1",
+      "diritto": {
+        "value": "accesso",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "esito": {
+        "value": "accolta",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "verifica_identita": {
+        "value": true,
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "eventi": [
+        {
+          "id": "r1e1",
+          "evento": "ricezione",
+          "descrizione": "richiesta ricevuta per posta elettronica certificata",
+          "data_ora": "2026-11-03",
+          "quando_dichiarato": null,
+          "status": "VERIFICATO",
+          "note": null,
+          "examined": true,
+          "source_ref": "richiesta ricevuta incollata dall'utente, data di protocollo (esempio)",
+          "data_fonte": "2026-11-03",
+          "fonti": []
+        },
+        {
+          "id": "r1e2",
+          "evento": "risposta_inviata",
+          "descrizione": "risposta inviata all'interessato",
+          "data_ora": "2026-11-25",
+          "quando_dichiarato": null,
+          "status": "DICHIARATO",
+          "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+          "examined": false,
+          "source_ref": null,
+          "data_fonte": null,
+          "fonti": []
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "diritto": {
+        "value": "cancellazione",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "esito": {
+        "value": "respinta",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "verifica_identita": {
+        "value": false,
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "eventi": [
+        {
+          "id": "r2e1",
+          "evento": "ricezione",
+          "descrizione": "richiesta ricevuta tramite modulo del sito",
+          "data_ora": "2026-12-01",
+          "quando_dichiarato": null,
+          "status": "DICHIARATO",
+          "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+          "examined": false,
+          "source_ref": null,
+          "data_fonte": null,
+          "fonti": []
+        },
+        {
+          "id": "r2e2",
+          "evento": "comunicazione_esito",
+          "descrizione": "esito comunicato all'interessato",
+          "data_ora": null,
+          "quando_dichiarato": "pochi giorni dopo, come dichiarato dall'utente",
+          "status": "DICHIARATO",
+          "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+          "examined": false,
+          "source_ref": null,
+          "data_fonte": null,
+          "fonti": []
+        }
+      ]
+    }
+  ],
+  "termini": [
+    {
+      "id": "t1",
+      "richiesta_id": "r1",
+      "descrizione": "termine di riscontro letto nel testo del regolamento esaminato",
+      "termine_testo": "un mese dal ricevimento della richiesta, come riportato dalla fonte (esempio)",
+      "decorrenza_testo": "dal ricevimento della richiesta, come riportato dalla fonte (esempio)",
+      "origine": "fonte",
+      "fonte_id": "f1",
+      "riferimento_fonte": "sezione sul riscontro alle richieste degli interessati (esempio)",
+      "status": "VERIFICATO",
+      "note": null
+    },
+    {
+      "id": "t2",
+      "richiesta_id": "r2",
+      "descrizione": "termine dichiarato dall'utente come letto nella procedura interna",
+      "termine_testo": "come riportato nella procedura interna, un mese (dichiarato)",
+      "decorrenza_testo": null,
+      "origine": "dichiarato_utente",
+      "fonte_id": null,
+      "riferimento_fonte": null,
+      "status": "DICHIARATO",
+      "note": "l'utente dichiara nel messaggio del 2026-12-11 che il termine è indicato nel documento della procedura interna, non fornito"
+    }
+  ],
+  "documenti": [
+    {
+      "id": "d1",
+      "categoria": "richiesta_ricevuta",
+      "descrizione": "richiesta di accesso ricevuta, con data di protocollo",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "copertura": "integrale",
+      "richiesta_id": "r1",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "richiesta ricevuta incollata integralmente dall'utente, protocollo del 2026-11-03 (esempio)",
+      "data_fonte": "2026-11-03",
+      "fonti": []
+    }
+  ],
+  "fonti_da_consultare": [
+    {
+      "id": "f1",
+      "categoria": "testo_regolamento",
+      "descrizione": "testo vigente del regolamento europeo, parti sui diritti degli interessati e sul riscontro alle richieste",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "EUR-Lex, testo del regolamento (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezioni sui diritti dell'interessato (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f2",
+      "categoria": "normativa_nazionale",
+      "descrizione": "normativa nazionale di integrazione, versione vigente",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "Normattiva, codice nazionale in versione vigente (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "parti sull'integrazione nazionale (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f3",
+      "categoria": "linee_guida_comitato",
+      "descrizione": "linee guida del comitato europeo sui diritti degli interessati",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito del comitato europeo, linee guida (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "sezioni sul diritto di accesso (esempio)",
+      "fonti": []
+    },
+    {
+      "id": "f4",
+      "categoria": "provvedimenti_autorita",
+      "descrizione": "provvedimenti e indicazioni dell'autorità di controllo sull'esercizio dei diritti",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "sito dell'autorità di controllo, pagina dedicata (esempio)",
+      "data_fonte": "2026-12-11",
+      "riferimento_fonte": "pagina con le indicazioni (esempio)",
+      "fonti": []
+    }
+  ],
+  "questions": [],
+  "rinvii": [
+    {
+      "skill": "gdpr-garante-proceedings",
+      "motivo": "un eventuale reclamo all'autorità si tratta nella skill dedicata"
+    }
+  ],
+  "not_covered": [],
+  "refused": []
+}
