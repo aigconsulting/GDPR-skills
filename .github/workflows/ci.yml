@@ -33,6 +33,16 @@ jobs:
         run: python3 scripts/validate_gdpr_processors.py gdpr-processors/references/example-processors.json
       - name: Validazione scheda di esempio dei diritti degli interessati
         run: python3 scripts/validate_gdpr_data_subject_rights.py gdpr-data-subject-rights/references/example-data-subject-rights.json
+      - name: Validazione scheda di esempio del responsabile della protezione dei dati
+        run: python3 scripts/validate_gdpr_dpo.py gdpr-dpo/references/example-dpo.json
+      - name: Validazione scheda di esempio del registro dei trasferimenti
+        run: python3 scripts/validate_gdpr_international_transfers.py gdpr-international-transfers/references/example-transfers.json
+      - name: Validazione scheda di esempio di cookie, tracker e marketing
+        run: python3 scripts/validate_gdpr_cookies_marketing.py gdpr-cookies-marketing/references/example-cookies-marketing.json
+      - name: Validazione scheda di esempio delle specificità nazionali italiane
+        run: python3 scripts/validate_gdpr_italy.py gdpr-italy/references/example-italy.json
+      - name: Validazione scheda di esempio delle misure di sicurezza
+        run: python3 scripts/validate_gdpr_security.py gdpr-security/references/example-security.json
       - name: Vocabolario di stati (skills-core, commit fissato)
         uses: actions/checkout@v4
         with:

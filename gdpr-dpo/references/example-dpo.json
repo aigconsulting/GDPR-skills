@@ -1,0 +1,207 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Scheda di lavoro sulla designazione e sulla posizione del responsabile della protezione dei dati di un ente in Italia; i dati sono inventati.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "stato_membro": {
+    "value": "Italia",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "ente": {
+    "value": "Calorneta Servizi S.r.l.",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "fatti": {
+    "designazione": {
+      "value": true,
+      "status": "DICHIARATO",
+      "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    },
+    "data_designazione": {
+      "value": "2025-09-01",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "atto di designazione incollato integralmente, versione del 2026-10-01 (esempio)",
+      "data_fonte": "2026-10-01",
+      "fonti": []
+    },
+    "figura": {
+      "value": "esterno",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "contratto di incarico incollato integralmente, versione del 2026-10-05 (esempio)",
+      "data_fonte": "2026-10-05",
+      "fonti": []
+    },
+    "comunicazione_autorita": {
+      "value": true,
+      "status": "DICHIARATO",
+      "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    },
+    "data_comunicazione": {
+      "value": "2025-09",
+      "status": "DICHIARATO",
+      "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    },
+    "compiti": {
+      "value": "informazione e consulenza al titolare, sorveglianza sull'applicazione delle regole interne, contatto con l'autorità",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "descrizione dei compiti incollata integralmente, versione del 2026-10-08 (esempio)",
+      "data_fonte": "2026-10-08",
+      "fonti": []
+    },
+    "risorse": {
+      "value": "tempo dedicato e accesso agli uffici, come dichiarato",
+      "status": "DICHIARATO",
+      "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    },
+    "indipendenza_dichiarata": {
+      "value": "riporto diretto al vertice dell'ente e nessun altro incarico dichiarato per la stessa persona",
+      "status": "DICHIARATO",
+      "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+      "examined": false,
+      "source_ref": null,
+      "data_fonte": null,
+      "fonti": []
+    }
+  },
+  "documenti": [
+    {
+      "id": "d1",
+      "categoria": "atto_designazione",
+      "descrizione": "atto di designazione del responsabile della protezione dei dati",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "copertura": "integrale",
+      "copre": [
+        "designazione",
+        "data_designazione"
+      ],
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "atto di designazione del responsabile della protezione dei dati, incollato integralmente, versione del 2026-10-01 (esempio)",
+      "data_fonte": "2026-10-01",
+      "fonti": []
+    },
+    {
+      "id": "d2",
+      "categoria": "contratto_incarico",
+      "descrizione": "contratto di incarico con il professionista esterno",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "copertura": "integrale",
+      "copre": [
+        "figura"
+      ],
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "contratto di incarico con il professionista esterno, incollato integralmente, versione del 2026-10-05 (esempio)",
+      "data_fonte": "2026-10-05",
+      "fonti": []
+    },
+    {
+      "id": "d3",
+      "categoria": "descrizione_compiti",
+      "descrizione": "descrizione scritta dei compiti assegnati",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "copertura": "integrale",
+      "copre": [
+        "compiti"
+      ],
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "descrizione scritta dei compiti assegnati, incollato integralmente, versione del 2026-10-08 (esempio)",
+      "data_fonte": "2026-10-08",
+      "fonti": []
+    }
+  ],
+  "lacune": [],
+  "fonti_da_consultare": [
+    {
+      "id": "f1",
+      "categoria": "testo_regolamento",
+      "descrizione": "testo vigente del regolamento, parti sulla designazione, sulla posizione e sui compiti del responsabile della protezione dei dati",
+      "riferimento_fonte": "sezione dedicata al responsabile della protezione dei dati (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f2",
+      "categoria": "normativa_nazionale",
+      "descrizione": "norme nazionali di integrazione, versione vigente",
+      "riferimento_fonte": "sezione sulle disposizioni nazionali (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f3",
+      "categoria": "linee_guida_comitato",
+      "descrizione": "linee guida del comitato europeo sul responsabile della protezione dei dati",
+      "riferimento_fonte": "capitolo su posizione e compiti (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f4",
+      "categoria": "provvedimenti_autorita",
+      "descrizione": "indicazioni e modulistica dell'autorità di controllo sulla comunicazione dei dati di contatto",
+      "riferimento_fonte": "pagina sulla comunicazione (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    }
+  ],
+  "questions": [],
+  "rinvii": [],
+  "not_covered": [],
+  "refused": []
+}

@@ -618,8 +618,9 @@ def check_when(text_when, data_ora, status, lab, errs):
             errs.append(f"{lab}: giorno relativo («ieri», «lunedì scorso», «sabato») senza data esplicita nel messaggio: non si converte in data, data_ora null")
 
 
-def check_fact(o, label, errs, allowed, *, enum=None, boolean=False):
-    """Fatto con `value` e META. Restituisce True se la struttura è valida."""
+def check_fact(o, label, errs, allowed, *, enum=None, boolean=False, date=False):
+    """Fatto con `value` e META. Restituisce True se la struttura è valida.
+    `date=True`: value è null oppure una data reale (AAAA, AAAA-MM o AAAA-MM-GG), mai testo libero."""
     if not keys_exact(o, FACT_KEYS, label, errs):
         return False
     v = o.get("value")
@@ -627,6 +628,9 @@ def check_fact(o, label, errs, allowed, *, enum=None, boolean=False):
         if boolean:
             if not isinstance(v, bool):
                 errs.append(f"{label}: value deve essere true, false o null (come dichiarato; la skill non lo stabilisce)")
+        elif date:
+            if not parse_when(v, partial=True)[0]:
+                errs.append(f"{label}: value deve essere null oppure una data reale (AAAA, AAAA-MM o AAAA-MM-GG), mai testo libero")
         elif enum is not None:
             if v not in enum:
                 errs.append(f"{label}: value '{v}' non ammesso (ammessi: {', '.join(sorted(enum))} oppure null)")
@@ -790,6 +794,36 @@ def check_riscontri(docs, elementi_ids, errs, name, *, estratto_presente_verific
             errs.append(f"{dl}: lacune non coerenti con i riscontri: devono elencare esattamente gli elementi non riscontrati presenti "
                         f"(attese: {', '.join(sorted(expected)) or 'nessuna'})")
     return out
+
+
+def check_copre(docs, valid, errs, name):
+    """Ogni documento elenca in `copre` gli id (o i nomi) dei dati della scheda cui si riferisce: elenco non vuoto di
+    riferimenti esistenti, senza duplicati. Restituisce {dato: [documenti]}."""
+    out = {}
+    for i, d in enumerate(docs, 1):
+        if not isinstance(d, dict) or "copre" not in d:
+            continue
+        lab, c = f"{name} {i}", d.get("copre")
+        if not isinstance(c, list) or any(not isinstance(x, str) for x in c):
+            errs.append(f"{lab}: copre deve essere un elenco di id di dati della scheda")
+            continue
+        if not c:
+            errs.append(f"{lab}: copre non può essere vuoto (a quali dati della scheda si riferisce il documento?)")
+        if len(set(c)) != len(c):
+            errs.append(f"{lab}: copre contiene voci duplicate")
+        for x in c:
+            if x not in valid:
+                errs.append(f"{lab}: copre contiene '{x}', che non è un dato della scheda (ammessi: {', '.join(sorted(valid)) or 'nessuno'})")
+            else:
+                out.setdefault(x, []).append(d)
+    return out
+
+
+def check_verified_covered(statuses, cover, errs, label="dato"):
+    """Un dato VERIFICATO deve essere coperto da almeno un documento VERIFICATO ed esaminato (`copre`)."""
+    for k, st in statuses.items():
+        if st == "VERIFICATO" and not any(d.get("status") == "VERIFICATO" and d.get("examined") is True for d in cover.get(k, [])):
+            errs.append(f"{label} {k}: VERIFICATO richiede un documento VERIFICATO ed esaminato che lo copra (campo copre dei documenti)")
 
 
 def sources_by_category(items):

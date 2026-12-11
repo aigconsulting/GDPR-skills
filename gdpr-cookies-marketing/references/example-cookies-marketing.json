@@ -1,0 +1,240 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Inventario di lavoro di tecnologie di tracciamento e attività di marketing di un sito in Italia; i dati sono inventati.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "stato_membro": {
+    "value": "Italia",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "tecnologie": [
+    {
+      "id": "k1",
+      "nome": "cookie di misurazione delle visite del sito",
+      "tipo": {
+        "value": "cookie",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "finalita": {
+        "value": "misurazione statistica delle visite",
+        "status": "VERIFICATO",
+        "note": null,
+        "examined": true,
+        "source_ref": "cookie policy incollata integralmente, versione del 2026-11-03 (esempio)",
+        "data_fonte": "2026-11-03",
+        "fonti": []
+      },
+      "categoria_dichiarata": {
+        "value": "analitico_dichiarato",
+        "status": "VERIFICATO",
+        "note": null,
+        "examined": true,
+        "source_ref": "cookie policy incollata integralmente, versione del 2026-11-03 (esempio)",
+        "data_fonte": "2026-11-03",
+        "fonti": []
+      },
+      "informativa": {
+        "presente": true,
+        "documento_id": "d1",
+        "status": "VERIFICATO",
+        "note": null,
+        "examined": true,
+        "source_ref": "cookie policy incollata integralmente, sezione sulla misurazione (esempio)",
+        "data_fonte": "2026-11-03",
+        "fonti": []
+      },
+      "consenso": {
+        "presente": true,
+        "documento_id": "d2",
+        "status": "VERIFICATO",
+        "note": null,
+        "examined": true,
+        "source_ref": "testo del banner incollato integralmente, sezione sulla scelta dell'utente (esempio)",
+        "data_fonte": "2026-11-05",
+        "fonti": []
+      },
+      "lacune": []
+    }
+  ],
+  "attivita_marketing": [
+    {
+      "id": "m1",
+      "nome": "newsletter promozionale ai clienti",
+      "canale": {
+        "value": "email",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "finalita": {
+        "value": "invio di comunicazioni promozionali",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "informativa": {
+        "presente": true,
+        "documento_id": "d3",
+        "status": "VERIFICATO",
+        "note": null,
+        "examined": true,
+        "source_ref": "informativa sulla newsletter incollata integralmente (esempio)",
+        "data_fonte": "2026-11-08",
+        "fonti": []
+      },
+      "consenso": {
+        "presente": false,
+        "documento_id": "d3",
+        "status": "VERIFICATO",
+        "note": null,
+        "examined": true,
+        "source_ref": "informativa sulla newsletter incollata integralmente (esempio)",
+        "data_fonte": "2026-11-08",
+        "fonti": []
+      },
+      "lacune": [
+        "consenso"
+      ]
+    }
+  ],
+  "documenti": [
+    {
+      "id": "d1",
+      "categoria": "cookie_policy",
+      "descrizione": "cookie policy del sito",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "copertura": "integrale",
+      "copre": [
+        "k1"
+      ],
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "cookie policy incollata integralmente, versione del 2026-11-03 (esempio)",
+      "data_fonte": "2026-11-03",
+      "fonti": []
+    },
+    {
+      "id": "d2",
+      "categoria": "testo_banner",
+      "descrizione": "testo del banner di scelta dell'utente",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "copertura": "integrale",
+      "copre": [
+        "k1"
+      ],
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo del banner incollato integralmente, versione del 2026-11-05 (esempio)",
+      "data_fonte": "2026-11-05",
+      "fonti": []
+    },
+    {
+      "id": "d3",
+      "categoria": "informativa_marketing",
+      "descrizione": "informativa sulla newsletter",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "copertura": "integrale",
+      "copre": [
+        "m1"
+      ],
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "informativa sulla newsletter incollata integralmente (esempio)",
+      "data_fonte": "2026-11-08",
+      "fonti": []
+    }
+  ],
+  "fonti_da_consultare": [
+    {
+      "id": "f1",
+      "categoria": "testo_regolamento",
+      "descrizione": "testo vigente del regolamento, parti su informativa e consenso",
+      "riferimento_fonte": "sezione sul consenso e sull'informativa (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f2",
+      "categoria": "disciplina_comunicazioni_elettroniche",
+      "descrizione": "testo vigente della disciplina europea sulla vita privata nelle comunicazioni elettroniche e atto nazionale di attuazione",
+      "riferimento_fonte": "sezione su informazioni conservate nei terminali (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f3",
+      "categoria": "normativa_nazionale",
+      "descrizione": "norme nazionali di integrazione, versione vigente",
+      "riferimento_fonte": "sezione sulle disposizioni nazionali (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f4",
+      "categoria": "linee_guida_comitato",
+      "descrizione": "linee guida del comitato europeo su consenso e trasparenza",
+      "riferimento_fonte": "capitolo sul consenso (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f5",
+      "categoria": "provvedimenti_autorita",
+      "descrizione": "linee guida e provvedimenti dell'autorità di controllo su cookie e altri strumenti di tracciamento",
+      "riferimento_fonte": "pagina sui cookie (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    }
+  ],
+  "questions": [],
+  "rinvii": [
+    {
+      "skill": "gdpr-notices",
+      "motivo": "le informative si trattano nella skill dedicata"
+    }
+  ],
+  "not_covered": [],
+  "refused": []
+}

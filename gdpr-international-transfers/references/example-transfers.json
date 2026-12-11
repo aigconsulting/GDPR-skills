@@ -1,0 +1,164 @@
+{
+  "scheda_version": "1.0",
+  "request_summary": "Registro di lavoro dei trasferimenti verso Paesi terzi di un titolare in Italia; i dati sono inventati.",
+  "outcome": "COMPLETO",
+  "outcome_reason": null,
+  "stato_membro": {
+    "value": "Italia",
+    "status": "DICHIARATO",
+    "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+    "examined": false,
+    "source_ref": null,
+    "data_fonte": null,
+    "fonti": []
+  },
+  "strumenti_etichette_di_lavoro": true,
+  "soggetti": [
+    {
+      "id": "s1",
+      "nome": "Calorneta Software S.r.l.",
+      "descrizione": "titolare, esportatore dei dati dichiarato"
+    },
+    {
+      "id": "s2",
+      "nome": "Lumeria Cloud Ltd",
+      "descrizione": "fornitore dell'hosting, destinatario dichiarato"
+    }
+  ],
+  "trasferimenti": [
+    {
+      "id": "t1",
+      "nome": "hosting del gestionale ordini presso il fornitore",
+      "esportatore_id": "s1",
+      "importatore_id": "s2",
+      "paese_destinazione": {
+        "value": "Canada",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "categorie_dati": {
+        "value": "dati anagrafici e di contatto dei clienti",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "finalita": {
+        "value": "gestione degli ordini",
+        "status": "DICHIARATO",
+        "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+        "examined": false,
+        "source_ref": null,
+        "data_fonte": null,
+        "fonti": []
+      },
+      "strumento": {
+        "etichetta": "clausole_tipo_dichiarate",
+        "descrizione": "clausole sottoscritte con il fornitore, come dichiarato",
+        "status": "VERIFICATO",
+        "note": "accordo incollato integralmente",
+        "examined": true,
+        "source_ref": "accordo di trasferimento incollato integralmente, versione del 2026-10-20 (esempio)",
+        "data_fonte": "2026-10-20",
+        "fonti": []
+      },
+      "lacune": []
+    }
+  ],
+  "documenti": [
+    {
+      "id": "d1",
+      "categoria": "accordo_trasferimento",
+      "descrizione": "accordo con il fornitore dell'hosting con le clausole sottoscritte",
+      "origine": "dichiarato_utente",
+      "fornito": true,
+      "copertura": "integrale",
+      "copre": [
+        "t1"
+      ],
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "accordo di trasferimento incollato integralmente, versione del 2026-10-20 (esempio)",
+      "data_fonte": "2026-10-20",
+      "fonti": []
+    }
+  ],
+  "fonti_da_consultare": [
+    {
+      "id": "f1",
+      "categoria": "testo_regolamento",
+      "descrizione": "testo vigente del regolamento, parti sui trasferimenti verso Paesi terzi",
+      "riferimento_fonte": "sezione sui trasferimenti (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f2",
+      "categoria": "normativa_nazionale",
+      "descrizione": "norme nazionali di integrazione, versione vigente",
+      "riferimento_fonte": "sezione sulle disposizioni nazionali (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f3",
+      "categoria": "linee_guida_comitato",
+      "descrizione": "linee guida del comitato europeo sui trasferimenti",
+      "riferimento_fonte": "capitolo sugli strumenti di trasferimento (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f4",
+      "categoria": "provvedimenti_autorita",
+      "descrizione": "indicazioni dell'autorità di controllo sui trasferimenti",
+      "riferimento_fonte": "pagina sui trasferimenti (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    },
+    {
+      "id": "f5",
+      "categoria": "atti_istituzioni_ue",
+      "descrizione": "atti ed elenchi pubblicati dalle istituzioni dell'Unione sui Paesi e sugli strumenti di trasferimento",
+      "riferimento_fonte": "pagina ufficiale con l'elenco consultato (esempio)",
+      "status": "VERIFICATO",
+      "note": null,
+      "examined": true,
+      "source_ref": "testo consultato dall'utente e incollato, versione consolidata (esempio)",
+      "data_fonte": "2026-12-10",
+      "fonti": []
+    }
+  ],
+  "questions": [],
+  "rinvii": [
+    {
+      "skill": "gdpr-processors",
+      "motivo": "il rapporto con il fornitore come responsabile si tratta nella skill dedicata"
+    }
+  ],
+  "not_covered": [],
+  "refused": []
+}

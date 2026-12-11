@@ -322,6 +322,32 @@ class Riscontri(unittest.TestCase):
         errs = []; vc.check_elementi_attesi([{**ok, "origine": "proposto", "status": "PROPOSTA", "fonte_id": None, "riferimento_fonte": None}], by_id, errs)
         self.assertEqual(errs, [])
 
+class CopreEDate(unittest.TestCase):
+    def test_date_fact(self):
+        base = {"value": "2026-03", "status": "DICHIARATO", "note": "dichiarato nel messaggio dell'utente del 2026-12-11",
+                "examined": False, "source_ref": None, "data_fonte": None, "fonti": []}
+        for ok in ("2026", "2026-03", "2026-03-05", None):
+            errs = []; vc.check_fact({**base, "value": ok, **({"status": "MANCANTE", "note": None} if ok is None else {})}, "f", errs, vc.FACT_STATUSES, date=True)
+            self.assertEqual(errs, [], ok)
+        for bad in ("marzo 2026", "l'anno scorso", "2026-13", "n.d.", "05/03/2026"):
+            errs = []; vc.check_fact({**base, "value": bad}, "f", errs, vc.FACT_STATUSES, date=True)
+            self.assertTrue(any("data reale" in x for x in errs), (bad, errs))
+
+    def test_copre(self):
+        docs = [{"id": "d1", "copre": ["a", "b"], "status": "VERIFICATO", "examined": True}]
+        errs = []; out = vc.check_copre(docs, {"a", "b", "c"}, errs, "documento")
+        self.assertEqual((errs, sorted(out)), ([], ["a", "b"]))
+        for bad, frag in (([], "non può essere vuoto"), (["a", "a"], "duplicate"), (["z"], "non è un dato"), ("a", "elenco")):
+            errs = []; vc.check_copre([{"id": "d1", "copre": bad}], {"a"}, errs, "documento")
+            self.assertTrue(any(frag in x for x in errs), (bad, errs))
+
+    def test_verified_covered(self):
+        cover = {"a": [{"status": "VERIFICATO", "examined": True}], "b": [{"status": "DA_CONFERMARE", "examined": True}]}
+        errs = []; vc.check_verified_covered({"a": "VERIFICATO", "b": "DICHIARATO", "c": "MANCANTE"}, cover, errs)
+        self.assertEqual(errs, [])
+        errs = []; vc.check_verified_covered({"b": "VERIFICATO", "c": "VERIFICATO"}, cover, errs)
+        self.assertEqual(len(errs), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
