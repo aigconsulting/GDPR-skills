@@ -169,8 +169,10 @@ class Validator(unittest.TestCase):
         s = not_provided(base()); inf(s)["note"] = None
         self.assertRejected(s, "DICHIARATO richiede una nota")
         s = not_provided(base()); ris(s, "e2").update(presente=True, status="DICHIARATO", note="l'utente dice di aver letto l'elemento nell'informativa, non fornita")
-        inf(s)["lacune"] = [x for x in inf(s)["lacune"] if x != "e2"]
+        self.assertIn("e2", inf(s)["lacune"])   # DICHIARATO senza testo esaminato: resta una lacuna
         self.assertValid(s)
+        inf(s)["lacune"] = [x for x in inf(s)["lacune"] if x != "e2"]
+        self.assertRejected(s, "lacune non coerenti")
         s = base(); ris(s, "e2").update(presente=True, status="DICHIARATO", examined=False, source_ref=None, data_fonte=None, note=NOTE)
         inf(s)["lacune"] = ["e4"]
         self.assertRejected(s, "DICHIARATO solo per un documento non fornito")

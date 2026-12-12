@@ -110,10 +110,13 @@ class Validator(unittest.TestCase):
         s = base(); fatto(s, "designazione")["value"] = False
         self.assertRejected(s, "la designazione è dichiarata false")
         s = base(); fatto(s, "designazione")["value"] = False
-        for k in ("data_designazione", "figura", "data_comunicazione"):
+        for k in vdpo.DERIVATI_DESIGNAZIONE:   # prova cieca 2026-12-12: tutti i fatti derivati NON_APPLICABILE con nota
             fatto(s, k).update(value=None, status="NON_APPLICABILE", note="l'utente dichiara nel messaggio del 2026-12-11 che non c'è un responsabile", **OPEN)
-        fatto(s, "comunicazione_autorita").update(value=False)
         self.assertValid(s)
+        fatto(s, "comunicazione_autorita").update(value=False, status="DICHIARATO")
+        self.assertRejected(s, "il fatto è NON_APPLICABILE")
+        fatto(s, "comunicazione_autorita").update(value=None, status="MANCANTE", note=None)
+        self.assertRejected(s, "il fatto è NON_APPLICABILE")
         s = base(); fatto(s, "comunicazione_autorita")["value"] = False
         self.assertRejected(s, "la comunicazione è dichiarata false")
 

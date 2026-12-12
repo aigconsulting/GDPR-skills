@@ -213,7 +213,7 @@ def validate(doc, skills=None):
                 targets.setdefault(it["id"], it.get("status"))
     for aid, s in area_status.items():
         targets.setdefault(aid, s)
-    vc.check_questions(doc["questions"], targets, [] if na_state else ["stato_membro", "ambito_scheda"], errs)
+    vc.check_questions(doc["questions"], targets, [] if na_state else ["stato_membro", "ambito_scheda"], errs, doc=doc)
     vc.check_state_names(facts["stato_membro"].get("value"),
                          [(f"fonte {i}: descrizione", f.get("descrizione")) for i, f in enumerate(doc["fonti_da_consultare"], 1) if isinstance(f, dict)] +
                          [(f"documentazione {i}: descrizione", d.get("descrizione")) for i, d in enumerate(doc["documentazione_da_raccogliere"], 1) if isinstance(d, dict)],

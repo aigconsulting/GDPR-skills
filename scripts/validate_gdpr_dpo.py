@@ -39,6 +39,8 @@ TOP_KEYS = {"scheda_version", "request_summary", "outcome", "outcome_reason", "s
 LISTS = ("documenti", "lacune", "fonti_da_consultare", "questions", "rinvii", "not_covered", "refused")
 OPERATIONAL = ("documenti", "lacune", "fonti_da_consultare", "questions")
 EL_STATUSES = vc.FACT_STATUSES | {"NON_APPLICABILE"}
+DERIVATI_DESIGNAZIONE = ("data_designazione", "figura", "comunicazione_autorita", "data_comunicazione", "compiti", "risorse",
+                         "indipendenza_dichiarata")
 OPEN_EL = {"MANCANTE", "DA_CONFERMARE", "NON_VERIFICABILE", "CONFLITTO_FONTI"}
 
 # Obbligo di nomina, indipendenza, conflitti d'interesse, risorse: mai valutati dalla skill.
@@ -95,9 +97,11 @@ def validate(doc, skills=None):
         return errs
     des = fatti["designazione"]
     if des.get("value") is False and des.get("status") in vc.KNOWN:
-        for dep in ("data_designazione", "figura", "data_comunicazione"):
-            if fatti[dep].get("value") is not None:
-                errs.append(f"fatto {dep}: la designazione è dichiarata false: il dato resta null (o NON_APPLICABILE con la dichiarazione citata)")
+        # Designazione dichiarata false: tutti i fatti che ne derivano sono NON_APPLICABILE, con nota che cita la dichiarazione.
+        for dep in DERIVATI_DESIGNAZIONE:
+            if fatti[dep].get("status") != "NON_APPLICABILE":
+                errs.append(f"fatto {dep}: la designazione è dichiarata false: il fatto è NON_APPLICABILE (value null, nota che cita "
+                            f"la dichiarazione), non {fatti[dep].get('status')}")
     if fatti["comunicazione_autorita"].get("value") is False and fatti["data_comunicazione"].get("value") is not None:
         errs.append("fatto data_comunicazione: la comunicazione è dichiarata false: la data resta null")
     if na_state:
@@ -137,7 +141,7 @@ def validate(doc, skills=None):
         for it in doc[coll]:
             if isinstance(it, dict) and isinstance(it.get("id"), str):
                 targets.setdefault(it["id"], it.get("status"))
-    vc.check_questions(doc["questions"], targets, [] if na_state else ["stato_membro", "ente"], errs)
+    vc.check_questions(doc["questions"], targets, [] if na_state else ["stato_membro", "ente"], errs, doc=doc)
     vc.check_aux(doc, allowed_rinvii, SELF, errs)
     vc.check_state_names(doc["stato_membro"].get("value"),
                          [(f"fonte {i}: descrizione", f.get("descrizione")) for i, f in enumerate(doc["fonti_da_consultare"], 1) if isinstance(f, dict)] +

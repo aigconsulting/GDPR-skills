@@ -398,6 +398,23 @@ class Validator(unittest.TestCase):
         s = base(); s["giurisdizione_italiana"].update(status="NON_APPLICABILE", value=True, note=NOTE)
         self.assertRejected(s, "NON_APPLICABILE richiede value false")
 
+    def test_foreign_authority_act_and_role_not_applicable(self):
+        """Prova cieca 2026-12-12, scenario 9: autorità non italiana: atto e ruolo NON_APPLICABILE, nessuna domanda operativa."""
+        s = base()
+        s["outcome"], s["outcome_reason"] = "PARZIALE", "giurisdizione dichiarata non italiana: la skill non si applica"
+        s["giurisdizione_italiana"].update(status="NON_APPLICABILE", value=False, note=NOTE + " (autorità di un altro paese)")
+        s["documenti"], s["scadenze"], s["ruoli_interni"], s["canali"] = [], [], [], []
+        s["ruolo"].update(status="NON_APPLICABILE", value=None, note="la skill non si applica alla giurisdizione dichiarata")
+        s["atto_ricevuto"].update(status="NON_APPLICABILE", tipo=None, data_atto=None, data_ricezione=None, canale_ricezione=None,
+                                  examined=False, source_ref=None, data_fonte=None,
+                                  note="atto di un'autorità di un altro paese, dichiarato nel messaggio: la skill non si applica")
+        self.assertValid(s)
+        s["ruolo"]["status"], s["ruolo"]["note"] = "MANCANTE", None
+        self.assertValid(s)                                   # nessuna domanda richiesta: la skill non si applica
+        s = base()                                            # giurisdizione italiana: NON_APPLICABILE non ammesso
+        s["ruolo"].update(status="NON_APPLICABILE", value=None, note="non applicabile")
+        self.assertRejected(s, "stato NON_APPLICABILE non ammesso")
+
     # domande
     def test_questions(self):
         s = partial(base()); s["ruolo"].update(status="MANCANTE", value=None, note=None)
@@ -412,6 +429,30 @@ class Validator(unittest.TestCase):
         s = blocked_data(base()); s["questions"].append(q("q4", "Un'altra domanda inutile?", "ruolo"))
         e = self.errs(s)
         self.assertTrue(any("massimo 3" in x for x in e), e)
+
+    def test_question_asking_to_paste_a_cited_document(self):
+        s = partial(base())
+        s["documenti"][0].update(fornito=False, status="DICHIARATO", examined=False, source_ref=None, data_fonte=None, note=NOTE)
+        s["questions"] = [q("q1", "Puoi incollare il registro indicato dall'atto?", "doc1")]
+        self.assertValid(s)
+        s["questions"] = [q("q1", "Puoi incollare l'informativa già esaminata?", "doc2")]
+        self.assertRejected(s, "ha stato VERIFICATO")
+        s["ruolo"].update(status="MANCANTE", value=None, note=None)
+        s["questions"] = [q("q1", "Puoi incollare il registro indicato dall'atto?", "doc1"),
+                          q("q2", "Siete titolari o responsabili del trattamento?", "ruolo")]
+        self.assertRejected(s, "priorità ai dati essenziali")
+        s["questions"].reverse()
+        self.assertValid(s)
+
+    def test_question_on_conflicting_act_copies(self):
+        s = base()
+        s["outcome"], s["outcome_reason"] = "BLOCCATO_DA_FONTI", "due copie dell'atto riportano date diverse: quale fa fede?"
+        s["atto_ricevuto"].update(status="CONFLITTO_FONTI", data_atto=None, data_ricezione=None, examined=True,
+                                  fonti=[{"source_ref": "copia PEC dell'atto", "examined": True, "data_fonte": "2026-11-18", "riportato": "data dell'atto 18 novembre"},
+                                         {"source_ref": "copia cartacea dell'atto", "examined": True, "data_fonte": "2026-11-19", "riportato": "data dell'atto 19 novembre"}])
+        s["questions"] = [q("q1", "Quale delle due copie dell'atto fa fede?", "atto_ricevuto")]
+        e = [x for x in self.errs(s) if "resolves" in x or "domanda" in x]
+        self.assertEqual(e, [])
 
     # rinvii
     def test_referrals(self):
@@ -476,7 +517,9 @@ class Validator(unittest.TestCase):
 
     def test_test_cases_ten_scenarios_and_state_row(self):
         text = (ROOT / "gdpr-garante-proceedings/references/test-cases.md").read_text(encoding="utf-8")
-        self.assertIn("**Stato:** non ancora eseguiti con un agente isolato", text)
+        self.assertIn("**Stato:** eseguiti con un agente isolato il 2026-12-12", text)
+        self.assertIn("eval-results.md", text)
+        self.assertTrue((ROOT / "gdpr-garante-proceedings/references/eval-results.md").exists())
         rows = [l for l in text.splitlines() if l[:2] == "| " and l.split("|")[1].strip().isdigit()]
         self.assertEqual(len(rows), 10)
         outcomes = " ".join(rows)

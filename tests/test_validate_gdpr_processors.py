@@ -249,8 +249,10 @@ class Validator(unittest.TestCase):
         s = not_provided(base()); atto(s)["fornito"] = True
         self.assertRejected(s, "fornito true ma stato DICHIARATO")
         s = not_provided(base()); ris(s, "e2").update(presente=True, status="DICHIARATO", note="l'utente dice che le istruzioni sono nel contratto, non fornito")
-        atto(s)["lacune"] = [x for x in ELEMS if x != "e2"]
+        atto(s)["lacune"] = list(ELEMS)   # DICHIARATO senza testo esaminato: resta una lacuna
         self.assertValid(s)
+        atto(s)["lacune"] = [x for x in ELEMS if x != "e2"]
+        self.assertRejected(s, "lacune non coerenti")
         s = not_provided(base()); atto(s)["note"] = None
         self.assertRejected(s, "DICHIARATO richiede una nota")
 

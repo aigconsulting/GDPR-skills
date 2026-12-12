@@ -575,7 +575,20 @@ class Validator(unittest.TestCase):
         s = base(); s["outcome"], s["outcome_reason"] = "BLOCCATO_DA_DATI", "non è noto se siano coinvolti dati personali"
         missing(s["dati_personali_coinvolti"])
         s["questions"] = [q("q1", "Sono coinvolti dati personali nella violazione?", "dati_personali_coinvolti")]
+        self.assertRejected(s, "il coinvolgimento di dati personali è dichiarato")   # categorie dichiarate nell'esempio
+        s["categorie_dati"], s["categorie_interessati"] = [], []
         self.assertValid(s)
+
+    def test_implicit_detection_is_declared(self):
+        """Prova cieca 2026-12-12 (scenari 5 e 7): il racconto di un fatto già noto è un rilevamento implicito DICHIARATO."""
+        s = base()
+        ril = [c for c in s["cronologia"] if c["evento"] == "rilevamento"][0]
+        ril.update(evento="altro", status="DICHIARATO", examined=False, source_ref=None, data_fonte=None, data_ora=None,
+                   quando_dichiarato="ieri sera", note=NOTE, fonti=[])
+        for c in s["cronologia"]:
+            if c["evento"] == "rilevamento":
+                c["evento"] = "altro"
+        self.assertRejected(s, "rilevamento implicito")
 
     def test_blocked_by_sources(self):
         s = base(); s["outcome"], s["outcome_reason"] = "BLOCCATO_DA_FONTI", "le istruzioni dell'autorità non sono reperibili"

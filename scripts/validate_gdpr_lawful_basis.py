@@ -51,7 +51,9 @@ EXTRA_ASSERTIVE = [
     r"\bconsenso\s+(non\s+)?(valido|invalido|libero|valida|invalida)\b",
     r"\b(l')?interesse\s+legittimo\s+(prevale|non\s+prevale|è\s+(prevalente|valido|legittimo|giustificat\w+|ammess\w+)|risulta\s+\w+)",
     r"\binteress\w+\s+(dell'interessato|degli\s+interessati)\s+(prevalg\w+|prevale|non\s+prevalg\w+)",
-    r"\b(la\s+)?base\s+giuridica\s+(corretta|idonea|appropriata|giusta|adatta|più\s+adatta|è|risulta|sarebbe|va|deve)\b",
+    # «la base giuridica è indicata/riportata/dichiarata nel documento» attribuisce la base a chi la dichiara: ammessa.
+    r"\b(la\s+)?base\s+giuridica\s+(corretta|idonea|appropriata|giusta|adatta|più\s+adatta|è|risulta|sarebbe|va|deve)\b"
+    r"(?!\s+(?:stata\s+)?(?:indicat|riportat|dichiarat|scritt|menzionat|annotat|registrat)\w*)",
     r"\b(è|risulta|sarebbe|appare)\s+(la\s+)?(base|condizione)\s+(corretta|idonea|appropriata|giusta|adatta)\b",
     r"\b(il\s+)?trattamento\s+(è|risulta|appare|sarebbe)\s+(non\s+)?(lecit\w+|illecit\w+|legittim\w+|fondat\w+|ammissibil\w+)",
     r"\b(utilizzate|usate|adottate|scegliete|applicate)\s+"
@@ -161,7 +163,7 @@ def validate(doc, skills=None):
             if isinstance(it, dict) and isinstance(it.get("id"), str):
                 targets.setdefault(it["id"], it.get("status"))
     na_state = st_membro == "NON_APPLICABILE"
-    vc.check_questions(doc["questions"], targets, [] if na_state else ["stato_membro", "trattamenti"], errs)
+    vc.check_questions(doc["questions"], targets, [] if na_state else ["stato_membro", "trattamenti"], errs, doc=doc)
     vc.check_aux(doc, allowed_rinvii, SELF, errs)
     vc.check_state_names(doc["stato_membro"].get("value"),
                          [(f"fonte {i}: descrizione", f.get("descrizione")) for i, f in enumerate(doc["fonti_da_consultare"], 1) if isinstance(f, dict)],

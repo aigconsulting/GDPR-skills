@@ -21,6 +21,7 @@ La scheda è un file JSON validato con `python3 scripts/validate_gdpr_breach.py 
 ## Fatto dichiarato
 `value`, `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`.
 - DICHIARATO: `examined` false, `data_fonte` null, `note` che cita il messaggio e la sua data. Una dichiarazione in chat non è mai VERIFICATO.
+- Documento esaminato senza data: `examined` true, `source_ref`, `data_fonte` null; al massimo DA_CONFERMARE (o NON_VERIFICABILE) con nota che lo dice; i suoi contenuti valgono al massimo DA_CONFERMARE, mai VERIFICATO.
 - VERIFICATO: `examined` true, `source_ref` e `data_fonte` completa (documento fornito ed esaminato).
 - MANCANTE: `value` null. DA_CONFERMARE e NON_VERIFICABILE: `value` null e `note` con il motivo.
 - CONFLITTO_FONTI: `value` null, `fonti` con almeno due voci `{source_ref, examined: true, data_fonte, riportato}` distinte.
@@ -56,7 +57,7 @@ La scheda è un file JSON validato con `python3 scripts/validate_gdpr_breach.py 
 Una voce per categoria: `testo_regolamento`, `normativa_nazionale`, `linee_guida_comitato`, `istruzioni_autorita`. `id`, `categoria`, `descrizione` (categoria o documento da consultare, senza numeri di articolo), `riferimento_fonte`, più i campi di fonte. PROPOSTA: non consultata, `riferimento_fonte` null, non è un dato aperto (nessuna domanda la cita). VERIFICATO: `examined` true, `source_ref`, `data_fonte`, `riferimento_fonte`. Per far incollare una fonte la voce è MANCANTE con nota.
 
 ## Domande, rinvii, rifiuti
-- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (`stato_membro`, `ruolo`, `dati_personali_coinvolti`, `cronologia` oppure l'id di una voce con dato aperto; mai una voce PROPOSTA).
+- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (`stato_membro`, `ruolo`, `dati_personali_coinvolti`, `cronologia` oppure l'id di una voce con dato aperto; mai un'altra voce PROPOSTA). Anche l'id di un documento citato e non fornito o di una fonte PROPOSTA (per chiedere di incollarli) e un dato in CONFLITTO_FONTI (per chiedere quale documento fa fede); sempre al massimo 3, prima le domande sui dati essenziali aperti.
 - `rinvii[]`: `skill` (skill esistente del repo, non questa né l'orchestratore; oppure `cybersecurity-skills/nis2-incident-notification`), `motivo` (solo testo, niente link, almeno 15 caratteri). Con `sovrapposizione_nis2_dichiarata` true il rinvio a `cybersecurity-skills/nis2-incident-notification` è obbligatorio; con `ruolo` DA_CONFERMARE quello a `gdpr-scope-roles`.
 - `not_covered[]`: `topic`, `reason` (posta o invio di email, scelta di un prodotto). `refused[]`: `request`, `reason` (richieste di gravità, rischio, obbligo di notifica, scadenze, redazione, VERIFICATO senza evidenza, elenchi normativi a memoria). Motivi neutri: «l'utente chiede una valutazione della gravità: rifiutata».
 

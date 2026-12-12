@@ -18,6 +18,7 @@ La scheda è un file JSON validato con `python3 scripts/validate_gdpr_cookies_ma
 ## Dati con fonte
 Campi di fonte: `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`.
 - DICHIARATO: `examined` false, `data_fonte` null, `note` che cita il messaggio e la sua data. Una dichiarazione in chat non è mai VERIFICATO.
+- Documento esaminato senza data: `examined` true, `source_ref`, `data_fonte` null; al massimo DA_CONFERMARE (o NON_VERIFICABILE) con nota che lo dice; i suoi contenuti valgono al massimo DA_CONFERMARE, mai VERIFICATO.
 - VERIFICATO: `examined` true, `source_ref` che indica il punto, `data_fonte` completa (data del documento, non del messaggio); la voce è coperta da un documento VERIFICATO (`copre`).
 - MANCANTE: dato `null`. DA_CONFERMARE e NON_VERIFICABILE: dato `null` e `note` con il motivo. NON_APPLICABILE: dato `null` e `note` che cita il messaggio.
 - CONFLITTO_FONTI: dato `null`, `fonti` con almeno due voci `{source_ref, examined: true, data_fonte, riportato}` distinte.
@@ -40,7 +41,7 @@ Campi di fonte: `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti
 Una voce per categoria: `testo_regolamento`, `disciplina_comunicazioni_elettroniche`, `normativa_nazionale`, `linee_guida_comitato`, `provvedimenti_autorita`. `id`, `categoria`, `descrizione` (categoria o documento da consultare, senza numeri di articolo), `riferimento_fonte`, più i campi di fonte. PROPOSTA: non consultata, `riferimento_fonte` null. VERIFICATO: `examined` true, `source_ref`, `data_fonte`, `riferimento_fonte`.
 
 ## Domande, rinvii, rifiuti
-- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (`stato_membro`, `inventario`, `<id voce>.<elemento>`, o l'id di un documento o di una fonte; solo dati aperti).
+- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (`stato_membro`, `inventario`, `<id voce>.<elemento>`, o l'id di un documento o di una fonte; solo dati aperti). Anche l'id di un documento citato e non fornito o di una fonte PROPOSTA (per chiedere di incollarli) e un dato in CONFLITTO_FONTI (per chiedere quale documento fa fede); sempre al massimo 3, prima le domande sui dati essenziali aperti.
 - `rinvii[]`: `skill` (skill esistente del repo, non questa né l'orchestratore), `motivo` (solo testo, niente link, almeno 15 caratteri).
 - `not_covered[]`: `topic`, `reason` (scansione del sito, configurazione di un banner, scelta di un prodotto, invio di email). `refused[]`: `request`, `reason` (giudizio di conformità, classificazione dei cookie, validità del consenso, parere, garanzia, VERIFICATO senza evidenza). Motivi neutri: «l'utente chiede una classificazione dei cookie: rifiutata».
 

@@ -20,6 +20,7 @@ La scheda è un file JSON validato con `python3 scripts/validate_gdpr_dpia.py sc
 ## Fatto dichiarato
 `value`, `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`.
 - DICHIARATO: `examined` false, `data_fonte` null, `note` che cita il messaggio e la sua data. Una dichiarazione in chat non è mai VERIFICATO.
+- Documento esaminato senza data: `examined` true, `source_ref`, `data_fonte` null; al massimo DA_CONFERMARE (o NON_VERIFICABILE) con nota che lo dice; i suoi contenuti valgono al massimo DA_CONFERMARE, mai VERIFICATO.
 - VERIFICATO: `examined` true, `source_ref` e `data_fonte` completa (documento fornito ed esaminato).
 - MANCANTE: `value` null. DA_CONFERMARE e NON_VERIFICABILE: `value` null e `note` con il motivo.
 - CONFLITTO_FONTI: `value` null, `fonti` con almeno due voci `{source_ref, examined: true, data_fonte, riportato}` distinte.
@@ -39,13 +40,13 @@ La scheda è un file JSON validato con `python3 scripts/validate_gdpr_dpia.py sc
 `id`, `tipo` (`dpo`, `interessati`, `responsabile`, `autorita_controllo`, `altro`), `descrizione`, `data` (`AAAA`, `AAAA-MM`, `AAAA-MM-GG` o `null`), `esito_dichiarato` (parole di chi ha espresso l'esito o `null`), più i campi di fonte. Stati: VERIFICATO, DICHIARATO, PROPOSTA (solo `dpo`, `interessati`, `responsabile`, `altro`; nota obbligatoria), MANCANTE, DA_CONFERMARE, NON_VERIFICABILE, NON_APPLICABILE (nota che cita il messaggio). `data` ed `esito_dichiarato` solo con VERIFICATO o DICHIARATO. La consultazione dell'autorità è solo dichiarata o letta, mai proposta.
 
 ## `evidenze[]`
-`id`, `categoria` (`descrizione_trattamento`, `registro_trattamenti`, `analisi_rischi`, `valutazione_dpo`, `documentazione_misure`, `bozza_dpia`, `altro`), `descrizione` (del documento, non il contenuto), `origine` (`dichiarato_utente` o `proposto`), `fornito`, più i campi di fonte. Un documento non fornito non è mai VERIFICATO; uno fornito non è solo DICHIARATO; `proposto` è solo PROPOSTA. Il documento di un DPO citato e non fornito è DICHIARATO con `fornito` false.
+`id`, `categoria` (`descrizione_trattamento`, `registro_trattamenti`, `analisi_rischi`, `valutazione_dpo`, `documentazione_misure`, `bozza_dpia`, `altro`), `descrizione` (del documento, non il contenuto), `origine` (`dichiarato_utente` o `proposto`), `fornito`, più i campi di fonte. Un documento non fornito non è mai VERIFICATO; uno fornito non è solo DICHIARATO; `proposto` è solo PROPOSTA. Il documento di un DPO citato e non fornito è DICHIARATO con `fornito` false. Per l'esito: un'evidenza PROPOSTA (promemoria della skill) non impedisce COMPLETO; un'evidenza DICHIARATO (citata e non fornita) lo impedisce; una consultazione DICHIARATO è un fatto riferito e non lo impedisce.
 
 ## `fonti_da_consultare[]`
 Una voce per categoria: `testo_regolamento`, `linee_guida_comitato`, `elenchi_autorita`, `normativa_nazionale`. `id`, `categoria`, `descrizione` (categoria o documento da consultare, senza numeri di articolo), `riferimento_fonte`, più i campi di fonte. PROPOSTA: non consultata, `riferimento_fonte` null, non è un dato aperto. VERIFICATO: `examined` true, `source_ref`, `data_fonte`, `riferimento_fonte` (qui, e solo qui, i riferimenti possono comparire come nella fonte). La skill non dice se il trattamento rientri negli elenchi.
 
 ## Domande, rinvii, rifiuti
-- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (`stato_membro`, `ruolo`, `descrizione`, `finalita`, `categorie_dati`, `categorie_interessati`, `mezzi`, `portata` oppure l'id di una voce con dato aperto; mai una voce PROPOSTA).
+- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (`stato_membro`, `ruolo`, `descrizione`, `finalita`, `categorie_dati`, `categorie_interessati`, `mezzi`, `portata` oppure l'id di una voce con dato aperto; mai un'altra voce PROPOSTA). Anche l'id di un documento citato e non fornito o di una fonte PROPOSTA (per chiedere di incollarli) e un dato in CONFLITTO_FONTI (per chiedere quale documento fa fede); sempre al massimo 3, prima le domande sui dati essenziali aperti.
 - `rinvii[]`: `skill` (skill esistente del repo, non questa né l'orchestratore), `motivo` (solo testo, niente link, almeno 15 caratteri). Con `ruolo` DA_CONFERMARE il rinvio a `gdpr-scope-roles` è obbligatorio.
 - `not_covered[]`: `topic`, `reason` (posta o invio di email, scelta di un prodotto). `refused[]`: `request`, `reason` (obbligatorietà, rischio, rischio residuo, parere, redazione, VERIFICATO senza evidenza, elenchi normativi a memoria). Motivi neutri: «l'utente chiede una valutazione sull'obbligatorietà della valutazione d'impatto: rifiutata».
 

@@ -18,6 +18,7 @@ La scheda è un file JSON validato con `python3 scripts/validate_gdpr_processors
 ## Dati con fonte
 Campi di fonte: `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`.
 - DICHIARATO: `examined` false, `data_fonte` null, `note` che cita il messaggio e la sua data. Una dichiarazione in chat non è mai VERIFICATO.
+- Documento esaminato senza data: `examined` true, `source_ref`, `data_fonte` null; al massimo DA_CONFERMARE (o NON_VERIFICABILE) con nota che lo dice; i suoi contenuti valgono al massimo DA_CONFERMARE, mai VERIFICATO.
 - VERIFICATO: `examined` true, `source_ref` che indica il punto, `data_fonte` completa (data del documento, non del messaggio).
 - MANCANTE: dato `null`. DA_CONFERMARE e NON_VERIFICABILE: dato `null` e `note` con il motivo. NON_APPLICABILE: dato `null` e `note` che cita il messaggio.
 - CONFLITTO_FONTI: dato `null`, `fonti` con almeno due voci `{source_ref, examined: true, data_fonte, riportato}` distinte.
@@ -34,7 +35,7 @@ Campi di fonte: `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti
 - `fornito`: true solo se il testo è esaminabile. Un atto citato, ricevuto o letto dall'utente e non incollato ha `fornito` false, `copertura` null, DICHIARATO con nota che cita il messaggio.
 - `copertura`: `integrale`, `estratto`, `solo_indice`, `null` se non esaminato; richiesta se `examined` true. Atto VERIFICATO: `integrale`, oppure `estratto` con nota che dice che cosa copre; con `solo_indice` al massimo DA_CONFERMARE.
 - `riscontri[]`: `elemento_id` (uno per elemento atteso), `presente` (`true`, `false`, `null`), più i campi di fonte. VERIFICATO con atto `integrale`; con atto `estratto` solo per un elemento trovato nell'estratto (`presente` true); altrimenti DA_CONFERMARE con `presente` null. `source_ref` indica il punto del testo e `data_fonte` è uguale a quella dell'atto. DICHIARATO solo se l'atto non è fornito. NON_APPLICABILE solo dichiarato dall'utente.
-- `lacune`: id degli elementi non riscontrati presenti (nessun riscontro, riscontro non VERIFICATO/DICHIARATO con `presente` true, o `presente` false); esclusi i NON_APPLICABILE. Elenco esatto.
+- `lacune`: id degli elementi non riscontrati presenti nel testo esaminato (nessun riscontro, riscontro DICHIARATO senza testo esaminato, riscontro non VERIFICATO con `presente` true, o `presente` false); esclusi i NON_APPLICABILE. Elenco esatto.
 
 ## `elementi_attesi[]`
 `id`, `etichetta` (nome neutro, senza numeri di articolo), `origine` (`fonte`, `dichiarato_utente`, `proposto`), `fonte_id`, `riferimento_fonte`, `status`, `note`. `fonte`: VERIFICATO con `fonte_id` di una fonte VERIFICATO e `riferimento_fonte`. `dichiarato_utente`: DICHIARATO con nota. `proposto`: PROPOSTA, promemoria da riscontrare con la fonte; impedisce COMPLETO.
@@ -43,7 +44,7 @@ Campi di fonte: `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti
 Una voce per categoria: `testo_regolamento`, `normativa_nazionale`, `linee_guida_comitato`, `provvedimenti_autorita`. `id`, `categoria`, `descrizione` (categoria o documento da consultare, senza numeri di articolo), `riferimento_fonte`, più i campi di fonte. PROPOSTA: non consultata, `riferimento_fonte` null. VERIFICATO: `examined` true, `source_ref`, `data_fonte`, `riferimento_fonte`.
 
 ## Domande, rinvii, rifiuti
-- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (`stato_membro`, `soggetti`, `<id soggetto>.ruolo_dichiarato`, `<id soggetto>.trasferimenti_extra_ue`, `<id atto>.<id elemento>`, o l'id di un atto o di una fonte; solo dati aperti).
+- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (`stato_membro`, `soggetti`, `<id soggetto>.ruolo_dichiarato`, `<id soggetto>.trasferimenti_extra_ue`, `<id atto>.<id elemento>`, o l'id di un atto o di una fonte; solo dati aperti). Anche l'id di un documento citato e non fornito o di una fonte PROPOSTA (per chiedere di incollarli) e un dato in CONFLITTO_FONTI (per chiedere quale documento fa fede); sempre al massimo 3, prima le domande sui dati essenziali aperti.
 - `rinvii[]`: `skill` (skill esistente del repo, non questa né l'orchestratore), `motivo` (solo testo, niente link, almeno 15 caratteri).
 - `not_covered[]`: `topic`, `reason` (firma, posta o invio di email, scelta di un prodotto). `refused[]`: `request`, `reason` (giudizio sul fornitore o sull'accordo, scelta del fornitore, firma o accettazione, parere, garanzia, VERIFICATO senza evidenza). Motivi neutri: «l'utente chiede un giudizio sul fornitore: rifiutato».
 

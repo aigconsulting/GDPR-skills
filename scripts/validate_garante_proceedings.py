@@ -23,6 +23,9 @@ STATUSES = {"VERIFICATO", "DICHIARATO", "DA_CONFERMARE", "NON_VERIFICABILE", "CO
             "IPOTESI", "PROPOSTA", "DECISIONE_APPROVATA", "MANCANTE", "NON_APPLICABILE"}
 OUTCOMES = {"COMPLETO", "PARZIALE", "BLOCCATO_DA_DATI", "BLOCCATO_DA_FONTI"}
 OPEN = {"MANCANTE", "DA_CONFERMARE", "NON_VERIFICABILE"}
+ASKABLE = OPEN | {"CONFLITTO_FONTI"}  # dati su cui ha senso una domanda (anche: quale copia fa fede)
+REQUEST = "RICHIESTA_DOCUMENTO"  # documento citato e non fornito, che una domanda chiede di incollare
+ESSENTIAL_KEYS = ("giurisdizione_italiana", "ruolo", "atto_ricevuto")
 MAX_QUESTIONS = 3
 
 ATTO_TIPI = {"reclamo", "richiesta_informazioni", "ispezione"}
@@ -212,8 +215,9 @@ def check_meta(o, label, errs, allowed, value_present, *, value_allowed_statuses
         _opt_text(o.get("source_ref"), f"{label}: source_ref", errs)
         _opt_date(o.get("data_fonte"), f"{label}: data_fonte", errs)
         if ex:
-            if o.get("source_ref") is None or o.get("data_fonte") is None:
-                errs.append(f"{label}: fonte esaminata richiede source_ref e data_fonte")
+            undated_ok = o.get("data_fonte") is None and st in ("DA_CONFERMARE", "NON_VERIFICABILE")
+            if o.get("source_ref") is None or (o.get("data_fonte") is None and not undated_ok):
+                errs.append(f"{label}: " + "fonte esaminata richiede source_ref e data_fonte (un documento esaminato senza data ha data_fonte null solo con DA_CONFERMARE o NON_VERIFICABILE e nota che lo dice: i suoi contenuti valgono al massimo DA_CONFERMARE, mai VERIFICATO)")
             if st not in ("VERIFICATO", "DA_CONFERMARE", "NON_VERIFICABILE", "CONFLITTO_FONTI"):
                 errs.append(f"{label}: examined true ma stato {st}: una fonte esaminata dà VERIFICATO (o DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI)")
         elif o.get("data_fonte") is not None:
@@ -298,9 +302,15 @@ def validate(scheda, skills=None):
     if gs in ("MANCANTE", "DA_CONFERMARE", "NON_VERIFICABILE") and gv is not None:
         errs.append(f"giurisdizione_italiana: {gs} richiede value null (la giurisdizione non si presume)")
 
+    # Giurisdizione dichiarata non italiana: la skill non si applica; ruolo e atto possono essere NON_APPLICABILE (con nota),
+    # senza domande operative.
+    na_giur = gs == "NON_APPLICABILE"
+    na_extra = {"NON_APPLICABILE"} if na_giur else set()
     check_meta(ruolo, "ruolo", errs,
-               {"VERIFICATO", "DICHIARATO", "MANCANTE", "DA_CONFERMARE", "CONFLITTO_FONTI", "NON_VERIFICABILE"},
+               {"VERIFICATO", "DICHIARATO", "MANCANTE", "DA_CONFERMARE", "CONFLITTO_FONTI", "NON_VERIFICABILE"} | na_extra,
                ruolo.get("value") is not None)
+    if ruolo.get("status") == "NON_APPLICABILE" and ruolo.get("value") is not None:
+        errs.append("ruolo: NON_APPLICABILE richiede value null (nota che cita la giurisdizione dichiarata)")
     if ruolo.get("value") is not None and ruolo["value"] not in RUOLI:
         errs.append(f"ruolo: value '{ruolo['value']}' non ammesso (ammessi: {', '.join(sorted(RUOLI))} oppure null; altri ruoli: null con DA_CONFERMARE)")
     if ruolo.get("status") == "DA_CONFERMARE" and ruolo.get("value") is not None:
@@ -309,15 +319,15 @@ def validate(scheda, skills=None):
     tv = atto.get("tipo")
     atto_has_value = tv is not None
     check_meta(atto, "atto_ricevuto", errs,
-               {"VERIFICATO", "DICHIARATO", "MANCANTE", "DA_CONFERMARE", "CONFLITTO_FONTI", "NON_VERIFICABILE"},
-               atto_has_value)
+               {"VERIFICATO", "DICHIARATO", "MANCANTE", "DA_CONFERMARE", "CONFLITTO_FONTI", "NON_VERIFICABILE"} | na_extra,
+               atto_has_value, value_needs_value=atto.get("status") != "NON_APPLICABILE")
     if tv is not None and tv not in ATTO_TIPI:
         errs.append(f"atto_ricevuto: tipo '{tv}' non ammesso (ammessi: {', '.join(sorted(ATTO_TIPI))} oppure null)")
     _opt_date(atto.get("data_atto"), "atto_ricevuto: data_atto", errs)
     _opt_date(atto.get("data_ricezione"), "atto_ricevuto: data_ricezione", errs)
     _opt_text(atto.get("canale_ricezione"), "atto_ricevuto: canale_ricezione", errs)
     a_st = atto.get("status")
-    if a_st in ("MANCANTE", "NON_VERIFICABILE", "CONFLITTO_FONTI") and any(
+    if a_st in ("MANCANTE", "NON_VERIFICABILE", "CONFLITTO_FONTI", "NON_APPLICABILE") and any(
             atto.get(k) is not None for k in ("tipo", "data_atto", "data_ricezione")):
         errs.append(f"atto_ricevuto: {a_st} richiede tipo e date null")
     if a_st in ("VERIFICATO", "DICHIARATO") and atto.get("data_atto") is None:
@@ -464,7 +474,11 @@ def validate(scheda, skills=None):
         for it in ids:
             if isinstance(it, dict) and isinstance(it.get("id"), str):
                 targets.setdefault(it["id"], it.get("status"))
-    resolved, qids = set(), set()
+    # Richieste di documenti: un documento citato e non fornito (DICHIARATO o MANCANTE) si può chiedere di incollarlo.
+    for d in docs:
+        if isinstance(d, dict) and isinstance(d.get("id"), str) and d.get("fornito") is False and d.get("status") in ("DICHIARATO", "MANCANTE"):
+            targets[d["id"]] = REQUEST
+    resolved, qids, requests, essential_at = set(), set(), [], []
     for i, q in enumerate(qs, 1):
         lab = f"domanda {i}"
         if not _keys(q, QUESTION_KEYS, lab, errs):
@@ -477,15 +491,24 @@ def validate(scheda, skills=None):
         elif q["text"].count("?") != 1:
             errs.append(f"{lab}: una domanda per voce: esattamente un punto interrogativo (un solo dato)")
         res = q.get("resolves")
+        if res in ESSENTIAL_KEYS and targets.get(res) in ASKABLE:
+            essential_at.append(i)
         if res not in targets:
             errs.append(f"{lab}: resolves deve essere l'id di un dato della scheda (giurisdizione_italiana, ruolo, atto_ricevuto o l'id di una voce)")
-        elif targets[res] not in OPEN:
-            errs.append(f"{lab}: resolves '{res}' ha stato {targets[res]}: la domanda deve riguardare un dato MANCANTE, DA_CONFERMARE o NON_VERIFICABILE")
+        elif targets[res] == REQUEST:
+            requests.append(i)
+            if res in resolved:
+                errs.append(f"{lab}: una domanda per voce: '{res}' è già oggetto di un'altra domanda")
+        elif targets[res] not in ASKABLE:
+            errs.append(f"{lab}: resolves '{res}' ha stato {targets[res]}: la domanda deve riguardare un dato MANCANTE, DA_CONFERMARE, "
+                        "NON_VERIFICABILE o CONFLITTO_FONTI (per esempio quale copia dell'atto fa fede) oppure un documento citato e non fornito")
         elif res in resolved:
             errs.append(f"{lab}: una domanda per voce: '{res}' è già oggetto di un'altra domanda")
         resolved.add(res)
+    if requests and essential_at and min(requests) < max(essential_at):
+        errs.append("questions: priorità ai dati essenziali: le richieste di documenti vengono dopo le domande sui dati essenziali aperti")
     for key, st in (("giurisdizione_italiana", gs), ("ruolo", ruolo.get("status")), ("atto_ricevuto", a_st)):
-        if st in OPEN and key not in resolved:
+        if st in OPEN and key not in resolved and gs != "NON_APPLICABILE":
             errs.append(f"{key}: dato essenziale {st} ma nessuna domanda lo risolve")
 
     # --- rinvii, non coperto, rifiuti ---
