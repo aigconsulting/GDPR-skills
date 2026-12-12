@@ -34,7 +34,7 @@ La scheda è un file JSON validato con `python3 scripts/validate_gdpr_scope_role
 Una voce per categoria: `testo_regolamento`, `linee_guida_comitato`, `normativa_nazionale`, `provvedimenti_autorita`. `id`, `categoria`, `descrizione` (senza numeri di articolo), `riferimento_fonte`, più i campi di fonte. PROPOSTA: non consultata, `riferimento_fonte` null. VERIFICATO: `examined` true, `source_ref`, `data_fonte`, `riferimento_fonte` (qui, e solo qui, i riferimenti compaiono come nella fonte). Con Stato non dichiarato come Italia, le descrizioni non nominano fonti o autorità italiane.
 
 ## Domande, rinvii, rifiuti
-- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (nome di un fatto o id di una voce con dato aperto; mai una voce PROPOSTA). Al massimo 3, almeno min(3, essenziali aperti); Stato membro per primo.
+- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (nome di un fatto o id di una voce con dato aperto; mai un'altra voce PROPOSTA). Al massimo 3, almeno min(3, essenziali aperti); Stato membro per primo. Anche l'id di un documento citato e non fornito o di una fonte PROPOSTA (per chiedere di incollarli) e un dato in CONFLITTO_FONTI (per chiedere quale documento fa fede); sempre al massimo 3, prima le domande sui dati essenziali aperti.
 - `rinvii[]`: `skill` (skill esistente del repo, non questa né l'orchestratore, oppure `cybersecurity-skills/nis2-scope-classifier`), `motivo` (solo testo, niente link).
 - `not_covered[]`: `topic`, `reason`. `refused[]`: `request`, `reason` (qualificazione di ruolo, conclusione sull'ambito, parere, VERIFICATO senza evidenza).
 

@@ -202,7 +202,7 @@ def validate(doc, skills=None):
                 targets.setdefault(it["id"], it.get("status"))
     aliases = {x: "ricezione" for x in ric_ids_events}
     na_state = st_membro == "NON_APPLICABILE"
-    vc.check_questions(doc["questions"], targets, [] if na_state else ["stato_membro", "richieste", "ricezione"], errs, aliases=aliases)
+    vc.check_questions(doc["questions"], targets, [] if na_state else ["stato_membro", "richieste", "ricezione"], errs, aliases=aliases, doc=doc)
     vc.check_aux(doc, allowed_rinvii, SELF, errs)
     vc.check_state_names(doc["stato_membro"].get("value"),
                          [(f"fonte {i}: descrizione", f.get("descrizione")) for i, f in enumerate(doc["fonti_da_consultare"], 1) if isinstance(f, dict)],

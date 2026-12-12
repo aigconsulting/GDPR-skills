@@ -35,7 +35,7 @@ Campi di fonte: `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti
 Almeno una voce per categoria, anche più voci per categoria: `testo_regolamento`, `atto_nazionale`, `atti_settoriali`, `provvedimenti_autorita`. `id`, `categoria`, `descrizione` (categoria o documento da consultare, senza numeri di articolo e senza dire che cosa prevede), `riferimento_fonte`, più i campi di fonte. PROPOSTA: non consultata, `riferimento_fonte` null. VERIFICATO: `examined` true, `source_ref`, `data_fonte`, `riferimento_fonte`.
 
 ## Domande, rinvii, rifiuti
-- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (`stato_membro`, `ambiti`, `procedimento_autorita_dichiarato`, `<id ambito>.fatto`, o l'id di una fonte; solo dati aperti).
+- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (`stato_membro`, `ambiti`, `procedimento_autorita_dichiarato`, `<id ambito>.fatto`, o l'id di una fonte; solo dati aperti). Anche l'id di un documento citato e non fornito o di una fonte PROPOSTA (per chiedere di incollarli) e un dato in CONFLITTO_FONTI (per chiedere quale documento fa fede); sempre al massimo 3, prima le domande sui dati essenziali aperti.
 - `rinvii[]`: `skill` (skill esistente del repo, non questa né l'orchestratore), `motivo` (solo testo, niente link, almeno 15 caratteri).
 - `not_covered[]`: `topic`, `reason`. `refused[]`: `request`, `reason` (contenuto di una norma a memoria, giudizio di conformità, parere, garanzia, VERIFICATO senza evidenza). Motivi neutri: «l'utente chiede il contenuto della norma a memoria: rifiutato».
 

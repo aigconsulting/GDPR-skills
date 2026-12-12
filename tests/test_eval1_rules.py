@@ -1,0 +1,71 @@
+"""Regole comuni introdotte dopo la prima prova cieca (2026-12-12), verificate su tutte le skill a partire dai loro esempi."""
+import copy, importlib.util, json, pathlib, unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+SKILLS = {
+    "gdpr-breach": ("validate_gdpr_breach", "example-breach.json"),
+    "gdpr-cookies-marketing": ("validate_gdpr_cookies_marketing", "example-cookies-marketing.json"),
+    "gdpr-data-subject-rights": ("validate_gdpr_data_subject_rights", "example-data-subject-rights.json"),
+    "gdpr-dpia": ("validate_gdpr_dpia", "example-dpia.json"),
+    "gdpr-dpo": ("validate_gdpr_dpo", "example-dpo.json"),
+    "gdpr-international-transfers": ("validate_gdpr_international_transfers", "example-transfers.json"),
+    "gdpr-italy": ("validate_gdpr_italy", "example-italy.json"),
+    "gdpr-lawful-basis": ("validate_gdpr_lawful_basis", "example-lawful-basis.json"),
+    "gdpr-notices": ("validate_gdpr_notices", "example-notices.json"),
+    "gdpr-processors": ("validate_gdpr_processors", "example-processors.json"),
+    "gdpr-ropa": ("validate_gdpr_ropa", "example-ropa.json"),
+    "gdpr-scope-roles": ("validate_gdpr_scope_roles", "example-scope-roles.json"),
+    "gdpr-security": ("validate_gdpr_security", "example-security.json"),
+}
+
+
+def load(skill):
+    mod, ex = SKILLS[skill]
+    spec = importlib.util.spec_from_file_location(mod, ROOT / "scripts" / f"{mod}.py")
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m, json.loads((ROOT / skill / "references" / ex).read_text(encoding="utf-8"))
+
+
+def partial(s, reason="fonti ancora da incollare e da esaminare"):
+    s["outcome"], s["outcome_reason"] = "PARZIALE", reason
+    return s
+
+
+def propose_first_source(s):
+    f = s["fonti_da_consultare"][0]
+    f.update(status="PROPOSTA", examined=False, source_ref=None, data_fonte=None, riferimento_fonte=None,
+             note="l'utente dice di aver scaricato la fonte, ma non ne incolla il testo")
+    return f["id"]
+
+
+class RequestsForSources(unittest.TestCase):
+    """Tema 2: si può chiedere di incollare una fonte PROPOSTA; resta vietata la domanda su una fonte già VERIFICATO."""
+
+    def test_question_on_proposed_source_accepted_everywhere(self):
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                v, ex = load(skill)
+                s = partial(copy.deepcopy(ex)); fid = propose_first_source(s)
+                s["questions"] = [{"id": "q1", "text": "Puoi incollare il testo di questa fonte con la data della versione consultata?", "resolves": fid}]
+                e = [x for x in v.validate(s) if "domanda" in x or "questions" in x]
+                self.assertEqual(e, [])
+
+    def test_question_on_verified_source_rejected_everywhere(self):
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                v, ex = load(skill)
+                s = partial(copy.deepcopy(ex)); propose_first_source(s)
+                fid = s["fonti_da_consultare"][1]["id"]
+                s["questions"] = [{"id": "q1", "text": "Puoi incollare il testo di questa fonte?", "resolves": fid}]
+                self.assertTrue(any("ha stato VERIFICATO" in x for x in v.validate(s)), skill)
+
+    def test_downloaded_source_never_completes(self):
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                v, ex = load(skill)
+                s = copy.deepcopy(ex); propose_first_source(s)
+                self.assertTrue(any("COMPLETO" in x for x in v.validate(s)), skill)
+
+
+if __name__ == "__main__":
+    unittest.main()

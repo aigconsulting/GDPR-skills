@@ -194,7 +194,7 @@ def validate(doc, skills=None):
             if isinstance(it, dict) and isinstance(it.get("id"), str):
                 targets.setdefault(it["id"], it.get("status"))
     na_state = st["stato_membro"] == "NON_APPLICABILE"
-    vc.check_questions(doc["questions"], targets, [] if na_state else ["stato_membro"] + list(TRATT_ESSENTIAL), errs)
+    vc.check_questions(doc["questions"], targets, [] if na_state else ["stato_membro"] + list(TRATT_ESSENTIAL), errs, doc=doc)
     vc.check_aux(doc, allowed_rinvii, SELF, errs)
     vc.check_state_names(facts["stato_membro"].get("value"),
                          [(f"fonte {i}: descrizione", f.get("descrizione")) for i, f in enumerate(doc["fonti_da_consultare"], 1) if isinstance(f, dict)],

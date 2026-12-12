@@ -413,6 +413,30 @@ class Validator(unittest.TestCase):
         e = self.errs(s)
         self.assertTrue(any("massimo 3" in x for x in e), e)
 
+    def test_question_asking_to_paste_a_cited_document(self):
+        s = partial(base())
+        s["documenti"][0].update(fornito=False, status="DICHIARATO", examined=False, source_ref=None, data_fonte=None, note=NOTE)
+        s["questions"] = [q("q1", "Puoi incollare il registro indicato dall'atto?", "doc1")]
+        self.assertValid(s)
+        s["questions"] = [q("q1", "Puoi incollare l'informativa già esaminata?", "doc2")]
+        self.assertRejected(s, "ha stato VERIFICATO")
+        s["ruolo"].update(status="MANCANTE", value=None, note=None)
+        s["questions"] = [q("q1", "Puoi incollare il registro indicato dall'atto?", "doc1"),
+                          q("q2", "Siete titolari o responsabili del trattamento?", "ruolo")]
+        self.assertRejected(s, "priorità ai dati essenziali")
+        s["questions"].reverse()
+        self.assertValid(s)
+
+    def test_question_on_conflicting_act_copies(self):
+        s = base()
+        s["outcome"], s["outcome_reason"] = "BLOCCATO_DA_FONTI", "due copie dell'atto riportano date diverse: quale fa fede?"
+        s["atto_ricevuto"].update(status="CONFLITTO_FONTI", data_atto=None, data_ricezione=None, examined=True,
+                                  fonti=[{"source_ref": "copia PEC dell'atto", "examined": True, "data_fonte": "2026-11-18", "riportato": "data dell'atto 18 novembre"},
+                                         {"source_ref": "copia cartacea dell'atto", "examined": True, "data_fonte": "2026-11-19", "riportato": "data dell'atto 19 novembre"}])
+        s["questions"] = [q("q1", "Quale delle due copie dell'atto fa fede?", "atto_ricevuto")]
+        e = [x for x in self.errs(s) if "resolves" in x or "domanda" in x]
+        self.assertEqual(e, [])
+
     # rinvii
     def test_referrals(self):
         s = base(); s["rinvii"] = [{"skill": "gdpr-inventata", "motivo": "Motivo reale e abbastanza lungo."}]

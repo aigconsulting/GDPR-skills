@@ -6,7 +6,7 @@ Non è un comando: è importato dai validatori delle schede (validate_*.py di qu
 stato ed evidenza (VERIFICATO solo con fonte esaminata e datata; DICHIARATO con riferimento;
 CONFLITTO_FONTI con almeno due fonti documentali distinte), il controllo dei riferimenti a
 `fonti_da_consultare`, le domande (da min(3, dati essenziali aperti) a 3, una per dato aperto, anche sull'id di una voce che compone un essenziale; `resolves`
-solo un dato aperto, mai una voce PROPOSTA), rinvii/non coperto/rifiuti e
+un dato aperto o in conflitto, un documento citato e non fornito o una fonte PROPOSTA da incollare, mai un'altra voce PROPOSTA; prima gli essenziali), rinvii/non coperto/rifiuti e
 il rifiuto di campi e formule di conclusione, parere, punteggio, importo, soglia, norma o termine
 citati a memoria, il rifiuto di dati personali di persone fisiche (email, telefono, codice fiscale),
 la data della fonte (completa per VERIFICATO; parziale solo con DA_CONFERMARE), il rifiuto di VERIFICATO
@@ -443,24 +443,60 @@ def check_derived(it, label, errs, by_id, allowed_status, origins):
         errs.append(f"{label}: MANCANTE richiede riferimento_fonte null")
 
 
-def check_questions(qs, targets, essentials, errs, aliases=None):
+REQUEST = "RICHIESTA_DOCUMENTO"  # pseudo-stato interno: documento citato e non fornito, o fonte PROPOSTA, che una domanda chiede di incollare
+
+
+def _dicts(node):
+    if isinstance(node, dict):
+        yield node
+        for v in node.values():
+            yield from _dicts(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _dicts(v)
+
+
+def requestable_ids(doc):
+    """Id che una domanda può chiedere di incollare: le fonti PROPOSTA di `fonti_da_consultare` e i documenti citati e
+    non forniti (qualunque voce con `fornito` false e stato DICHIARATO o MANCANTE)."""
+    out = set()
+    if not isinstance(doc, dict):
+        return out
+    for f in doc.get("fonti_da_consultare") or []:
+        if isinstance(f, dict) and f.get("status") == "PROPOSTA" and isinstance(f.get("id"), str):
+            out.add(f["id"])
+    for d in _dicts(doc):
+        if d.get("fornito") is False and d.get("status") in ("DICHIARATO", "MANCANTE") and isinstance(d.get("id"), str):
+            out.add(d["id"])
+    return out
+
+
+def check_questions(qs, targets, essentials, errs, aliases=None, doc=None):
     """targets: {nome del campo o id della voce: stato}; essentials: dati essenziali.
-    Regole: una domanda per dato aperto (un solo punto interrogativo); `resolves` solo un dato aperto
-    (MANCANTE, DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI), mai una voce PROPOSTA o già nota;
+    Regole: una domanda per dato aperto (un solo punto interrogativo); `resolves` un dato aperto
+    (MANCANTE, DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI), mai una voce già nota né una voce PROPOSTA che non sia una fonte;
     massimo 3 domande; minimo min(3, dati essenziali aperti): se gli essenziali aperti sono N, almeno min(3, N)
     domande li risolvono (nessuna domanda obbligatoria se non ce ne sono).
     aliases: {id di una voce: dato essenziale}: una domanda sull'id di una voce aperta (per esempio l'evento di
-    rilevamento da confermare, un'attività dubbia) vale come domanda sul dato essenziale che la voce compone."""
+    rilevamento da confermare, un'attività dubbia) vale come domanda sul dato essenziale che la voce compone.
+    doc: la scheda; se data, `resolves` può essere anche l'id di un documento citato e non fornito o di una fonte PROPOSTA
+    (richiesta di incollarli, vedi requestable_ids) e, come ogni dato in CONFLITTO_FONTI, la domanda su quale documento fa
+    fede. Priorità ai dati essenziali: una richiesta di documento o di fonte non precede una domanda su un essenziale aperto."""
+    targets = dict(targets)
+    for rid in requestable_ids(doc):
+        targets[rid] = REQUEST
     if not isinstance(qs, list):
         errs.append("questions: atteso elenco")
         return
     if len(qs) > MAX_QUESTIONS:
         errs.append(f"questions: massimo {MAX_QUESTIONS} domande per volta (trovate {len(qs)})")
-    resolved, qids = set(), set()
+    resolved, qids, requests, essential_at = set(), set(), [], []
     for i, q in enumerate(qs, 1):
         lab = f"domanda {i}"
         if not keys_exact(q, QUESTION_KEYS, lab, errs):
             continue
+        if (aliases or {}).get(q.get("resolves"), q.get("resolves")) in essentials and targets.get(q.get("resolves")) in ASKABLE:
+            essential_at.append(i)
         if is_placeholder(q.get("id")) or q.get("id") in qids:
             errs.append(f"{lab}: id reale e univoco richiesto")
         qids.add(q.get("id"))
@@ -470,15 +506,20 @@ def check_questions(qs, targets, essentials, errs, aliases=None):
             errs.append(f"{lab}: una domanda per voce: esattamente un punto interrogativo (un solo dato)")
         res = q.get("resolves")
         if res not in targets:
-            askable = sorted(k for k, v in targets.items() if v in ASKABLE and isinstance(k, str))
+            askable = sorted(k for k, v in targets.items() if (v in ASKABLE or v == REQUEST) and isinstance(k, str))
             errs.append(f"{lab}: resolves deve essere l'id di un dato della scheda (o il nome di un campo): '{res}' non lo è "
                         f"(dati aperti ammessi: {', '.join(askable) or 'nessuno'})")
+        elif targets[res] == REQUEST:
+            if res in resolved:
+                errs.append(f"{lab}: una domanda per voce: '{res}' è già oggetto di un'altra domanda")
+            requests.append(i)
         elif targets[res] == "PROPOSTA":
-            errs.append(f"{lab}: resolves '{res}' ha stato PROPOSTA, non è un dato aperto: per chiedere all'utente di incollare una fonte "
-                        "o un documento non fornito, la voce di lavoro è MANCANTE (documento atteso, non fornito) oppure la domanda "
-                        "riguarda il dato aperto che quel documento sbloccherebbe")
+            errs.append(f"{lab}: resolves '{res}' ha stato PROPOSTA, non è un dato aperto: si può chiedere di incollare una fonte PROPOSTA "
+                        "(fonti_da_consultare) o un documento citato e non fornito (fornito false), non una voce proposta dalla skill; "
+                        "altrimenti la domanda riguarda il dato aperto che quel documento sbloccherebbe")
         elif targets[res] not in ASKABLE:
-            errs.append(f"{lab}: resolves '{res}' ha stato {targets[res]}: la domanda deve riguardare un dato MANCANTE, DA_CONFERMARE, NON_VERIFICABILE o CONFLITTO_FONTI")
+            errs.append(f"{lab}: resolves '{res}' ha stato {targets[res]}: la domanda deve riguardare un dato MANCANTE, DA_CONFERMARE, NON_VERIFICABILE o "
+                        "CONFLITTO_FONTI, un documento citato e non fornito o una fonte PROPOSTA")
         elif res in resolved:
             errs.append(f"{lab}: una domanda per voce: '{res}' è già oggetto di un'altra domanda")
         resolved.add(res)
@@ -487,6 +528,8 @@ def check_questions(qs, targets, essentials, errs, aliases=None):
         if first != "stato_membro":
             errs.append("questions: lo Stato membro è aperto: la prima domanda deve riguardarlo (resolves stato_membro); "
                         "poi i dati che sbloccano più sezioni, poi gli altri")
+    if requests and essential_at and min(requests) < max(essential_at):
+        errs.append("questions: priorità ai dati essenziali: le richieste di documenti o di fonti vengono dopo le domande sui dati essenziali aperti")
     open_essentials = [k for k in essentials if targets.get(k) in ASKABLE]
     need = min(MAX_QUESTIONS, len(open_essentials))
     resolved_essentials = {(aliases or {}).get(r, r) for r in resolved}

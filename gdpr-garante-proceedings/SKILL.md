@@ -16,7 +16,7 @@ Minimi (tutti null-friendly: ciò che l'utente non fornisce è `null`, mai un se
 - giurisdizione (`giurisdizione_italiana`): dichiarata dall'utente, mai presunta dalla sede, dalla lingua, dal nome dell'ente o dal fatto che l'atto «venga dal Garante»;
 - ruolo (`titolare` o `responsabile`): dichiarato, mai assegnato dalla skill (se l'utente descrive contitolarità o ruoli incerti: `null` con DA_CONFERMARE e rinvio a `gdpr-scope-roles`);
 - documenti già disponibili: elenco dichiarato, con indicazione di quali sono stati forniti e quindi esaminabili.
-Chiedere al massimo 3 domande, una per dato (un solo punto interrogativo), solo per i dati essenziali aperti.
+Chiedere al massimo 3 domande, una per dato (un solo punto interrogativo), per i dati essenziali aperti (giurisdizione, ruolo, atto); `resolves` è il nome del dato o l'id di una voce aperta. Domande che sbloccano la scheda: `resolves` può essere anche (a) l'id di un documento citato e non fornito (`fornito` false, DICHIARATO o MANCANTE), per chiedere di incollarlo; (b) l'id di una fonte PROPOSTA, per chiedere di incollarne il testo con la data della versione consultata; (c) un dato in CONFLITTO_FONTI, per chiedere quale documento fa fede. Mai un'altra voce PROPOSTA (promemoria della skill). Sempre al massimo 3 domande, con priorità ai dati essenziali: le richieste di documenti o di fonti vengono dopo le domande sui dati essenziali aperti.
 
 ## Procedura
 1. Verificare il prerequisito `giurisdizione_italiana`: se è null → MANCANTE e domanda; se l'utente dichiara un'altra giurisdizione → `value` false, NON_APPLICABILE con nota che cita il messaggio, esito PARZIALE e nessuna sezione operativa.

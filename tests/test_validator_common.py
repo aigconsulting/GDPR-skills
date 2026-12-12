@@ -193,11 +193,33 @@ class QuestionPriority(unittest.TestCase):
         for st in ("MANCANTE", "DA_CONFERMARE", "NON_VERIFICABILE", "CONFLITTO_FONTI"):
             self.assertEqual(run("f1", st), [], st)
         e = run("f1", "PROPOSTA")
-        self.assertTrue(any("ha stato PROPOSTA" in x and "MANCANTE" in x for x in e), e)
+        self.assertTrue(any("ha stato PROPOSTA" in x and "fonte PROPOSTA" in x for x in e), e)
         for st in ("VERIFICATO", "DICHIARATO", "NON_APPLICABILE"):
             self.assertTrue(any("la domanda deve riguardare un dato" in x for x in run("f1", st)), st)
         e = run("zz", "MANCANTE")
         self.assertTrue(any("resolves deve essere l'id di un dato" in x and "dati aperti ammessi: f1" in x for x in e), e)
+
+    def test_requests_for_documents_and_sources(self):
+        doc = {"fonti_da_consultare": [{"id": "f1", "status": "PROPOSTA"}, {"id": "f2", "status": "VERIFICATO"}],
+               "documenti": [{"id": "d1", "fornito": False, "status": "DICHIARATO"}, {"id": "d2", "fornito": True, "status": "VERIFICATO"},
+                             {"id": "d3", "fornito": False, "status": "PROPOSTA"}],
+               "conflitti": [{"id": "c1", "status": "CONFLITTO_FONTI"}]}
+        self.assertEqual(vc.requestable_ids(doc), {"f1", "d1"})
+        t = {"stato_membro": "DICHIARATO", "f1": "PROPOSTA", "f2": "VERIFICATO", "d1": "DICHIARATO", "d2": "VERIFICATO",
+             "d3": "PROPOSTA", "c1": "CONFLITTO_FONTI", "settore": "MANCANTE"}
+        def run(res, essentials=()):
+            errs = []
+            vc.check_questions([self.q(f"q{i}", r) for i, r in enumerate(res)], t, list(essentials), errs, doc=doc)
+            return errs
+        self.assertEqual(run(["f1", "d1", "c1"]), [])                   # fonte PROPOSTA, documento non fornito, conflitto: ammessi
+        self.assertTrue(any("ha stato PROPOSTA" in x for x in run(["d3"])))  # voce proposta dalla skill: rifiutata
+        self.assertTrue(any("ha stato VERIFICATO" in x for x in run(["d2"])))
+        self.assertTrue(any("ha stato VERIFICATO" in x for x in run(["f2"])))
+        self.assertEqual(run(["settore", "d1"], ["settore"]), [])       # prima l'essenziale aperto, poi la richiesta
+        self.assertTrue(any("priorità ai dati essenziali" in x for x in run(["d1", "settore"], ["settore"])))
+        self.assertTrue(any("massimo 3" in x for x in run(["f1", "d1", "c1", "settore"])))
+        errs = []; vc.check_questions([self.q("q1", "f1")], t, [], errs)  # senza scheda: fonte PROPOSTA non richiedibile
+        self.assertTrue(any("ha stato PROPOSTA" in x for x in errs), errs)
 
     def test_question_cap_and_floor(self):
         t = {"stato_membro": "DICHIARATO", "a": "MANCANTE", "b": "MANCANTE", "c": "MANCANTE", "d": "MANCANTE"}

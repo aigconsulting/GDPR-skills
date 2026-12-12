@@ -376,11 +376,22 @@ class Validator(unittest.TestCase):
         s["questions"] = [q("q1", "Il soggetto ha uno stabilimento nell'Unione?", "stabilimento_ue")]
         self.assertValid(s)
 
-    def test_question_on_proposed_source_rejected(self):
+    def test_question_asking_to_paste_a_proposed_source_accepted(self):
         s = partial(base()); f = s["fonti_da_consultare"][0]
         f.update(status="PROPOSTA", examined=False, source_ref=None, data_fonte=None, riferimento_fonte=None)
-        s["questions"] = [q("q1", "Puoi incollare il testo del regolamento?", "f1")]
-        self.assertRejected(s, "ha stato PROPOSTA")
+        s["questions"] = [q("q1", "Puoi incollare il testo del regolamento con la data della versione consultata?", "f1")]
+        self.assertValid(s)
+
+    def test_request_for_a_source_before_an_open_essential_rejected(self):
+        s = partial(base()); f = s["fonti_da_consultare"][0]
+        f.update(status="PROPOSTA", examined=False, source_ref=None, data_fonte=None, riferimento_fonte=None)
+        s["outcome"], s["outcome_reason"] = "BLOCCATO_DA_DATI", "trattamento non indicato dall'utente: perimetro ignoto"
+        missing(s["trattamento"])
+        s["questions"] = [q("q1", "Puoi incollare il testo del regolamento?", "f1"),
+                          q("q2", "Quale trattamento vuoi analizzare?", "trattamento")]
+        self.assertRejected(s, "priorità ai dati essenziali")
+        s["questions"].reverse()
+        self.assertEqual([x for x in self.errs(s) if "priorità" in x or "resolves" in x], [])
 
     def test_referrals(self):
         s = base(); s["rinvii"][0]["skill"] = "gdpr-inesistente"

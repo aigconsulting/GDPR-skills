@@ -126,7 +126,7 @@ def validate(doc, skills=None):
                 targets.setdefault(it["id"], it.get("status"))
     dp = facts["dati_personali"]
     na_data = st["dati_personali"] in vc.KNOWN and dp.get("value") is False
-    vc.check_questions(doc["questions"], targets, [] if na_data else list(ESSENZIALI), errs)
+    vc.check_questions(doc["questions"], targets, [] if na_data else list(ESSENZIALI), errs, doc=doc)
     vc.check_aux(doc, allowed_rinvii, SELF, errs)
     vc.check_state_names(facts["stato_membro"].get("value"),
                          [(f"fonte {i}: descrizione", f.get("descrizione")) for i, f in enumerate(doc["fonti_da_consultare"], 1) if isinstance(f, dict)],

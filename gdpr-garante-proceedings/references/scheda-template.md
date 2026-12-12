@@ -44,7 +44,7 @@ La scheda è un file JSON validato con `python3 scripts/validate_garante_proceed
 
 ## Domande, rinvii, rifiuti
 
-- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (`giurisdizione_italiana`, `ruolo`, `atto_ricevuto` o l'id di una voce con stato MANCANTE, DA_CONFERMARE o NON_VERIFICABILE). Ogni dato essenziale aperto (giurisdizione, ruolo, atto) ha la sua domanda.
+- `questions[]`: `id`, `text` (un solo punto interrogativo), `resolves` (`giurisdizione_italiana`, `ruolo`, `atto_ricevuto` o l'id di una voce con stato MANCANTE, DA_CONFERMARE, NON_VERIFICABILE o CONFLITTO_FONTI). Ogni dato essenziale aperto (giurisdizione, ruolo, atto) ha la sua domanda. Anche l'id di un documento citato e non fornito o di una fonte PROPOSTA (per chiedere di incollarli) e un dato in CONFLITTO_FONTI (per chiedere quale documento fa fede); sempre al massimo 3, prima le domande sui dati essenziali aperti.
 - `rinvii[]`: `skill` (skill esistente del repo, non questa né l'orchestratore), `motivo` (solo testo, senza link né percorsi).
 - `not_covered[]`: `topic`, `reason`. `refused[]`: `request` (citata tra virgolette o come «richiesta di…»), `reason` (senza concludere).
 

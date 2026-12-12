@@ -230,7 +230,7 @@ def validate(doc, skills=None):
     na_data = st["dati_personali_coinvolti"] in vc.KNOWN and dp.get("value") is False
     aliases = {c["id"]: "cronologia" for c in cr if c.get("evento") == "rilevamento" and isinstance(c.get("id"), str)}
     vc.check_questions(doc["questions"], targets,
-                       [] if na_data else ["stato_membro", "cronologia", "dati_personali_coinvolti", "ruolo"], errs, aliases=aliases)
+                       [] if na_data else ["stato_membro", "cronologia", "dati_personali_coinvolti", "ruolo"], errs, aliases=aliases, doc=doc)
     vc.check_aux(doc, allowed_rinvii, SELF, errs)
     vc.check_state_names(facts["stato_membro"].get("value"),
                          [(f"fonte {i}: descrizione", f.get("descrizione")) for i, f in enumerate(doc["fonti_da_consultare"], 1) if isinstance(f, dict)] +

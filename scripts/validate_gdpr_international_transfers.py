@@ -175,7 +175,7 @@ def validate(doc, skills=None):
             if isinstance(it, dict) and isinstance(it.get("id"), str):
                 targets.setdefault(it["id"], it.get("status"))
     na_questions = [] if na_state else ["stato_membro", "trasferimenti"]
-    vc.check_questions(doc["questions"], targets, na_questions, errs)
+    vc.check_questions(doc["questions"], targets, na_questions, errs, doc=doc)
     vc.check_aux(doc, allowed_rinvii, SELF, errs)
     vc.check_state_names(doc["stato_membro"].get("value"),
                          [(f"fonte {i}: descrizione", f.get("descrizione")) for i, f in enumerate(doc["fonti_da_consultare"], 1) if isinstance(f, dict)] +
