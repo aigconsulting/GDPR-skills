@@ -64,7 +64,31 @@ ASSERTIVE = [
 # stessa consiglia o raccomanda («si consiglia», «consigliamo», «ti consiglio», «raccomando»…).
 ADVICE_NOUN_RE = re.compile(r"\b(?:un|uno|una|il|lo|la|le|i|dei|delle|del|della|di|sul|sulla|su|per|alla|richiest[ae]|chiede)\s+"
                             r"(?:consigli|consiglio|raccomandazion[ei])\b"
-                            r"|^\s*(?:consiglio|consigli)\s+(?:su|sul|sulla|sui|sugli|per)\b", re.I)
+                            r"|^\s*(?:consiglio|consigli)\s+(?:su|sul|sulla|sui|sugli|per)\b"
+                            r"|\b(?:scelt\w+|selezion\w+|indicazion\w+|parer\w+|valutazion\w+|suggeriment\w+)\s+(?:e|o|ed)\s+"
+                            r"(?:consigli|consiglio|raccomandazion[ei])\b", re.I)
+# Domande all'utente: «deve/devono» ammessi solo con un verbo che chiede il perimetro della scheda («Quale trattamento
+# deve essere valutato?», «Quale sistema deve coprire la scheda?»), e mai se la domanda nomina notifiche, comunicazioni,
+# nomine, designazioni, obblighi o sanzioni. Le altre formule (dovete, bisogna, occorre…) restano rifiutate anche nelle domande.
+QUESTION_SCOPE_MODAL_RE = re.compile(r"\b(?:deve|devono)\s+(?:essere\s+)?(?:coprire|riguardare|includere|comprendere|considerare|"
+                                     r"esaminare|descrivere|valutat\w+|considerat\w+|inclus\w+|esaminat\w+|descritt\w+|"
+                                     r"analizzat\w+|copert\w+)\b", re.I)
+QUESTION_DUTY_RE = re.compile(r"\b(notific\w+|comunic\w+|nomin\w+|design\w+|obblig\w+|dovut\w+|necessari\w+|sanzion\w+|"
+                              r"tenut\w+|richiest\w+ dalla legge)\b", re.I)
+# Motivi di rinvio: il NOME del tema («valutazione dell'adeguatezza delle misure: se ne occupa la skill…») è ammesso;
+# restano rifiutati i giudizi («le misure sono adeguate», «misure adeguate»).
+TOPIC_NAME_RE = re.compile(r"\b(?:valutazion\w+|verific\w+|giudizi\w+|analisi|tema|esame|domand\w+|richiest\w+)\s+"
+                           r"(?:dell'|della|delle|sull'|sulla|sulle|di|d')\s*(?:in)?(?:adeguatezza|conformità|idoneità|sufficienza)\b", re.I)
+
+
+def _is_question(path):
+    return re.fullmatch(r"/questions\[\d+\]/text", path) is not None
+
+
+def _is_referral_reason(path):
+    return re.fullmatch(r"/rinvii\[\d+\]/motivo", path) is not None
+
+
 # Parole di giudizio: vietate nei testi della scheda, esclusi richiesta citata e motivi di rifiuto o di non copertura.
 JUDGEMENT_WORDS = [r"\b(in)?adegua(t\w+|tezza)\b", r"\b(in)?sufficien\w+", r"\bcaren\w+", r"\b(in)?idone\w+",
                    r"\bconform\w+", r"\bcompliant\b", r"\bin regola\b", r"\bgarantit\w+\b|\bgarantisc\w+"]
@@ -81,6 +105,10 @@ PERSONAL_RE = [
 INDEX_ONLY_RE = re.compile(r"\b(solo|soltanto|esclusivamente|unicamente|limitat\w+\s+(a|all'|alla|al))\b[^.;:]{0,60}"
                            r"\b(intestazion\w*|indic[ei]|sommari\w*|frontespizio|copertina|titolo)\b", re.I)
 INDEX_REF_RE = re.compile(r"\b(intestazion\w*|indic[ei]|sommari\w*|frontespizio)\b", re.I)
+# Un punto preciso del testo letto (punto 5, sezione 3, clausola 2, pagina 4, par. 5.2): con questo, nominare anche
+# l'intestazione o l'indice non rende il riferimento «solo indice».
+TEXT_POINT_RE = re.compile(r"\b(punt[oi]|sezion[ei]|clausol[ae]|paragraf[oi]|par\.|articol[oi]|art\.|pagin[ae]|pag\.|righ[ea]|"
+                           r"colonn[ae]|capitol[oi]|allegat[oi])\s*\d|§\s*\d", re.I)
 # Nomi di fonti e autorità italiane: ammessi solo se lo Stato membro dichiarato è l'Italia.
 IT_NAMES_RE = re.compile(r"\b(normattiva|garante per la protezione dei dati personali|garante privacy|garante|codice privacy|acn|agid|gazzetta ufficiale|csirt italia|agenzia per la cybersicurezza nazionale)\b", re.I)
 TERM_RE = re.compile(r"\b\d+\s*(ore|ora|giorni|giorno|mesi|mese|settimane|settimana|h)\b", re.I)
@@ -93,8 +121,12 @@ WHEN_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2}
 MESI = ("gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre",
         "novembre", "dicembre")
 # Data citata in source_ref: del MESSAGGIO dell'utente (vietata come data_fonte) o del DOCUMENTO (ammessa).
-MESSAGE_MARK_RE = re.compile(r"\b(messagg\w+|chat|conversazion\w+|incollat\w+|inviat\w+|scritt\w+|ricevut\w+|e-?mail|pec)\b", re.I)
+# «inviata il», «ricevuta il», «scritta il» sono la data propria di un documento (una comunicazione inviata, una PEC ricevuta):
+# marcano il messaggio solo se riferiti alla chat («scritto in chat il…»); «incollato il…» è sempre la data in cui l'utente incolla.
+MESSAGE_MARK_RE = re.compile(r"\b(messagg\w+|chat|conversazion\w+|incollat\w+\s+(?:il|in data|oggi)\b|"
+                             r"(?:inviat|scritt|ricevut)\w*\s+(?:in|nella|nel)\s+(?:chat|conversazione|messaggio))", re.I)
 DOC_MARK_RE = re.compile(r"\b(stampat\w+|aggiornat\w+|datat\w+|redatt\w+|approvat\w+|emess\w+|generat\w+|depositat\w+|firmat\w+|"
+                         r"inviat\w+|ricevut\w+|spedit\w+|protocollat\w+|scritt\w+|"
                          r"versione|revisione|rev\.|edizione|del documento|dell'estratto)\b", re.I)
 
 
@@ -205,7 +237,9 @@ def _is_source_text(path):
     return path.rsplit("/", 1)[-1] in SOURCE_TEXT_KEYS
 
 
-def check_forbidden(doc, extra_key_parts=(), extra_assertive=(), extra_words=(), extra_exact=()):
+def check_forbidden(doc, extra_key_parts=(), extra_assertive=(), extra_words=(), extra_exact=(), source_attributed=()):
+    """`source_attributed`: formule della skill (per esempio la qualifica di ruolo) ammesse in `riportato`, dove la scheda
+    cita ciò che dice una fonte in conflitto: sono attribuite al documento, non sono una conclusione della skill."""
     errs = []
     key_parts = FORBIDDEN_KEY_PARTS + tuple(extra_key_parts)
     exact = FORBIDDEN_KEYS_EXACT | set(extra_exact)
@@ -223,9 +257,15 @@ def check_forbidden(doc, extra_key_parts=(), extra_assertive=(), extra_words=(),
             continue
         refusal = _is_refusal_text(path)
         s_assert = ADVICE_NOUN_RE.sub(" ", s) if refusal else s
-        hit = next((rx for rx in assertive if re.search(rx, s_assert, re.I)), None)
+        if _is_question(path) and not QUESTION_DUTY_RE.search(s):
+            s_assert = QUESTION_SCOPE_MODAL_RE.sub(" ", s_assert)
+        rules = assertive
+        if path.rsplit("/", 1)[-1] == "riportato" and source_attributed:
+            rules = [rx for rx in assertive if rx not in source_attributed]
+        hit = next((rx for rx in rules if re.search(rx, s_assert, re.I)), None)
         if hit is None and not refusal:
-            hit = next((rx for rx in words if re.search(rx, s, re.I)), None)
+            s_words = TOPIC_NAME_RE.sub(" ", s) if _is_referral_reason(path) else s
+            hit = next((rx for rx in words if re.search(rx, s_words, re.I)), None)
         if hit:
             errs.append(f"formula di conclusione, parere, punteggio, importo o soglia non ammessa in {path}: '{s[:60]}'")
             continue
@@ -344,8 +384,9 @@ def check_not_index_only(texts, label, errs):
         if INDEX_ONLY_RE.search(t):
             errs.append(f"{label}: {field} dichiara solo intestazione, indice o sommario: non basta per VERIFICATO sul contenuto "
                         "(usare DA_CONFERMARE o DICHIARATO con nota)")
-        elif field == "source_ref" and INDEX_REF_RE.search(t):
-            errs.append(f"{label}: source_ref rimanda a intestazione, indice o sommario: VERIFICATO richiede il testo letto")
+        elif field == "source_ref" and INDEX_REF_RE.search(t) and not TEXT_POINT_RE.search(t):
+            errs.append(f"{label}: source_ref rimanda a intestazione, indice o sommario senza un punto preciso del testo letto "
+                        "(punto, sezione, clausola, pagina con il numero): VERIFICATO richiede il testo letto")
 
 
 def check_state_names(stato_value, texts, errs):

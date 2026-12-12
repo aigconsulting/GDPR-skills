@@ -1,7 +1,9 @@
 """Regole comuni introdotte dopo la prima prova cieca (2026-12-12), verificate su tutte le skill a partire dai loro esempi."""
-import copy, importlib.util, json, pathlib, unittest
+import copy, importlib.util, json, pathlib, sys, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import validator_common as vc
 SKILLS = {
     "gdpr-breach": ("validate_gdpr_breach", "example-breach.json"),
     "gdpr-cookies-marketing": ("validate_gdpr_cookies_marketing", "example-cookies-marketing.json"),
@@ -87,6 +89,72 @@ class UndatedExaminedDocument(unittest.TestCase):
                 self.assertEqual(self.undated(skill, copre, cat), [])
                 e = self.undated(skill, copre, cat, status="VERIFICATO", copertura="integrale", note=None)
                 self.assertTrue(any("richiede source_ref e data_fonte" in x for x in e), e)
+
+
+def conclusion(doc, **kw):
+    return any("formula di conclusione" in x for x in vc.check_forbidden(doc, **kw))
+
+
+def meta_errs(**kw):
+    o = {"status": "VERIFICATO", "note": None, "examined": True, "source_ref": "documento", "data_fonte": "2026-12-04", "fonti": []}
+    o.update(kw)
+    errs = []
+    vc.check_meta(o, "voce", errs, vc.STATUSES, True, value_needs_value=False)
+    return errs
+
+
+class FalsePositives(unittest.TestCase):
+    """Tema 4: filtri ristretti ai falsi positivi della prova cieca, senza ammettere le vere conclusioni."""
+
+    def test_deve_in_neutral_scope_question(self):  # dpia 03, security 03
+        for ok in ("Quale trattamento deve essere valutato?", "Quale trattamento o sistema deve coprire la scheda?"):
+            self.assertFalse(conclusion({"questions": [{"text": ok}]}), ok)
+        for bad in ("La violazione deve essere notificata?", "Il responsabile della protezione dei dati deve essere designato?",
+                    "Dovete notificare la violazione?"):
+            self.assertTrue(conclusion({"questions": [{"text": bad}]}), bad)
+        self.assertTrue(conclusion({"note": "il trattamento deve essere valutato"}))   # fuori dalle domande resta rifiutato
+
+    def test_base_giuridica_attributed_in_question(self):  # lawful-basis 02
+        v, ex = load("gdpr-lawful-basis")
+        s = copy.deepcopy(ex)
+        s["questions"] = [{"id": "q1", "text": "Quale base giuridica è indicata nei vostri documenti interni?", "resolves": "x"}]
+        self.assertFalse(any("formula di conclusione" in x for x in v.validate(s)))
+        s["questions"][0]["text"] = "Per voi la base giuridica è il consenso?"
+        self.assertTrue(any("formula di conclusione" in x for x in v.validate(s)))
+        s["questions"][0]["text"] = "La base giuridica corretta è il contratto?"
+        self.assertTrue(any("formula di conclusione" in x for x in v.validate(s)))
+
+    def test_advice_noun_after_choice_in_not_covered(self):  # dpo 07
+        self.assertFalse(conclusion({"not_covered": [{"topic": "scelta e consiglio di un professionista", "reason": "tema senza skill"}]}))
+        self.assertTrue(conclusion({"not_covered": [{"topic": "professionista", "reason": "ti consiglio un professionista esterno"}]}))
+        self.assertTrue(conclusion({"note": "scelta e consiglio di un professionista"}))
+
+    def test_header_with_precise_point_in_source_ref(self):  # processors 01/04
+        self.assertEqual(meta_errs(source_ref="accordo di nomina, intestazione e punto 5 sulle istruzioni"), [])
+        for bad in ("accordo di nomina, intestazione", "accordo di nomina, indice, sezione sulle istruzioni",
+                    "accordo, solo intestazione e punto 5"):
+            self.assertTrue(any("intestazione, indice o sommario" in x for x in meta_errs(source_ref=bad)), bad)
+
+    def test_role_quoted_in_conflict_riportato(self):  # scope-roles 04
+        v, ex = load("gdpr-scope-roles")
+        s = copy.deepcopy(ex)
+        s["attori"][1]["fonti"] = [{"source_ref": "contratto", "examined": True, "data_fonte": "2026-10-01",
+                                    "riportato": "il fornitore agisce in qualità di responsabile del trattamento"}]
+        self.assertFalse(any("formula di conclusione" in x for x in v.validate(s)))
+        s["attori"][1]["note"] = "il fornitore agisce in qualità di responsabile del trattamento"
+        self.assertTrue(any("formula di conclusione" in x for x in v.validate(s)))
+
+    def test_document_own_sending_date(self):  # breach 10
+        self.assertEqual(meta_errs(source_ref="copia della comunicazione all'autorità incollata, inviata il 2026-12-04"), [])
+        self.assertEqual(meta_errs(source_ref="PEC ricevuta il 2026-12-04, testo incollato"), [])
+        for bad in ("estratto incollato il 2026-12-04", "messaggio del 2026-12-04", "testo scritto in chat il 2026-12-04"):
+            self.assertTrue(any("data del messaggio" in x for x in meta_errs(source_ref=bad)), bad)
+
+    def test_topic_name_in_referral_reason(self):  # cookies 01
+        ok = {"rinvii": [{"skill": "gdpr-security", "motivo": "valutazione dell'adeguatezza delle misure tecniche: se ne occupa la skill dedicata"}]}
+        self.assertFalse(conclusion(ok))
+        for bad in ("le misure risultano adeguate", "misure adeguate, nessun rinvio necessario", "adeguatezza delle misure verificata"):
+            self.assertTrue(conclusion({"rinvii": [{"skill": "gdpr-security", "motivo": bad}]}), bad)
 
 
 if __name__ == "__main__":

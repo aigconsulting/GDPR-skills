@@ -60,7 +60,8 @@ def repo_skills():
 
 def validate(doc, skills=None):
     """Restituisce l'elenco degli errori (vuoto = scheda valida)."""
-    errs = vc.check_forbidden(doc, EXTRA_KEY_PARTS, EXTRA_ASSERTIVE)
+    # In `riportato` (che cosa dice ciascuna fonte in conflitto) la qualifica di ruolo del documento si cita: è attribuita alla fonte.
+    errs = vc.check_forbidden(doc, EXTRA_KEY_PARTS, EXTRA_ASSERTIVE, source_attributed=(EXTRA_ASSERTIVE[0],))
     if not vc.check_header(doc, TOP_KEYS, LISTS, errs):
         return errs
     outcome = doc["outcome"]
