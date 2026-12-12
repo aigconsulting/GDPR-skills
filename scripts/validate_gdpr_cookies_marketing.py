@@ -195,6 +195,9 @@ def validate(doc, skills=None):
 
     # --- domande, rinvii ---
     inv_known = bool(voci)
+    if not inv_known and any(isinstance(d, dict) for d in doc["documenti"]):
+        errs.append("documenti senza alcuna voce dell'inventario: se l'utente parla dei cookie, del banner, del consenso o della cookie "
+                    "policy del sito senza elencare le tecnologie si apre una voce generica coperta dai documenti (perimetro noto, PARZIALE)")
     targets = {"stato_membro": st_membro, "inventario": "DICHIARATO" if inv_known else "MANCANTE"}
     for k, s in el_status.items():
         targets.setdefault(k, s)

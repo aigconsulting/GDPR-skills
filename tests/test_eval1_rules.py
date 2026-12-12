@@ -191,5 +191,63 @@ class Contradictions(unittest.TestCase):
         self.assertTrue(any("il fatto è NON_APPLICABILE" in x for x in v.validate(s)))
 
 
+NOTE_MSG = "dichiarato nel messaggio dell'utente del 2026-12-12"
+
+
+def fact(value, status="DICHIARATO", note=NOTE_MSG):
+    return {"value": value, "status": status, "note": note, "examined": False, "source_ref": None, "data_fonte": None, "fonti": []}
+
+
+class EssentialData(unittest.TestCase):
+    """Tema 6: che cosa basta per dichiarare i dati essenziali (prova cieca 2026-12-12)."""
+
+    def test_breach_implicit_detection_gives_partial(self):  # breach 05, 07
+        v, ex = load("gdpr-breach")
+        s = partial(copy.deepcopy(ex), "rilevamento implicito senza ora, fonti e comunicazioni da riscontrare")
+        s["cronologia"] = [{"id": "e1", "evento": "rilevamento", "descrizione": "invio per errore di una mail con un elenco di clienti",
+                            "data_ora": None, "quando_dichiarato": "ieri sera", **fact(None)}]
+        del s["cronologia"][0]["value"]
+        s["evidenze"] = [e for e in s["evidenze"] if e.get("status") != "VERIFICATO"] or []
+        e = [x for x in v.validate(s) if "rilevamento" in x or "BLOCCATO" in x or "outcome" in x]
+        self.assertEqual(e, [])
+        s["cronologia"][0]["evento"] = "altro"
+        self.assertTrue(any("rilevamento implicito" in x for x in v.validate(s)))
+
+    def generic_cookie_voice(self):
+        v, ex = load("gdpr-cookies-marketing")
+        s = partial(copy.deepcopy(ex), "tecnologie del sito non elencate: inventario da completare")
+        s["attivita_marketing"] = []
+        k = s["tecnologie"][0]
+        k["nome"] = "tecnologie del sito, non elencate dall'utente"
+        for el in ("tipo", "finalita", "categoria_dichiarata"):
+            k[el] = fact(None, "MANCANTE", None)
+        k["informativa"] = {"presente": None, "documento_id": None, **fact(None, "MANCANTE", None)}; del k["informativa"]["value"]
+        k["consenso"] = {"presente": True, "documento_id": None, **fact(None, note="l'utente dichiara di chiedere il consenso prima di attivare tutto")}
+        del k["consenso"]["value"]
+        k["lacune"] = ["tipo", "finalita", "categoria_dichiarata", "informativa"]
+        s["documenti"] = [{"id": "d1", "categoria": "cookie_policy", "descrizione": "cookie policy del sito, citata e non incollata",
+                           "origine": "dichiarato_utente", "fornito": False, "copertura": None, "copre": ["k1"], **fact(None)}]
+        del s["documenti"][0]["value"]
+        return v, s
+
+    def test_cookies_generic_voice_gives_partial(self):  # cookies 05, 06, 07
+        v, s = self.generic_cookie_voice()
+        self.assertEqual(v.validate(s), [])
+        s["tecnologie"] = []
+        s["outcome"], s["outcome_reason"] = "BLOCCATO_DA_DATI", "nessuna tecnologia dichiarata: perimetro ignoto"
+        s["documenti"][0]["copre"] = []
+        self.assertTrue(any("senza alcuna voce dell'inventario" in x for x in v.validate(s)))
+
+    def test_dsr_uncertain_day_is_declared_receipt(self):  # dsr 05
+        v, ex = load("gdpr-data-subject-rights")
+        s = partial(copy.deepcopy(ex), "ricezione senza data esplicita e termini da leggere")
+        r = s["richieste"][0]
+        ev = [e for e in r["eventi"] if e["evento"] == "ricezione"][0]
+        ev.update(data_ora=None, quando_dichiarato="lunedì scorso, credo", status="DICHIARATO", examined=False, source_ref=None,
+                  data_fonte=None, note="l'utente dice che la richiesta è arrivata lunedì scorso e dubita solo del giorno")
+        e = [x for x in v.validate(s) if "BLOCCATO" in x or "ricezione" in x]
+        self.assertEqual(e, [])
+
+
 if __name__ == "__main__":
     unittest.main()

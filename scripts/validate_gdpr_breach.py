@@ -226,6 +226,14 @@ def validate(doc, skills=None):
             if isinstance(it, dict) and isinstance(it.get("id"), str):
                 targets.setdefault(it["id"], it.get("status"))
     st = {k: facts[k].get("status") for k in facts}
+    # Dati essenziali (prova cieca 2026-12-12): ciò che l'utente racconta li dichiara.
+    if st["dati_personali_coinvolti"] == "MANCANTE" and any(
+            isinstance(c, dict) and c.get("status") in vc.KNOWN for c in doc["categorie_dati"] + doc["categorie_interessati"]):
+        errs.append("dati_personali_coinvolti: categorie di dati o di interessati dichiarate o lette: il coinvolgimento di dati personali "
+                    "è dichiarato (DICHIARATO con nota), non MANCANTE")
+    if cr and not any(c.get("evento") == "rilevamento" for c in cr) and any(c.get("status") == "DICHIARATO" for c in cr):
+        errs.append("cronologia: l'utente racconta fatti della violazione ma manca l'evento di rilevamento: il racconto di un fatto già "
+                    "noto è un rilevamento implicito DICHIARATO (data_ora null se l'utente non dice quando se n'è accorto)")
     dp = facts["dati_personali_coinvolti"]
     na_data = st["dati_personali_coinvolti"] in vc.KNOWN and dp.get("value") is False
     aliases = {c["id"]: "cronologia" for c in cr if c.get("evento") == "rilevamento" and isinstance(c.get("id"), str)}
