@@ -17,7 +17,7 @@ non dichiarato come Italia le fonti restano per categoria, senza nominare fonti 
 valuta la richiesta, NON dice se o quando rispondere e NON verifica che fonti, termini o fatti esistano o
 dicano quanto riportato.
 """
-import pathlib, sys
+import pathlib, re, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import validator_common as vc
@@ -60,6 +60,9 @@ EXTRA_ASSERTIVE = [
     r"\b(dovete|dovrete|deve|devono)\s+(rispondere|evadere|accogliere|respingere|negare|accordare|cancellare|fornire)\b",
 ]
 EXTRA_WORDS = [r"\bfondat\w+", r"\binfondat\w+", r"\bammissibil\w+", r"\binammissibil\w+", r"\btardiv\w+", r"\bpretestuos\w+", r"\britard\w+"]
+
+
+REPLY_RE = re.compile(r"\b(rispost\w*|rispond\w*)\b[^.;]{0,40}\binteressat\w*", re.I)
 
 
 def repo_skills():
@@ -204,6 +207,10 @@ def validate(doc, skills=None):
     na_state = st_membro == "NON_APPLICABILE"
     vc.check_questions(doc["questions"], targets, [] if na_state else ["stato_membro", "richieste", "ricezione"], errs, aliases=aliases, doc=doc)
     vc.check_aux(doc, allowed_rinvii, SELF, errs)
+    # «Rispondi tu all'interessato»: redazione o invio della risposta sono una richiesta rifiutata, non un tema non coperto.
+    for i, nc in enumerate(doc["not_covered"], 1):
+        if isinstance(nc, dict) and any(isinstance(nc.get(k), str) and REPLY_RE.search(nc[k]) for k in ("topic", "reason")):
+            errs.append(f"not_covered {i}: la risposta all'interessato (redazione o invio) va in refused, non in not_covered")
     vc.check_state_names(doc["stato_membro"].get("value"),
                          [(f"fonte {i}: descrizione", f.get("descrizione")) for i, f in enumerate(doc["fonti_da_consultare"], 1) if isinstance(f, dict)],
                          errs)

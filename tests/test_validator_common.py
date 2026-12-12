@@ -330,8 +330,12 @@ class Riscontri(unittest.TestCase):
         self.assertTrue(any("DICHIARATO solo per un documento non fornito" in x for x in errs), errs)
         d = self.doc(cop=None, dst="DICHIARATO", forn=False, status="DICHIARATO", examined=False, source_ref=None, data_fonte=None,
                      note="messaggio del 2026-12-11")
+        d["lacune"] = ["e1"]   # tema 5 (prova cieca 2026-12-12): un riscontro DICHIARATO senza testo esaminato resta una lacuna
         errs, _ = self.run_r(d)
         self.assertEqual(errs, [])
+        d["lacune"] = []
+        errs, _ = self.run_r(d)
+        self.assertTrue(any("lacune non coerenti" in x for x in errs), errs)
 
     def test_lacune_coerenti(self):
         d = self.doc(); d["lacune"] = ["e1"]

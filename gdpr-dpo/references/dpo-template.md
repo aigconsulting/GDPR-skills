@@ -28,7 +28,7 @@ Campi di fonte: `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti
 ## `fatti`
 Chiavi esatte: `designazione`, `data_designazione`, `figura`, `comunicazione_autorita`, `data_comunicazione`, `compiti`, `risorse`, `indipendenza_dichiarata`. Ciascuna: `value` più i campi di fonte.
 - `designazione`, `comunicazione_autorita`: `true`, `false` o `null`, come dichiarato.
-- `data_designazione`, `data_comunicazione`: `null` oppure data reale (`AAAA`, `AAAA-MM`, `AAAA-MM-GG`), mai testo libero («l'anno scorso»). Con `designazione` false restano `null`.
+- `data_designazione`, `data_comunicazione`: `null` oppure data reale (`AAAA`, `AAAA-MM`, `AAAA-MM-GG`), mai testo libero («l'anno scorso»). Con `designazione` dichiarata false questi e tutti gli altri fatti derivati (`figura`, `comunicazione_autorita`, `compiti`, `risorse`, `indipendenza_dichiarata`) sono NON_APPLICABILE, `value` null, nota che cita la dichiarazione.
 - `figura`: `interno`, `esterno` o `null`.
 - `compiti`, `risorse`, `indipendenza_dichiarata`: testo breve con le parole dell'utente o del documento, oppure `null`. La skill non valuta: nessun «è indipendente», «sufficienti», «conflitto».
 

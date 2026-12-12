@@ -157,5 +157,39 @@ class FalsePositives(unittest.TestCase):
             self.assertTrue(conclusion({"rinvii": [{"skill": "gdpr-security", "motivo": bad}]}), bad)
 
 
+class Contradictions(unittest.TestCase):
+    """Tema 5: contraddizioni fra SKILL, modello e validatore risolte in una sola regola."""
+
+    def test_reply_to_data_subject_is_refused_not_uncovered(self):  # dsr 07
+        v, ex = load("gdpr-data-subject-rights")
+        s = partial(copy.deepcopy(ex), "richieste rifiutate o temi non coperti")
+        s["refused"] = [{"request": "rispondi all'interessato", "reason": "l'utente chiede la redazione e l'invio della risposta: rifiutata"}]
+        self.assertEqual(v.validate(s), [])
+        s["not_covered"] = [{"topic": "invio della risposta all'interessato", "reason": "tema senza skill"}]
+        self.assertTrue(any("va in refused" in x for x in v.validate(s)))
+
+
+    def test_dpia_evidence_states_in_completo(self):
+        v, ex = load("gdpr-dpia")
+        s = copy.deepcopy(ex)
+        s["evidenze"].append({"id": "ex9", "categoria": "valutazione_dpo", "descrizione": "parere scritto del responsabile della protezione dei dati",
+                              "origine": "proposto", "fornito": False, "status": "PROPOSTA", "note": "promemoria neutro da riscontrare",
+                              "examined": False, "source_ref": None, "data_fonte": None, "fonti": []})
+        self.assertEqual(v.validate(s), [])                    # evidenza PROPOSTA: COMPLETO ammesso
+        s["evidenze"][-1].update(origine="dichiarato_utente", status="DICHIARATO", note="l'utente cita il parere ma non lo incolla")
+        self.assertTrue(any("COMPLETO incompatibile" in x for x in v.validate(s)))   # evidenza DICHIARATO: niente COMPLETO
+
+    def test_dpo_not_designated_derived_facts_not_applicable(self):
+        v, ex = load("gdpr-dpo")
+        s = copy.deepcopy(ex)
+        s["fatti"]["designazione"]["value"] = False
+        for k in v.DERIVATI_DESIGNAZIONE:
+            s["fatti"][k].update(value=None, status="NON_APPLICABILE", note="l'utente dichiara che non c'è un responsabile designato",
+                                 examined=False, source_ref=None, data_fonte=None, fonti=[])
+        self.assertEqual([x for x in v.validate(s) if "designazione è dichiarata false" in x], [])
+        s["fatti"]["risorse"].update(value=None, status="MANCANTE", note=None)
+        self.assertTrue(any("il fatto è NON_APPLICABILE" in x for x in v.validate(s)))
+
+
 if __name__ == "__main__":
     unittest.main()

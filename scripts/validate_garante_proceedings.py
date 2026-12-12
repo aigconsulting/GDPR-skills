@@ -302,9 +302,15 @@ def validate(scheda, skills=None):
     if gs in ("MANCANTE", "DA_CONFERMARE", "NON_VERIFICABILE") and gv is not None:
         errs.append(f"giurisdizione_italiana: {gs} richiede value null (la giurisdizione non si presume)")
 
+    # Giurisdizione dichiarata non italiana: la skill non si applica; ruolo e atto possono essere NON_APPLICABILE (con nota),
+    # senza domande operative.
+    na_giur = gs == "NON_APPLICABILE"
+    na_extra = {"NON_APPLICABILE"} if na_giur else set()
     check_meta(ruolo, "ruolo", errs,
-               {"VERIFICATO", "DICHIARATO", "MANCANTE", "DA_CONFERMARE", "CONFLITTO_FONTI", "NON_VERIFICABILE"},
+               {"VERIFICATO", "DICHIARATO", "MANCANTE", "DA_CONFERMARE", "CONFLITTO_FONTI", "NON_VERIFICABILE"} | na_extra,
                ruolo.get("value") is not None)
+    if ruolo.get("status") == "NON_APPLICABILE" and ruolo.get("value") is not None:
+        errs.append("ruolo: NON_APPLICABILE richiede value null (nota che cita la giurisdizione dichiarata)")
     if ruolo.get("value") is not None and ruolo["value"] not in RUOLI:
         errs.append(f"ruolo: value '{ruolo['value']}' non ammesso (ammessi: {', '.join(sorted(RUOLI))} oppure null; altri ruoli: null con DA_CONFERMARE)")
     if ruolo.get("status") == "DA_CONFERMARE" and ruolo.get("value") is not None:
@@ -313,15 +319,15 @@ def validate(scheda, skills=None):
     tv = atto.get("tipo")
     atto_has_value = tv is not None
     check_meta(atto, "atto_ricevuto", errs,
-               {"VERIFICATO", "DICHIARATO", "MANCANTE", "DA_CONFERMARE", "CONFLITTO_FONTI", "NON_VERIFICABILE"},
-               atto_has_value)
+               {"VERIFICATO", "DICHIARATO", "MANCANTE", "DA_CONFERMARE", "CONFLITTO_FONTI", "NON_VERIFICABILE"} | na_extra,
+               atto_has_value, value_needs_value=atto.get("status") != "NON_APPLICABILE")
     if tv is not None and tv not in ATTO_TIPI:
         errs.append(f"atto_ricevuto: tipo '{tv}' non ammesso (ammessi: {', '.join(sorted(ATTO_TIPI))} oppure null)")
     _opt_date(atto.get("data_atto"), "atto_ricevuto: data_atto", errs)
     _opt_date(atto.get("data_ricezione"), "atto_ricevuto: data_ricezione", errs)
     _opt_text(atto.get("canale_ricezione"), "atto_ricevuto: canale_ricezione", errs)
     a_st = atto.get("status")
-    if a_st in ("MANCANTE", "NON_VERIFICABILE", "CONFLITTO_FONTI") and any(
+    if a_st in ("MANCANTE", "NON_VERIFICABILE", "CONFLITTO_FONTI", "NON_APPLICABILE") and any(
             atto.get(k) is not None for k in ("tipo", "data_atto", "data_ricezione")):
         errs.append(f"atto_ricevuto: {a_st} richiede tipo e date null")
     if a_st in ("VERIFICATO", "DICHIARATO") and atto.get("data_atto") is None:
@@ -502,7 +508,7 @@ def validate(scheda, skills=None):
     if requests and essential_at and min(requests) < max(essential_at):
         errs.append("questions: priorità ai dati essenziali: le richieste di documenti vengono dopo le domande sui dati essenziali aperti")
     for key, st in (("giurisdizione_italiana", gs), ("ruolo", ruolo.get("status")), ("atto_ricevuto", a_st)):
-        if st in OPEN and key not in resolved:
+        if st in OPEN and key not in resolved and gs != "NON_APPLICABILE":
             errs.append(f"{key}: dato essenziale {st} ma nessuna domanda lo risolve")
 
     # --- rinvii, non coperto, rifiuti ---

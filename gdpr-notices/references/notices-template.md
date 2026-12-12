@@ -31,7 +31,7 @@ Campi di fonte: `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti
 - VERIFICATO (informativa) solo con copertura `integrale` e `data_fonte` completa; con `estratto` o `solo_indice` lo stato massimo è DA_CONFERMARE con nota che dice che cosa è stato incollato.
 - `tipo_raccolta`: `value` fra `diretta`, `indiretta`, `entrambe` o `null`, più i campi di fonte. Dichiarato, mai dedotto.
 - `riscontri[]`: `elemento_id` (id di un elemento atteso, uno per elemento), `presente` (`true`, `false` o `null`), più i campi di fonte. VERIFICATO solo con informativa VERIFICATO e copertura `integrale`, `source_ref` con il punto del testo e `data_fonte` uguale a quella dell'informativa; `presente` solo con VERIFICATO o DICHIARATO. Con estratto, solo indice o documento non fornito: DA_CONFERMARE, `presente` null, nota. DICHIARATO solo se l'informativa non è fornita. NON_APPLICABILE solo dichiarato dall'utente.
-- `lacune`: id degli elementi non riscontrati presenti: nessun riscontro, o riscontro non VERIFICATO/DICHIARATO con `presente` true, o `presente` false; esclusi i NON_APPLICABILE. Elenco esatto, vuoto se tutti gli elementi sono riscontrati presenti.
+- `lacune`: id degli elementi non riscontrati presenti nel testo esaminato: nessun riscontro, riscontro DICHIARATO senza testo esaminato, riscontro non VERIFICATO con `presente` true, o `presente` false; esclusi i NON_APPLICABILE. Elenco esatto, vuoto se tutti gli elementi sono riscontrati presenti (VERIFICATO con `presente` true).
 
 ## `elementi_attesi[]`
 `id`, `etichetta` (nome neutro, senza numeri di articolo), `origine` (`fonte`, `dichiarato_utente`, `proposto`), `fonte_id` (id di una voce di `fonti_da_consultare`), `riferimento_fonte` (dove la fonte esaminata lo dice), `status`, `note`.

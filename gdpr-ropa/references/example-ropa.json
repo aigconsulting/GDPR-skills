@@ -154,9 +154,9 @@
         "fonti": []
       },
       "misure": {
-        "value": null,
-        "status": "NON_APPLICABILE",
-        "note": "l'utente dichiara nel messaggio del 2026-12-11 che le misure sono descritte nel registro della prima voce",
+        "value": "le stesse misure della voce gestione degli ordini, come dichiarato dall'utente",
+        "status": "DICHIARATO",
+        "note": "l'utente dichiara nel messaggio del 2026-12-11 che le misure sono quelle della prima voce: un rinvio a un'altra voce è un valore dichiarato, non NON_APPLICABILE",
         "examined": false,
         "source_ref": null,
         "data_fonte": null,

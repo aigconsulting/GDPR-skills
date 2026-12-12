@@ -818,8 +818,8 @@ def check_riscontri(docs, elementi_ids, errs, name, *, estratto_presente_verific
     VERIFICATO (fornito, esaminato, data completa) con copertura `integrale`; con `estratto_presente_verificato=True` anche
     con un `estratto`, ma solo per un elemento trovato nell'estratto (`presente` true). `source_ref` indica il punto del testo
     e `data_fonte` è quella del documento. DICHIARATO solo se il documento non è fornito. Un elemento senza riscontro è una lacuna.
-    `lacune` = esattamente gli elementi non riscontrati presenti (assenti nel testo, non esaminati, da confermare, in conflitto),
-    esclusi i NON_APPLICABILE: non è un giudizio. Restituisce {"<id documento>.<elemento>": stato}."""
+    `lacune` = esattamente gli elementi non riscontrati presenti nel testo esaminato (assenti nel testo, dichiarati senza testo
+    esaminato, non esaminati, da confermare, in conflitto), esclusi i NON_APPLICABILE: non è un giudizio. Restituisce {"<id documento>.<elemento>": stato}."""
     out = {}
     for i, d in enumerate(docs, 1):
         if not isinstance(d, dict):
@@ -865,8 +865,8 @@ def check_riscontri(docs, elementi_ids, errs, name, *, estratto_presente_verific
             if st == "DICHIARATO" and forn is not False:
                 errs.append(f"{lab}: DICHIARATO solo per un documento non fornito (fornito false): un documento fornito si esamina")
             out[f"{d.get('id')}.{eid}"] = st
-            if st == "NON_APPLICABILE" or (pr is True and st in KNOWN):
-                closed.add(eid)
+            if st == "NON_APPLICABILE" or (pr is True and st == "VERIFICATO"):
+                closed.add(eid)  # un riscontro DICHIARATO (senza testo esaminato) resta una lacuna
         expected = set(elementi_ids) - closed
         if not isinstance(lac, list) or any(not isinstance(x, str) for x in lac):
             errs.append(f"{dl}: lacune deve essere un elenco di id di elementi")

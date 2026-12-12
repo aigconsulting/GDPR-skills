@@ -194,9 +194,13 @@ class Validator(unittest.TestCase):
         self.assertValid(s)
 
     def test_not_applicable_element_needs_note_and_null(self):
-        s = base(); s["trattamenti"][1]["misure"]["note"] = None
+        def na(s):
+            s["trattamenti"][1]["misure"].update(value=None, status="NON_APPLICABILE", note="l'utente dichiara che l'elemento non si applica")
+            return s
+        self.assertValid(na(base()))
+        s = na(base()); s["trattamenti"][1]["misure"]["note"] = None
         self.assertRejected(s, "NON_APPLICABILE richiede una nota")
-        s = base(); s["trattamenti"][1]["misure"]["value"] = "x"
+        s = na(base()); s["trattamenti"][1]["misure"]["value"] = "x"
         self.assertRejected(s, "NON_APPLICABILE richiede value null")
 
     # conservazione: periodo solo nei campi numerici

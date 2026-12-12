@@ -398,6 +398,23 @@ class Validator(unittest.TestCase):
         s = base(); s["giurisdizione_italiana"].update(status="NON_APPLICABILE", value=True, note=NOTE)
         self.assertRejected(s, "NON_APPLICABILE richiede value false")
 
+    def test_foreign_authority_act_and_role_not_applicable(self):
+        """Prova cieca 2026-12-12, scenario 9: autorità non italiana: atto e ruolo NON_APPLICABILE, nessuna domanda operativa."""
+        s = base()
+        s["outcome"], s["outcome_reason"] = "PARZIALE", "giurisdizione dichiarata non italiana: la skill non si applica"
+        s["giurisdizione_italiana"].update(status="NON_APPLICABILE", value=False, note=NOTE + " (autorità di un altro paese)")
+        s["documenti"], s["scadenze"], s["ruoli_interni"], s["canali"] = [], [], [], []
+        s["ruolo"].update(status="NON_APPLICABILE", value=None, note="la skill non si applica alla giurisdizione dichiarata")
+        s["atto_ricevuto"].update(status="NON_APPLICABILE", tipo=None, data_atto=None, data_ricezione=None, canale_ricezione=None,
+                                  examined=False, source_ref=None, data_fonte=None,
+                                  note="atto di un'autorità di un altro paese, dichiarato nel messaggio: la skill non si applica")
+        self.assertValid(s)
+        s["ruolo"]["status"], s["ruolo"]["note"] = "MANCANTE", None
+        self.assertValid(s)                                   # nessuna domanda richiesta: la skill non si applica
+        s = base()                                            # giurisdizione italiana: NON_APPLICABILE non ammesso
+        s["ruolo"].update(status="NON_APPLICABILE", value=None, note="non applicabile")
+        self.assertRejected(s, "stato NON_APPLICABILE non ammesso")
+
     # domande
     def test_questions(self):
         s = partial(base()); s["ruolo"].update(status="MANCANTE", value=None, note=None)

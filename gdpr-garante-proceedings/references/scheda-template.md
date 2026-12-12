@@ -25,7 +25,7 @@ La scheda è un file JSON validato con `python3 scripts/validate_garante_proceed
 - Documento esaminato senza data: `examined` true, `source_ref`, `data_fonte` null; al massimo DA_CONFERMARE (o NON_VERIFICABILE) con nota che lo dice; i suoi contenuti valgono al massimo DA_CONFERMARE, mai VERIFICATO.
 - MANCANTE: dato `null`. DA_CONFERMARE e NON_VERIFICABILE: `note` con il motivo. NON_APPLICABILE: `note`.
 - CONFLITTO_FONTI: dato `null` e `fonti` con almeno due voci `{source_ref, examined: true, data_fonte, riportato}` con `source_ref` distinti.
-- `giurisdizione_italiana`: `value` true con DICHIARATO o VERIFICATO; `value` false solo con NON_APPLICABILE; `value` null con MANCANTE o DA_CONFERMARE.
+- `giurisdizione_italiana`: `value` true con DICHIARATO o VERIFICATO; `value` false solo con NON_APPLICABILE; `value` null con MANCANTE o DA_CONFERMARE. Con giurisdizione NON_APPLICABILE, `ruolo` e `atto_ricevuto` sono NON_APPLICABILE con nota (valore, tipo e date null) o MANCANTE, senza domande; con giurisdizione italiana NON_APPLICABILE non è ammesso per ruolo e atto.
 - `atto_ricevuto`: `tipo` fra `reclamo`, `richiesta_informazioni`, `ispezione` o `null`; con tipo noto e data dell'atto assente lo stato è DA_CONFERMARE (nota: data mancante).
 
 ## `documenti[]`
