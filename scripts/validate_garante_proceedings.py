@@ -215,8 +215,9 @@ def check_meta(o, label, errs, allowed, value_present, *, value_allowed_statuses
         _opt_text(o.get("source_ref"), f"{label}: source_ref", errs)
         _opt_date(o.get("data_fonte"), f"{label}: data_fonte", errs)
         if ex:
-            if o.get("source_ref") is None or o.get("data_fonte") is None:
-                errs.append(f"{label}: fonte esaminata richiede source_ref e data_fonte")
+            undated_ok = o.get("data_fonte") is None and st in ("DA_CONFERMARE", "NON_VERIFICABILE")
+            if o.get("source_ref") is None or (o.get("data_fonte") is None and not undated_ok):
+                errs.append(f"{label}: " + "fonte esaminata richiede source_ref e data_fonte (un documento esaminato senza data ha data_fonte null solo con DA_CONFERMARE o NON_VERIFICABILE e nota che lo dice: i suoi contenuti valgono al massimo DA_CONFERMARE, mai VERIFICATO)")
             if st not in ("VERIFICATO", "DA_CONFERMARE", "NON_VERIFICABILE", "CONFLITTO_FONTI"):
                 errs.append(f"{label}: examined true ma stato {st}: una fonte esaminata dà VERIFICATO (o DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI)")
         elif o.get("data_fonte") is not None:

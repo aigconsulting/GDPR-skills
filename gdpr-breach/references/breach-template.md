@@ -21,6 +21,7 @@ La scheda è un file JSON validato con `python3 scripts/validate_gdpr_breach.py 
 ## Fatto dichiarato
 `value`, `status`, `note`, `examined`, `source_ref`, `data_fonte`, `fonti`.
 - DICHIARATO: `examined` false, `data_fonte` null, `note` che cita il messaggio e la sua data. Una dichiarazione in chat non è mai VERIFICATO.
+- Documento esaminato senza data: `examined` true, `source_ref`, `data_fonte` null; al massimo DA_CONFERMARE (o NON_VERIFICABILE) con nota che lo dice; i suoi contenuti valgono al massimo DA_CONFERMARE, mai VERIFICATO.
 - VERIFICATO: `examined` true, `source_ref` e `data_fonte` completa (documento fornito ed esaminato).
 - MANCANTE: `value` null. DA_CONFERMARE e NON_VERIFICABILE: `value` null e `note` con il motivo.
 - CONFLITTO_FONTI: `value` null, `fonti` con almeno due voci `{source_ref, examined: true, data_fonte, riportato}` distinte.

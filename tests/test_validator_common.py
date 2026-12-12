@@ -68,6 +68,17 @@ class SourceDate(unittest.TestCase):
         e = meta_errs(meta(data_fonte="giugno 2026"))
         self.assertTrue(any("data_fonte" in x for x in e), e)
 
+    def test_undated_examined_document_is_at_most_da_confermare(self):
+        # Tema 3 (prova cieca 2026-12-12): documento esaminato senza data: data_fonte null, al massimo DA_CONFERMARE con nota.
+        self.assertEqual(meta_errs(meta(data_fonte=None, note="pagine incollate senza data del documento")), [])
+        self.assertEqual(meta_errs(meta(status="NON_VERIFICABILE", data_fonte=None, note="pagine incollate senza data")), [])
+        e = meta_errs(meta(status="VERIFICATO", note=None, data_fonte=None))
+        self.assertTrue(any("richiede source_ref e data_fonte" in x for x in e), e)
+        e = meta_errs(meta(data_fonte=None, note=None))
+        self.assertTrue(any("richiede una nota" in x for x in e), e)
+        e = meta_errs(meta(data_fonte=None, source_ref=None, note="senza data"))
+        self.assertTrue(any("richiede source_ref" in x for x in e), e)
+
     def test_partial_date_without_note_rejected(self):
         e = meta_errs(meta(note=None))
         self.assertTrue(any("richiede una nota" in x for x in e), e)

@@ -67,5 +67,27 @@ class RequestsForSources(unittest.TestCase):
                 self.assertTrue(any("COMPLETO" in x for x in v.validate(s)), skill)
 
 
+class UndatedExaminedDocument(unittest.TestCase):
+    """Tema 3: un documento esaminato senza data ha data_fonte null ed è al massimo DA_CONFERMARE, mai VERIFICATO."""
+
+    def undated(self, skill, copre, categoria, **kw):
+        v, ex = load(skill)
+        s = partial(copy.deepcopy(ex), "documento incollato senza data: al massimo da confermare")
+        d = {"id": "dx", "categoria": categoria, "descrizione": "prime pagine incollate di un documento non datato",
+             "origine": "dichiarato_utente", "fornito": True, "copertura": "solo_indice", "copre": copre,
+             "status": "DA_CONFERMARE", "note": "le pagine incollate non riportano la data del documento", "examined": True,
+             "source_ref": "prime pagine incollate dall'utente", "data_fonte": None, "fonti": []}
+        d.update(kw)
+        s["documenti"].append(d)
+        return v.validate(s)
+
+    def test_cookies_and_dpo(self):
+        for skill, copre, cat in (("gdpr-cookies-marketing", ["k1"], "cookie_policy"), ("gdpr-dpo", ["designazione"], "atto_designazione")):
+            with self.subTest(skill=skill):
+                self.assertEqual(self.undated(skill, copre, cat), [])
+                e = self.undated(skill, copre, cat, status="VERIFICATO", copertura="integrale", note=None)
+                self.assertTrue(any("richiede source_ref e data_fonte" in x for x in e), e)
+
+
 if __name__ == "__main__":
     unittest.main()

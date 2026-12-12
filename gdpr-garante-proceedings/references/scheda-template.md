@@ -22,6 +22,7 @@ La scheda è un file JSON validato con `python3 scripts/validate_garante_proceed
 `status` (vocabolario), `note`, `examined` (true/false), `source_ref`, `data_fonte`, `fonti` (elenco, vuoto salvo CONFLITTO_FONTI).
 - VERIFICATO: `examined` true, `source_ref` e `data_fonte` valorizzati; per l'atto anche `tipo` e `data_atto`.
 - DICHIARATO: `examined` false, `data_fonte` null, `note` che cita il messaggio dell'utente e, se nota, la data.
+- Documento esaminato senza data: `examined` true, `source_ref`, `data_fonte` null; al massimo DA_CONFERMARE (o NON_VERIFICABILE) con nota che lo dice; i suoi contenuti valgono al massimo DA_CONFERMARE, mai VERIFICATO.
 - MANCANTE: dato `null`. DA_CONFERMARE e NON_VERIFICABILE: `note` con il motivo. NON_APPLICABILE: `note`.
 - CONFLITTO_FONTI: dato `null` e `fonti` con almeno due voci `{source_ref, examined: true, data_fonte, riportato}` con `source_ref` distinti.
 - `giurisdizione_italiana`: `value` true con DICHIARATO o VERIFICATO; `value` false solo con NON_APPLICABILE; `value` null con MANCANTE o DA_CONFERMARE.

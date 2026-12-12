@@ -9,7 +9,8 @@ CONFLITTO_FONTI con almeno due fonti documentali distinte), il controllo dei rif
 un dato aperto o in conflitto, un documento citato e non fornito o una fonte PROPOSTA da incollare, mai un'altra voce PROPOSTA; prima gli essenziali), rinvii/non coperto/rifiuti e
 il rifiuto di campi e formule di conclusione, parere, punteggio, importo, soglia, norma o termine
 citati a memoria, il rifiuto di dati personali di persone fisiche (email, telefono, codice fiscale),
-la data della fonte (completa per VERIFICATO; parziale solo con DA_CONFERMARE), il rifiuto di VERIFICATO
+la data della fonte (completa per VERIFICATO; parziale o assente, per un documento esaminato non datato, solo con DA_CONFERMARE
+o NON_VERIFICABILE), il rifiuto di VERIFICATO
 fondato solo su intestazione, indice o sommario, la priorità della domanda sullo Stato membro e il
 rifiuto di nomi di fonti italiane quando lo Stato membro non è l'Italia. NON valuta la correttezza giuridica o tecnica e NON verifica che le fonti
 esistano o dicano quanto riportato.
@@ -302,8 +303,9 @@ def check_meta(o, label, errs, allowed, has_value, *, value_needs_value=True, nu
             errs.append(f"{label}: data_fonte parziale ({df}): VERIFICATO richiede la data completa AAAA-MM-GG della fonte; "
                         "con data parziale la fonte resta esaminata ma lo stato massimo è DA_CONFERMARE con nota")
     if ex:
-        if o.get("source_ref") is None or o.get("data_fonte") is None:
-            errs.append(f"{label}: fonte esaminata richiede source_ref e data_fonte")
+        undated_ok = o.get("data_fonte") is None and st in ("DA_CONFERMARE", "NON_VERIFICABILE")
+        if o.get("source_ref") is None or (o.get("data_fonte") is None and not undated_ok):
+            errs.append(f"{label}: " + "fonte esaminata richiede source_ref e data_fonte (un documento esaminato senza data ha data_fonte null solo con DA_CONFERMARE o NON_VERIFICABILE e nota che lo dice: i suoi contenuti valgono al massimo DA_CONFERMARE, mai VERIFICATO)")
         if st not in ("VERIFICATO", "DA_CONFERMARE", "NON_VERIFICABILE", "CONFLITTO_FONTI"):
             errs.append(f"{label}: examined true ma stato {st}: una fonte esaminata dà VERIFICATO (o DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI)")
     elif o.get("data_fonte") is not None:
