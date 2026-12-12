@@ -103,26 +103,26 @@
   "fonti_da_consultare": [
     {
       "id": "f1", "categoria": "testo_regolamento", "descrizione": "testo vigente del regolamento europeo, parti sulla violazione dei dati personali",
-      "status": "VERIFICATO", "note": null, "examined": true,
-      "source_ref": "EUR-Lex, testo del regolamento (esempio)", "data_fonte": "2026-12-11",
+      "status": "VERIFICATO", "note": "Testo della fonte incollato per intero dall'utente, nella versione consultata alla data indicata: esaminato dalla skill.", "examined": true,
+      "source_ref": "EUR-Lex, testo del regolamento, testo incollato dall'utente (esempio)", "data_fonte": "2026-12-11",
       "riferimento_fonte": "sezione dedicata alla violazione dei dati personali (esempio)", "fonti": []
     },
     {
       "id": "f2", "categoria": "normativa_nazionale", "descrizione": "normativa nazionale di integrazione, versione vigente",
-      "status": "VERIFICATO", "note": null, "examined": true,
-      "source_ref": "Normattiva, codice nazionale in versione vigente (esempio)", "data_fonte": "2026-12-11",
+      "status": "VERIFICATO", "note": "Testo della fonte incollato per intero dall'utente, nella versione consultata alla data indicata: esaminato dalla skill.", "examined": true,
+      "source_ref": "Normattiva, codice nazionale in versione vigente, testo incollato dall'utente (esempio)", "data_fonte": "2026-12-11",
       "riferimento_fonte": "parti sull'integrazione nazionale in materia (esempio)", "fonti": []
     },
     {
       "id": "f3", "categoria": "linee_guida_comitato", "descrizione": "linee guida del comitato europeo sulla notifica delle violazioni",
-      "status": "VERIFICATO", "note": null, "examined": true,
-      "source_ref": "sito del comitato europeo, linee guida sulle violazioni (esempio)", "data_fonte": "2026-12-11",
+      "status": "VERIFICATO", "note": "Testo della fonte incollato per intero dall'utente, nella versione consultata alla data indicata: esaminato dalla skill.", "examined": true,
+      "source_ref": "sito del comitato europeo, linee guida sulle violazioni, testo incollato dall'utente (esempio)", "data_fonte": "2026-12-11",
       "riferimento_fonte": "sezione sulle informazioni da fornire (esempio)", "fonti": []
     },
     {
       "id": "f4", "categoria": "istruzioni_autorita", "descrizione": "istruzioni e modulistica dell'autorità di controllo sulla comunicazione delle violazioni",
-      "status": "VERIFICATO", "note": null, "examined": true,
-      "source_ref": "sito dell'autorità di controllo, pagina delle istruzioni (esempio)", "data_fonte": "2026-12-11",
+      "status": "VERIFICATO", "note": "Testo della fonte incollato per intero dall'utente, nella versione consultata alla data indicata: esaminato dalla skill.", "examined": true,
+      "source_ref": "sito dell'autorità di controllo, pagina delle istruzioni, testo incollato dall'utente (esempio)", "data_fonte": "2026-12-11",
       "riferimento_fonte": "pagina sulla procedura di comunicazione (esempio)", "fonti": []
     }
   ],
