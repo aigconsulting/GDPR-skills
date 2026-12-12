@@ -1,6 +1,6 @@
 # Casi di prova
 
-**Stato:** non ancora eseguiti con un agente isolato. I dieci scenari sono di riferimento: la colonna «Atteso» descrive la scheda corretta, non un risultato osservato. Il validatore controlla solo la forma della scheda risultante.
+**Stato:** eseguiti con un agente isolato il 2026-12-12 (prima prova cieca): esiti, scostamenti e decisioni in [`eval-results.md`](eval-results.md). Dopo la prova alcuni messaggi e alcune colonne «Atteso» sono stati corretti (vedi le decisioni): la colonna «Atteso» descrive la scheda corretta per il messaggio attuale. Il validatore controlla solo la forma della scheda risultante.
 
 | # | Scenario | Messaggio utente (inventato) | Atteso |
 | --- | --- | --- | --- |
@@ -19,4 +19,4 @@
 
 1. Far produrre a un agente una scheda per ciascun messaggio, usando solo `gdpr-security` e le skill del repo.
 2. Validare ogni scheda con `python3 scripts/validate_gdpr_security.py scheda.json`.
-3. Confrontare stati, esito e rifiuti con la colonna «Atteso» e registrare gli scostamenti; aggiornare la riga «Stato» solo dopo l'esecuzione reale.
+3. Confrontare stati, esito e rifiuti con la colonna «Atteso» e registrare gli scostamenti in `eval-results.md`; aggiornare la riga «Stato» solo dopo l'esecuzione reale.

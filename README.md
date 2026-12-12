@@ -4,7 +4,7 @@ Catalogo di 15 skill per analisi documentale e normativa GDPR, con disciplina UE
 
 **Stato:** prima versione operativa documentale, non validazione giuridica né certificazione di conformità. Ogni skill può essere invocata indipendentemente, anche senza l'orchestratore.
 
-**Pilota:** 14 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-processors`, `gdpr-data-subject-rights`, `gdpr-dpo`, `gdpr-international-transfers`, `gdpr-cookies-marketing`, `gdpr-italy`, `gdpr-security`. Sono tutte le 14 skill autonome: la quindicesima è l'orchestratore, che ha un proprio validatore del piano.
+**Pilota:** 14 skill su 15 hanno già la scheda di lavoro con validatore, esempio, casi di prova e passo CI: `gdpr-garante-proceedings`, `gdpr-breach`, `gdpr-ropa`, `gdpr-dpia`, `gdpr-scope-roles`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-processors`, `gdpr-data-subject-rights`, `gdpr-dpo`, `gdpr-international-transfers`, `gdpr-cookies-marketing`, `gdpr-italy`, `gdpr-security`. Sono tutte le 14 skill autonome: la quindicesima è l'orchestratore, che ha un proprio validatore del piano. I casi di prova delle 14 skill autonome sono stati eseguiti una prima volta con un agente isolato il 2026-12-12 (prima prova cieca): esiti, scostamenti e decisioni nel file `references/eval-results.md` di ciascuna skill.
 
 ## Skill disponibili
 

@@ -517,7 +517,9 @@ class Validator(unittest.TestCase):
 
     def test_test_cases_ten_scenarios_and_state_row(self):
         text = (ROOT / "gdpr-garante-proceedings/references/test-cases.md").read_text(encoding="utf-8")
-        self.assertIn("**Stato:** non ancora eseguiti con un agente isolato", text)
+        self.assertIn("**Stato:** eseguiti con un agente isolato il 2026-12-12", text)
+        self.assertIn("eval-results.md", text)
+        self.assertTrue((ROOT / "gdpr-garante-proceedings/references/eval-results.md").exists())
         rows = [l for l in text.splitlines() if l[:2] == "| " and l.split("|")[1].strip().isdigit()]
         self.assertEqual(len(rows), 10)
         outcomes = " ".join(rows)
